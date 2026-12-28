@@ -945,7 +945,7 @@ LANGUAGES.fr.text = {
     "BLOCK": "BLOQUER",
     "World Map": "Carte du Monde",
     "-- Touch --": "-- Tactile --",
-    "Arrow pad": "Flèches",
+    "Round pad": "Pavé rond",
     "Move": "Se déplacer",
     "Attack / Confirm": "Attaquer / Confirmer",
     "Interact / Talk": "Interagir / Parler",

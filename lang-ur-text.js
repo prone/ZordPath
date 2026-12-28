@@ -945,7 +945,7 @@ LANGUAGES.ur.text = {
     "BLOCK": "روکو",
     "World Map": "دنیا کا نقشہ",
     "-- Touch --": "-- ٹچ --",
-    "Arrow pad": "تیر والے بٹن",
+    "Round pad": "گول پیڈ",
     "Move": "چلو",
     "Attack / Confirm": "حملہ / تصدیق",
     "Interact / Talk": "استعمال / بات",

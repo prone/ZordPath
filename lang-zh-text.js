@@ -945,7 +945,7 @@ LANGUAGES.zh.text = {
     "BLOCK": "防禦",
     "World Map": "世界地圖",
     "-- Touch --": "-- 觸控 --",
-    "Arrow pad": "方向鍵",
+    "Round pad": "圓形控制盤",
     "Move": "移動",
     "Attack / Confirm": "攻擊 / 確認",
     "Interact / Talk": "互動 / 對話",

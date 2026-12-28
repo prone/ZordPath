@@ -54,6 +54,7 @@ Makes logic fun!
 Initial release! Explore Logic Land, catch Zilds, learn logic, and become the ultimate ZildPath champion.
 
 ## What's New (Version 1.1)
+- New round movement pad: slide your thumb to walk, and move diagonally in battles and fishing
 - Shops, the arena, fishing, the world map, battles and every Zild name are now translated into Spanish, French, Chinese, Japanese and Urdu
 - Urdu windows now read right to left
 - Health bars in the Zild hospital and spa now fill correctly

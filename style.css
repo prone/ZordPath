@@ -1308,52 +1308,39 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     color: #f5c842;
 }
 
-/* D-Pad */
-.touch-dpad {
+/* Round movement pad: same look as the action circles, with a knob that follows the thumb */
+.touch-stick {
     position: absolute;
     bottom: calc(20 * var(--u));
     left: calc(24 * var(--u));
     width: calc(140 * var(--u));
     height: calc(140 * var(--u));
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    grid-template-rows: 1fr 1fr 1fr;
-    gap: 2px;
-    pointer-events: auto;
-}
-
-.dpad-btn {
-    background: rgba(255, 255, 255, 0.12);
-    border: 2px solid rgba(255, 255, 255, 0.2);
-    border-radius: calc(6 * var(--u));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-}
-
-.dpad-btn:active, .dpad-btn.pressed {
-    background: rgba(245, 200, 66, 0.3);
-    border-color: rgba(245, 200, 66, 0.5);
-}
-
-.dpad-center {
-    grid-column: 2;
-    grid-row: 2;
-    background: rgba(255, 255, 255, 0.06);
+    box-sizing: border-box;
     border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    border: 3px solid rgba(255, 255, 255, 0.25);
+    pointer-events: auto;
+    touch-action: none;
 }
 
-.dpad-up { grid-column: 2; grid-row: 1; }
-.dpad-left { grid-column: 1; grid-row: 2; }
-.dpad-right { grid-column: 3; grid-row: 2; }
-.dpad-down { grid-column: 2; grid-row: 3; }
+.stick-knob {
+    position: absolute;
+    top: 28%;
+    left: 28%;
+    width: 44%;
+    height: 44%;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    pointer-events: none;
+}
 
-/* D-pad arrows */
-.dpad-up::after { content: ''; border-left: calc(8 * var(--u)) solid transparent; border-right: calc(8 * var(--u)) solid transparent; border-bottom: calc(10 * var(--u)) solid rgba(255,255,255,0.5); }
-.dpad-down::after { content: ''; border-left: calc(8 * var(--u)) solid transparent; border-right: calc(8 * var(--u)) solid transparent; border-top: calc(10 * var(--u)) solid rgba(255,255,255,0.5); }
-.dpad-left::after { content: ''; border-top: calc(8 * var(--u)) solid transparent; border-bottom: calc(8 * var(--u)) solid transparent; border-right: calc(10 * var(--u)) solid rgba(255,255,255,0.5); }
-.dpad-right::after { content: ''; border-top: calc(8 * var(--u)) solid transparent; border-bottom: calc(8 * var(--u)) solid transparent; border-left: calc(10 * var(--u)) solid rgba(255,255,255,0.5); }
+.touch-stick.pressed { border-color: rgba(245, 200, 66, 0.5); }
+.touch-stick.pressed .stick-knob {
+    background: rgba(245, 200, 66, 0.35);
+    border-color: rgba(245, 200, 66, 0.7);
+}
 
 /* Primary Action Buttons (right side) */
 .touch-primary {
@@ -1459,13 +1446,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* Short landscape screens (phones) */
 @media (max-height: 500px) and (orientation: landscape) {
     .touch-controls { height: 150px; }
-    .touch-dpad { width: 120px; height: 120px; bottom: 15px; left: 16px; }
+    .touch-stick { width: 120px; height: 120px; bottom: 15px; left: 16px; }
 }
 
 /* Portrait mode */
 @media (orientation: portrait) {
     .touch-controls { height: calc(200 * var(--u)); }
-    .touch-dpad { width: calc(150 * var(--u)); height: calc(150 * var(--u)); bottom: calc(24 * var(--u)); left: calc(20 * var(--u)); }
+    .touch-stick { width: calc(150 * var(--u)); height: calc(150 * var(--u)); bottom: calc(24 * var(--u)); left: calc(20 * var(--u)); }
 }
 
 /* Controls help: readable on iPads */

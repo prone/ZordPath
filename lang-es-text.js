@@ -986,7 +986,7 @@ LANGUAGES.es.text = {
     "BLOCK": "ESCUDO",
     "World Map": "Mapa del Mundo",
     "-- Touch --": "-- Táctil --",
-    "Arrow pad": "Flechas",
+    "Round pad": "Control redondo",
     "Move": "Mover",
     "Attack / Confirm": "Atacar / Confirmar",
     "Interact / Talk": "Interactuar / Hablar",

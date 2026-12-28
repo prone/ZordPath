@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ZildPath - Logic Land RPG</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231a1a2e'/><rect x='8' y='4' width='16' height='4' fill='%23888'/><rect x='6' y='8' width='4' height='18' fill='%23888'/><rect x='22' y='8' width='4' height='18' fill='%23888'/><rect x='8' y='24' width='16' height='4' fill='%23888'/><rect x='14' y='4' width='4' height='24' fill='%23666'/><rect x='8' y='4' width='4' height='24' fill='%23666'/><rect x='20' y='4' width='4' height='24' fill='%23666'/><rect x='10' y='12' width='12' height='8' fill='%23e94560'/><rect x='12' y='10' width='8' height='6' fill='%23e94560'/><rect x='12' y='12' width='3' height='3' fill='%23fff'/><rect x='17' y='12' width='3' height='3' fill='%23fff'/><rect x='13' y='13' width='2' height='2' fill='%23222'/><rect x='18' y='13' width='2' height='2' fill='%23222'/></svg>">
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
     <!-- Title Screen (Canvas-rendered pixel art) -->
@@ -87,7 +87,7 @@
                         <!-- Shown on touch devices only -->
                         <div id="help-touch" style="display:none;">
                             <div style="color:var(--gold);margin-bottom:6px;">-- Touch --</div>
-                            <div>Arrow pad .......... Move</div>
+                            <div>Round pad .......... Move</div>
                             <div>ACTION ............. Attack / Confirm</div>
                             <div>TALK ............... Interact / Talk</div>
                             <div>INV ................ Inventory</div>
@@ -344,14 +344,8 @@
 
     <!-- Touch Controls (auto-show on touch devices) -->
     <div id="touch-controls" class="touch-controls" style="display:none;">
-        <!-- D-Pad (left side) -->
-        <div class="touch-dpad">
-            <div class="dpad-btn dpad-up" data-key="arrowup"></div>
-            <div class="dpad-btn dpad-left" data-key="arrowleft"></div>
-            <div class="dpad-center"></div>
-            <div class="dpad-btn dpad-right" data-key="arrowright"></div>
-            <div class="dpad-btn dpad-down" data-key="arrowdown"></div>
-        </div>
+        <!-- Round movement pad (left side) -->
+        <div class="touch-stick" id="touch-stick"><div class="stick-knob" id="stick-knob"></div></div>
         <!-- Primary Action Button (right side, large) -->
         <div class="touch-primary">
             <div class="action-btn action-a" data-key=" ">ACTION</div>
@@ -405,23 +399,23 @@
         </div>
     </div>
 
-    <script src="puzzles.js?v=3"></script>
-    <script src="game.js?v=3"></script>
-    <script src="cloud-backup.js?v=3"></script>
-    <script src="lang-es.js?v=3"></script>
-    <script src="lang-es-text.js?v=3"></script>
-    <script src="lang-ur.js?v=3"></script>
-    <script src="lang-ur-lessons1.js?v=3"></script>
-    <script src="lang-ur-lessons2.js?v=3"></script>
-    <script src="lang-ur-text.js?v=3"></script>
-    <script src="lang-zh.js?v=3"></script>
-    <script src="lang-zh-text.js?v=3"></script>
-    <script src="lang-ja.js?v=3"></script>
-    <script src="lang-ja-lessons1.js?v=3"></script>
-    <script src="lang-ja-lessons2.js?v=3"></script>
-    <script src="lang-ja-text.js?v=3"></script>
-    <script src="lang-fr.js?v=3"></script>
-    <script src="lang-fr-text.js?v=3"></script>
+    <script src="puzzles.js?v=4"></script>
+    <script src="game.js?v=4"></script>
+    <script src="cloud-backup.js?v=4"></script>
+    <script src="lang-es.js?v=4"></script>
+    <script src="lang-es-text.js?v=4"></script>
+    <script src="lang-ur.js?v=4"></script>
+    <script src="lang-ur-lessons1.js?v=4"></script>
+    <script src="lang-ur-lessons2.js?v=4"></script>
+    <script src="lang-ur-text.js?v=4"></script>
+    <script src="lang-zh.js?v=4"></script>
+    <script src="lang-zh-text.js?v=4"></script>
+    <script src="lang-ja.js?v=4"></script>
+    <script src="lang-ja-lessons1.js?v=4"></script>
+    <script src="lang-ja-lessons2.js?v=4"></script>
+    <script src="lang-ja-text.js?v=4"></script>
+    <script src="lang-fr.js?v=4"></script>
+    <script src="lang-fr-text.js?v=4"></script>
     <script>
         // Render language selectors after all scripts loaded
         (function() {

@@ -14405,29 +14405,73 @@ doTransition = function(t) {
         keys[key] = false;
     }
 
-    // D-pad buttons - hold for continuous movement
-    document.querySelectorAll('.dpad-btn').forEach(btn => {
-        const key = btn.dataset.key;
+    // Round pad - slide the thumb to move, hold to keep going
+    const stick = document.getElementById('touch-stick');
+    const knob = document.getElementById('stick-knob');
+    let stickTouch = null;   // which finger is on the pad
+    let stickKeys = [];      // arrow keys it is holding down
 
-        btn.addEventListener('touchstart', (e) => {
+    // Directions for a thumb at x, y (-1 to 1 from the middle)
+    function stickDirections(x, y) {
+        if (Math.hypot(x, y) < 0.25) return [];
+        const across = x < 0 ? 'arrowleft' : 'arrowright';
+        const along = y < 0 ? 'arrowup' : 'arrowdown';
+        const ax = Math.abs(x), ay = Math.abs(y);
+        // Battles and fishing move freely, so they get diagonals
+        if (state.screen === 'battle' || state.screen === 'fishing') {
+            if (ax < ay * 0.41) return [along];
+            if (ay < ax * 0.41) return [across];
+            return [across, along];
+        }
+        // Maps go square by square: one direction, which only changes on a clear turn
+        const wasAcross = stickKeys.length === 1 && /left|right/.test(stickKeys[0]);
+        const wasAlong = stickKeys.length === 1 && !wasAcross;
+        return [ax * (wasAcross ? 1.3 : 1) > ay * (wasAlong ? 1.3 : 1) ? across : along];
+    }
+
+    function holdStick(next) {
+        stickKeys.filter(k => !next.includes(k)).forEach(releaseKey);
+        next.forEach(k => { if (stickKeys.includes(k)) keys[k] = true; else pressKey(k); });
+        stickKeys = next;
+    }
+
+    function moveStick(touch) {
+        const box = stick.getBoundingClientRect();
+        const r = box.width / 2;
+        if (!r) { holdStick([]); return; } // the pad was hidden under the thumb, e.g. by a quiz
+        let x = (touch.clientX - box.left - r) / r, y = (touch.clientY - box.top - r) / r;
+        const far = Math.hypot(x, y);
+        holdStick(stickDirections(x, y));
+        if (far > 0.56) { x *= 0.56 / far; y *= 0.56 / far; } // the knob stays inside the ring
+        knob.style.transform = `translate(${x * r}px, ${y * r}px)`;
+    }
+
+    function letGoOfStick() {
+        stickTouch = null;
+        holdStick([]);
+        stick.classList.remove('pressed');
+        knob.style.transform = '';
+    }
+
+    if (stick && knob) {
+        const mine = e => [...e.changedTouches].find(q => q.identifier === stickTouch);
+        stick.addEventListener('touchstart', (e) => {
             e.preventDefault();
-            btn.classList.add('pressed');
-            pressKey(key);
-            // Also unlock audio on first touch
             if (!audioUnlocked) unlockAudio();
+            if (stickTouch !== null) return;
+            stickTouch = e.changedTouches[0].identifier;
+            stick.classList.add('pressed');
+            moveStick(e.changedTouches[0]);
         }, { passive: false });
-
-        btn.addEventListener('touchend', (e) => {
+        stick.addEventListener('touchmove', (e) => {
             e.preventDefault();
-            btn.classList.remove('pressed');
-            releaseKey(key);
+            const touch = mine(e);
+            if (touch) moveStick(touch);
         }, { passive: false });
-
-        btn.addEventListener('touchcancel', (e) => {
-            btn.classList.remove('pressed');
-            releaseKey(key);
-        });
-    });
+        ['touchend', 'touchcancel'].forEach(type => stick.addEventListener(type, (e) => { if (mine(e)) letGoOfStick(); }));
+        window.addEventListener('blur', letGoOfStick);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) letGoOfStick(); });
+    }
 
     // Action buttons - single press
     document.querySelectorAll('.action-btn').forEach(btn => {

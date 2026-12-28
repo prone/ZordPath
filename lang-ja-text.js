@@ -945,7 +945,7 @@ LANGUAGES.ja.text = {
     "BLOCK": "防御",
     "World Map": "世界地図",
     "-- Touch --": "-- タッチ操作 --",
-    "Arrow pad": "矢印ボタン",
+    "Round pad": "丸いパッド",
     "Move": "移動",
     "Attack / Confirm": "攻撃 / 決定",
     "Interact / Talk": "調べる / 話す",
