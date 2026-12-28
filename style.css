@@ -41,8 +41,8 @@ body {
     display: none;
     position: fixed;
     top: 0; left: 0;
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    height: 100%;
 }
 
 .screen.active {
@@ -385,8 +385,8 @@ body {
 /* Game Layout - Full canvas */
 .game-fullcanvas {
     position: relative;
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    height: 100%;
     background: #000;
     display: flex;
     align-items: center;
@@ -550,8 +550,8 @@ body {
 
 /* Battle Screen - Action Based */
 .battle-layout {
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    height: 100%;
     display: flex;
     flex-direction: column;
     background: #0d0d1a;
@@ -654,8 +654,8 @@ body {
 
 /* Zord Battle Screen (Turn-based) */
 .zb-scene {
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    height: 100%;
     background: linear-gradient(180deg, #c8d8c0 0%, #a8c0a0 40%, #88a880 60%, #c8c0a0 60%, #b8b090 100%);
     position: relative;
     display: flex;
@@ -847,6 +847,19 @@ body {
     border-color: #484848;
 }
 
+/* Phones held sideways: the attack list needs a taller panel and slimmer buttons */
+@media (max-height: 500px) and (orientation: landscape) {
+    .zb-bottom { height: 40%; }
+    .zb-actions { padding: 6px 10px; gap: 5px; overflow-y: auto; }
+    .zb-actions .btn { font-size: 11px; padding: 8px; }
+    .zb-info-enemy, .zb-info-player { zoom: 0.65; }
+    .zb-info-enemy { left: 32%; }
+    .zb-info-player { bottom: 43%; right: 32%; }
+    .zb-sprite-enemy, .zb-sprite-player { width: 170px; height: 170px; }
+    .zb-sprite-player { bottom: 36%; }
+    .zb-log { padding: 8px 12px; font-size: 11px; }
+}
+
 @media (max-width: 600px) {
     .zb-actions { width: 160px; }
     .zb-sprite-enemy { font-size: 56px; }
@@ -857,8 +870,8 @@ body {
 
 /* Fishing Screen */
 .fishing-layout {
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    height: 100%;
     display: flex;
     flex-direction: column;
     background: #0a1628;
@@ -1787,8 +1800,8 @@ body {
 
 /* Challenge Mode */
 .challenge-layout {
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    height: 100%;
     display: flex;
     flex-direction: column;
     background: linear-gradient(180deg, #0a0a2e 0%, #1a1a3e 100%);

@@ -5314,7 +5314,7 @@ function renderZordList() {
         html += '<div class="inv-item"><span style="color:var(--text-dim);font-size:8px">Bench is empty. Add Zords below!</span></div>';
     }
 
-    html += '<div style="margin:10px 0 6px;border-bottom:1px solid var(--border);padding-bottom:4px;"><span style="color:var(--text-dim);font-size:9px;">All Zords (${state.zordList.length})</span></div>';
+    html += `<div style="margin:10px 0 6px;border-bottom:1px solid var(--border);padding-bottom:4px;"><span style="color:var(--text-dim);font-size:9px;">All Zords (${state.zordList.length})</span></div>`;
     container.innerHTML = html;
 
     // All Zords
@@ -9482,6 +9482,8 @@ function completeCatch(enemy, b) {
             level: 1, xp: 0,
             catchLocation: state.location
         });
+        // Join the team if there's room, so Deploy works right away
+        if (state.zordBench.length < 3) state.zordBench.push(state.zordList.length - 1);
         trackZordCaught();
         if (battle) state.hp = battle.playerHp;
         state.rubies += b.pendingCatch.rubies;
@@ -10092,16 +10094,15 @@ function renderPatternMatch(q, container, onComplete, lessonId) {
     });
 
     shuffledRight.forEach((pair, si) => {
-        const origIdx = q.pairs.indexOf(pair);
         const item = document.createElement('div');
         item.className = 'pattern-item';
         item.textContent = pair.right;
-        item.dataset.origIndex = origIdx;
         item.addEventListener('click', () => {
-            if (item.classList.contains('matched') || selectedLeft === null) return;
+            if (matchedCount >= totalPairs || item.classList.contains('matched') || selectedLeft === null) return;
             matchedCount++;
             const leftItem = leftCol.querySelectorAll('.pattern-item')[selectedLeft];
-            if (selectedLeft === origIdx) {
+            // Compare the text: two answers can read the same (e.g. TRUE twice)
+            if (q.pairs[selectedLeft].right === pair.right) {
                 // Correct match
                 item.classList.add('matched');
                 leftItem.classList.remove('selected');
@@ -10483,7 +10484,7 @@ function startBattle() {
         escapeDoorBlocked: false,
         escapeHold: 0,          // frames spent pushing into the door
         escapeDeclined: false,  // said No; must step away before asking again
-        escapeRate: enemy.escapeRate !== undefined ? enemy.escapeRate : 0.75
+        escapeRate: enemy.escapeRate !== undefined ? enemy.escapeRate : 1 // only bosses can block the way
     };
 
     // Controls hint with highlighted Deploy/Catch actions
@@ -10585,7 +10586,8 @@ function battleUpdate() {
                 b.running = true;
                 battleLoop();
             };
-            showGameConfirm(t('escapeConfirm'), () => {
+            const odds = b.escapeRate < 1 ? ` (${Math.round(b.escapeRate * 100)}%)` : '';
+            showGameConfirm(t('escapeConfirm') + odds, () => {
                 if (battle !== b || state.screen !== 'battle') return;
                 attemptEscape(b);
                 resume();
@@ -14849,7 +14851,8 @@ doTransition = function(t) {
             updateTouchLabels();
         }
         // Show/hide controls
-        const onGameScreen = state.screen !== 'title' && state.screen !== 'character';
+        // Other screens are menus you tap; the controls would cover their buttons
+        const onGameScreen = ['game', 'battle', 'fishing'].includes(state.screen);
         touchEl.style.display = (onGameScreen && !window._touchHidden) ? 'block' : 'none';
         if (toggleEl) toggleEl.style.display = (onGameScreen && isTouch) ? 'block' : 'none';
     }, 200);
