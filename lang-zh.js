@@ -1,6 +1,6 @@
 // Traditional Chinese translations for ZordPath
 registerLanguage('zh', '中文', '\u{1F1F9}\u{1F1FC}', {
-    pushStart: '新遊戲', continue: '繼續', correct: '正確！', incorrect: '錯誤！',
+    pushStart: '新玩家', continue: '繼續', correct: '正確！', incorrect: '錯誤！',
     tryAgain: '再試一次', next: '下一頁', back: '返回', viewDiagram: '查看圖表',
     startQuiz: '開始測驗！', fight: '戰鬥', zord: '佐德', item: '物品', run: '逃跑',
     attack: '攻擊', switchZord: '更換佐德', retreat: '撤退', potion: '藥水',
@@ -830,6 +830,8 @@ LANGUAGES.zh.storeItems = {
 // Japanese lesson translations
 
 // Character descriptions
-LANGUAGES.zh.charDescs = { nyela: "測驗獲得2倍紅寶石。佐德獲得2倍XP。", nasir: "攻擊力強。攻擊時20%吸血。", duncan: "堅韌。受到30%更少傷害。", laila: "敏捷。移動更快。2倍捕捉率。" };
+LANGUAGES.zh.charDescs = { scholar: "測驗獲得2倍紅寶石。佐德獲得2倍XP。", warrior: "攻擊力強。攻擊時20%吸血。", guardian: "堅韌。受到30%更少傷害。", tamer: "敏捷。移動更快。2倍捕捉率。" };
 // Character names
-LANGUAGES.zh.charNames = { nyela: "妮菈", nasir: "納西爾", duncan: "鄧肯", laila: "萊拉" };
+LANGUAGES.zh.charNames = { scholar: "學者", warrior: "戰士", guardian: "守護者", tamer: "馴獸師" };
+// Players
+Object.assign(LANGUAGES.zh.strings, { chooseCharacter: "選擇你的英雄", enterName: "輸入你的名字：", startAdventure: "點選一位英雄", start: "開始", playersFull: "已經有4位玩家。請先刪除一位再新增。", switchPlayer: "切換玩家", switchPlayerConfirm: "儲存並返回標題畫面？" });

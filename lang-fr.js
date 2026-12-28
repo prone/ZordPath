@@ -1,6 +1,6 @@
 // French translations for ZordPath
 registerLanguage('fr', 'Francais', '\u{1F1EB}\u{1F1F7}', {
-    pushStart: 'NOUVELLE PARTIE', continue: 'Continuer', correct: 'Correct !', incorrect: 'Incorrect !',
+    pushStart: 'NOUVEAU JOUEUR', continue: 'Continuer', correct: 'Correct !', incorrect: 'Incorrect !',
     tryAgain: 'Reessayer', next: 'Suivant', back: 'Retour', viewDiagram: 'Voir le Diagramme',
     startQuiz: 'Commencer le Quiz !', fight: 'COMBAT', zord: 'ZORD', item: 'OBJET', run: 'FUIR',
     attack: 'Attaquer', switchZord: 'Changer de Zord', retreat: 'Retraite', potion: 'Potion',
@@ -841,6 +841,8 @@ LANGUAGES.fr.storeItems = {
 };
 
 // Character descriptions
-LANGUAGES.fr.charDescs = { nyela: "2x rubis aux quiz. Zords gagnent 2x XP.", nasir: "Frappe fort. 20% vol de vie sur les attaques.", duncan: "Robuste. Prend 30% de dégâts en moins.", laila: "Rapide. Se déplace plus vite. 2x taux de capture." };
+LANGUAGES.fr.charDescs = { scholar: "2x rubis aux quiz. Zords gagnent 2x XP.", warrior: "Frappe fort. 20% vol de vie sur les attaques.", guardian: "Robuste. Prend 30% de dégâts en moins.", tamer: "Rapide. Se déplace plus vite. 2x taux de capture." };
 // Character names
-LANGUAGES.fr.charNames = { nyela: "Néla", nasir: "Nassir", duncan: "Dorian", laila: "Leïla" };
+LANGUAGES.fr.charNames = { scholar: "Érudit", warrior: "Guerrier", guardian: "Gardien", tamer: "Dompteur" };
+// Players
+Object.assign(LANGUAGES.fr.strings, { chooseCharacter: "Choisis ton Héros", enterName: "Entre ton nom :", startAdventure: "Touche un héros pour le choisir", start: "Commencer", playersFull: "Il y a déjà 4 joueurs. Supprimes-en un pour en ajouter un autre.", switchPlayer: "Changer de Joueur", switchPlayerConfirm: "Sauvegarder et revenir à l'écran titre ?" });

@@ -1,6 +1,6 @@
 // Urdu translations for ZordPath
 registerLanguage('ur', 'اردو', '\u{1F1F5}\u{1F1F0}', {
-    pushStart: 'نیا کھیل', continue: 'جاری رکھیں', correct: '!صحیح', incorrect: '!غلط',
+    pushStart: 'نیا کھلاڑی', continue: 'جاری رکھیں', correct: '!صحیح', incorrect: '!غلط',
     tryAgain: 'دوبارہ کوشش کریں', next: 'اگلا', back: 'واپس', viewDiagram: 'خاکہ دیکھیں',
     startQuiz: '!کوئز شروع کریں', fight: 'لڑو', zord: 'زورڈ', item: 'چیز', run: 'بھاگو',
     attack: 'حملہ', switchZord: 'زورڈ بدلو', retreat: 'پیچھے ہٹو', potion: 'دوائی',
@@ -198,6 +198,8 @@ LANGUAGES.ur.storeItems = {
 };
 
 // Character descriptions
-LANGUAGES.ur.charDescs = { nyela: "کوئز سے 2 گنا یاقوت۔ زورڈز کو 2 گنا XP۔", nasir: "سخت وار۔ حملوں پر 20% زندگی چوری۔", duncan: "مضبوط۔ 30% کم نقصان۔", laila: "تیز۔ تیز چلتی ہے۔ 2 گنا پکڑنے کی شرح۔" };
+LANGUAGES.ur.charDescs = { scholar: "کوئز سے 2 گنا یاقوت۔ زورڈز کو 2 گنا XP۔", warrior: "سخت وار۔ حملوں پر 20% زندگی چوری۔", guardian: "مضبوط۔ 30% کم نقصان۔", tamer: "تیز۔ تیز چلتی ہے۔ 2 گنا پکڑنے کی شرح۔" };
 // Character names
-LANGUAGES.ur.charNames = { nyela: "نائلہ", nasir: "ناصر", duncan: "دانیال", laila: "لیلیٰ" };
+LANGUAGES.ur.charNames = { scholar: "عالم", warrior: "جنگجو", guardian: "محافظ", tamer: "سدھانے والا" };
+// Players
+Object.assign(LANGUAGES.ur.strings, { chooseCharacter: "اپنا ہیرو چنیں", enterName: "اپنا نام لکھیں:", startAdventure: "ہیرو چننے کے لیے چھوئیں", start: "شروع کریں", playersFull: "پہلے سے 4 کھلاڑی موجود ہیں۔ نیا بنانے کے لیے ایک کو حذف کریں۔", switchPlayer: "کھلاڑی بدلیں", switchPlayerConfirm: "محفوظ کر کے ٹائٹل اسکرین پر واپس جائیں؟" });

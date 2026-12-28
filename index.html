@@ -19,18 +19,14 @@
                 <div class="save-slot" id="save-slot-2" data-slot="2"></div>
                 <div class="save-slot" id="save-slot-3" data-slot="3"></div>
             </div>
-            <div class="title-start" id="btn-new-game">NEW GAME</div>
+            <div class="title-start" id="btn-new-game">NEW PLAYER</div>
         </div>
     </div>
 
     <!-- Character Creation Screen (Canvas-rendered) -->
     <div id="screen-character" class="screen">
         <canvas id="charselect-canvas"></canvas>
-        <!-- Hidden input that captures keyboard when editing name -->
-        <input type="text" id="char-name" maxlength="16" style="position:absolute;left:-9999px;opacity:0;">
-        <button id="btn-start-adventure" style="display:none;"></button>
-        <div id="name-section" style="display:none;"></div>
-        <div id="character-grid" style="display:none;"></div>
+        <button class="btn btn-secondary" id="charselect-back">&#x25C0;</button>
     </div>
 
     <!-- Main Game Screen (full canvas) -->
@@ -87,6 +83,7 @@
                         <span class="close-btn" id="close-help">[X]</span>
                     </div>
                     <div id="help-content" style="font-size:9px;line-height:2.2;color:var(--text);">
+                        <button class="btn btn-primary" id="btn-switch-player" onclick="switchPlayer()" style="font-size:10px;margin-bottom:10px;">Switch Player</button>
                         <!-- Shown on touch devices only -->
                         <div id="help-touch" style="display:none;">
                             <div style="color:var(--gold);margin-bottom:6px;">-- Touch --</div>
@@ -379,6 +376,19 @@
     <!-- Hidden input for virtual keyboard -->
     <input type="text" id="virtual-kb-input" style="position:fixed;bottom:-100px;left:0;opacity:0;font-size:16px;">
 
+    <!-- New player: name box (near the top, so the on-screen keyboard doesn't cover it) -->
+    <div id="newplayer-overlay" class="inventory-overlay" style="display:none;">
+        <div class="inventory-window">
+            <div id="newplayer-hero"></div>
+            <label id="newplayer-label" for="char-name"></label>
+            <input type="text" id="char-name" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+            <div class="newplayer-buttons">
+                <button class="btn btn-primary" id="newplayer-start"></button>
+                <button class="btn btn-secondary" id="newplayer-back"></button>
+            </div>
+        </div>
+    </div>
+
     <!-- Zord Naming overlay (body-level so it works on any screen) -->
     <div id="zordname-overlay" class="inventory-overlay" style="display:none;">
         <div class="inventory-window" style="max-width:400px;text-align:center;">
@@ -428,6 +438,7 @@
                         setLanguage(code);
                         renderAllLangSelectors();
                         document.getElementById('btn-new-game').textContent = t('pushStart');
+                        document.getElementById('btn-switch-player').textContent = t('switchPlayer');
                         if (typeof renderSaveSlots === 'function') renderSaveSlots();
                     });
                     menu.appendChild(item);
@@ -449,6 +460,7 @@
                         setLanguage(code);
                         renderAllLangSelectors();
                         document.getElementById('btn-new-game').textContent = t('pushStart');
+                        document.getElementById('btn-switch-player').textContent = t('switchPlayer');
                         if (typeof renderSaveSlots === 'function') renderSaveSlots();
                     });
                     container.appendChild(btn);
@@ -461,6 +473,7 @@
             window.renderAllLangSelectors = renderAllLangSelectors;
             renderAllLangSelectors();
             document.getElementById('btn-new-game').textContent = t('pushStart');
+                        document.getElementById('btn-switch-player').textContent = t('switchPlayer');
         })();
     </script>
 </body>

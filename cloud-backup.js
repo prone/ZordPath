@@ -17,7 +17,7 @@ function cloudBackup(slotIdx) {
         const raw = localStorage.getItem(SAVE_PREFIX + slotIdx);
         if (!raw) return;
         const saveData = JSON.parse(raw);
-        const characterId = saveData.characterId || 'unknown';
+        const characterId = 'player' + (slotIdx + 1); // two players can pick the same hero
         fetch(CLOUD_SAVE_URL + '/save', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },

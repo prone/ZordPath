@@ -6,7 +6,7 @@
 // INTERNATIONALIZATION (i18n)
 // ============================================================
 const LANG_EN = {
-    pushStart: 'NEW GAME', continue: 'Continue', correct: 'Correct!', incorrect: 'Incorrect!',
+    pushStart: 'NEW PLAYER', continue: 'Continue', correct: 'Correct!', incorrect: 'Incorrect!',
     tryAgain: 'Try Again', next: 'Next', back: 'Back', viewDiagram: 'View Diagram',
     startQuiz: 'Start Quiz!', fight: 'FIGHT', zord: 'ZORD', item: 'ITEM', run: 'RUN',
     attack: 'Attack', switchZord: 'Switch Zord', retreat: 'Retreat', potion: 'Potion',
@@ -93,8 +93,6 @@ const LANG_EN = {
     interactBuild: '[E/Space] Open Build Menu',
     downloadPdf: 'Download PDF',
     hpFull: 'HP is full', noItems: 'No items',
-    existingSave: 'already has a save',
-    continueOrNew: 'Continue existing game or start new?',
     equipment: 'Equipment', buildingMaterials: 'Building Materials',
     why: 'Why?', leaveStore: 'Leave Store',
     // Location names
@@ -146,9 +144,13 @@ const LANG_EN = {
     talkTo: 'Talk to',
     areas: 'Areas',
     // Character select
-    chooseCharacter: 'Choose Your Character',
+    chooseCharacter: 'Choose Your Hero',
     enterName: 'Enter your name:',
-    startAdventure: 'Click a character to select',
+    startAdventure: 'Tap a hero to select',
+    start: 'Start',
+    playersFull: 'There are already 4 players. Delete one to add another.',
+    switchPlayer: 'Switch Player',
+    switchPlayerConfirm: 'Save and go back to the title screen?',
     // Help
     controls: 'Controls',
     movement: 'Movement',
@@ -268,7 +270,7 @@ function getLesson(lessonId) {
 
 // In-game confirm dialog (replaces browser confirm())
 // onNo and opts are optional. opts.keys: Enter/Y confirms, Escape/N cancels.
-// opts.yesLabel renames the confirm button. opts.first {label, action} adds a highlighted button before it.
+// opts.yesLabel renames the confirm button. opts.single leaves out Cancel.
 function showGameConfirm(message, onYes, onNo, opts) {
     let keyHandler = null;
     const close = (yes) => {
@@ -287,7 +289,7 @@ function showGameConfirm(message, onYes, onNo, opts) {
     const btnRow = document.createElement('div');
     btnRow.style.cssText = 'display:flex;gap:12px;justify-content:center;';
     const yesBtn = document.createElement('button');
-    yesBtn.className = opts && opts.first ? 'btn btn-secondary' : 'btn btn-primary';
+    yesBtn.className = 'btn btn-primary';
     yesBtn.style.fontSize = '10px';
     yesBtn.textContent = (opts && opts.yesLabel) || t('confirm');
     yesBtn.addEventListener('click', () => close(true));
@@ -296,21 +298,8 @@ function showGameConfirm(message, onYes, onNo, opts) {
     noBtn.style.fontSize = '10px';
     noBtn.textContent = t('cancel');
     noBtn.addEventListener('click', () => close(false));
-    if (opts && opts.first) {
-        btnRow.style.flexWrap = 'wrap';
-        const firstBtn = document.createElement('button');
-        firstBtn.className = 'btn btn-primary';
-        firstBtn.style.fontSize = '10px';
-        firstBtn.textContent = opts.first.label;
-        firstBtn.addEventListener('click', () => {
-            if (keyHandler) document.removeEventListener('keydown', keyHandler, true);
-            overlay.remove();
-            opts.first.action();
-        });
-        btnRow.appendChild(firstBtn);
-    }
     btnRow.appendChild(yesBtn);
-    btnRow.appendChild(noBtn);
+    if (!(opts && opts.single)) btnRow.appendChild(noBtn);
     box.appendChild(btnRow);
     overlay.appendChild(box);
     document.body.appendChild(overlay);
@@ -447,7 +436,17 @@ function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&l
 // ============================================================
 const SAVE_VERSION = 1;
 const SAVE_PREFIX = 'zordpath_save_';
-const MAX_SAVE_SLOTS = 4; // one per character
+const MAX_SAVE_SLOTS = 4; // one per player
+
+// Older saves had one slot per hero and other hero ids, so the slot tells which hero it was
+function heroForSave(d, slot) {
+    return CHARACTER_CLASSES.find(c => c.id === d.characterId) || (d.characterId ? CHARACTER_CLASSES[slot] : undefined);
+}
+
+function firstFreeSlot() {
+    for (let i = 0; i < MAX_SAVE_SLOTS; i++) if (!loadSlotPreview(i)) return i;
+    return -1;
+}
 
 function saveToSlot(i) {
     const data = {
@@ -493,7 +492,7 @@ function loadFromSlot(i) {
         if (!raw) return false;
         const d = JSON.parse(raw);
 
-        const cls = CHARACTER_CLASSES.find(c => c.id === d.characterId);
+        const cls = heroForSave(d, i);
         if (!cls) return false;
 
         state.character = cls;
@@ -558,7 +557,7 @@ function loadSlotPreview(i) {
         const raw = localStorage.getItem(SAVE_PREFIX + i);
         if (!raw) return null;
         const d = JSON.parse(raw);
-        const cls = CHARACTER_CLASSES.find(c => c.id === d.characterId);
+        const cls = heroForSave(d, i);
         return {
             name: d.name,
             characterId: d.characterId,
@@ -1870,28 +1869,28 @@ function updateEnemyMovement() {
 // --- CHARACTER CLASSES ---
 const CHARACTER_CLASSES = [
     {
-        id: 'nyela', name: 'Nyela', sprite: '\u{1F9D9}',
+        id: 'scholar', name: 'Scholar', sprite: '\u{1F9D9}',
         desc: '2x rubies from quizzes. Zords gain 2x XP.',
         hp: 90, attack: 9, defense: 7,
         perk: 'scholar', // double quiz ruby bonus + double Zord XP
         color: '#9b59b6', hair: '#1a1a2e', skin: '#c4956a', pants: '#3a2860', eyes: '#222'
     },
     {
-        id: 'nasir', name: 'Nasir', sprite: '\u{1F9D1}\u200D\u2694\uFE0F',
+        id: 'warrior', name: 'Warrior', sprite: '\u{1F9D1}\u200D\u2694\uFE0F',
         desc: 'Hits hard. 20% lifesteal on attacks.',
         hp: 100, attack: 13, defense: 7,
         perk: 'warrior', // heals 20% of damage dealt in battle
         color: '#e74c3c', hair: '#6b3a1f', skin: '#b8844a', pants: '#4a2020', eyes: '#222'
     },
     {
-        id: 'duncan', name: 'Duncan', sprite: '\u{1F9DD}',
+        id: 'guardian', name: 'Guardian', sprite: '\u{1F9DD}',
         desc: 'Tough. Takes 30% less damage.',
         hp: 110, attack: 9, defense: 10,
         perk: 'tank', // 30% damage reduction
         color: '#27ae60', hair: '#8b6914', hat: 'turban', skin: '#ffd5a3', pants: '#2a4a6a', eyes: '#1a3a80'
     },
     {
-        id: 'laila', name: 'Laila', sprite: '\u{1F9DA}',
+        id: 'tamer', name: 'Tamer', sprite: '\u{1F9DA}',
         desc: 'Fast. Moves faster. 2x catch rate.',
         hp: 85, attack: 10, defense: 6,
         perk: 'tamer', // faster movement + double ZordCage catch rate
@@ -4602,6 +4601,7 @@ function renderSaveSlots() {
         const el = document.getElementById('save-slot-' + i);
         if (!el) continue;
         const preview = loadSlotPreview(i);
+        el.style.display = preview ? '' : 'none';
         if (preview) {
             const sprite = preview.character ? preview.character.sprite : '';
             el.innerHTML = `<span class="slot-name">${sprite} ${escapeHtml(preview.name)} <span style="font-size:7px;color:var(--success)">Lv.${preview.playerLevel}</span></span>` +
@@ -4610,9 +4610,6 @@ function renderSaveSlots() {
                 `HP: ${preview.hp}/${preview.maxHp} | Rubies: ${preview.rubies} | Zords: ${preview.zordCount}` +
                 `</span>` +
                 `<span class="slot-delete" data-slot="${i}" title="Delete save">[X]</span>`;
-        } else {
-            const charId = CHARACTER_CLASSES[i] ? CHARACTER_CLASSES[i].id : '';
-            el.innerHTML = `<span class="slot-empty">-- ${getCharName(charId)} (${t('emptySlot')}) --</span>`;
         }
     }
 }
@@ -4626,7 +4623,7 @@ document.getElementById('save-slots-container').addEventListener('click', (e) =>
         const slotIdx = parseInt(delBtn.dataset.slot);
         const preview = loadSlotPreview(slotIdx);
         if (preview) {
-            showGameConfirm(`${t('delete')} "${escapeHtml(preview.name)}"?`, () => {
+            showGameConfirm(`${t('delete')} "${preview.name}"?`, () => {
                 deleteSlot(slotIdx);
                 renderSaveSlots();
             });
@@ -4645,6 +4642,10 @@ document.getElementById('save-slots-container').addEventListener('click', (e) =>
 });
 
 document.getElementById('btn-new-game').addEventListener('click', () => {
+    if (firstFreeSlot() < 0) {
+        showGameConfirm(t('playersFull'), () => {}, null, { yesLabel: t('close'), single: true });
+        return;
+    }
     state.currentSaveSlot = null;
     showScreen('character');
     renderCharacterSelection();
@@ -4962,14 +4963,8 @@ function drawCharSelect() {
         // Character sprite
         drawCharSprite(c, 110, sy + slot.h / 2 + 4, cls, charSelectFrame);
 
-        // Number + Name (editable if selected)
-        let displayName = `${i + 1}. ${getCharName(cls.id)}`;
-        if (selected && editingName) {
-            const currentName = document.getElementById('char-name').value || getCharName(cls.id);
-            displayName = `${i + 1}. ${currentName}`;
-            // Blinking cursor
-            if (charSelectFrame % 40 < 25) displayName += '_';
-        }
+        // Hero type
+        const displayName = getCharName(cls.id);
 
         c.font = '14px "Press Start 2P", monospace';
         c.textAlign = 'left';
@@ -4978,7 +4973,7 @@ function drawCharSelect() {
         for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) {
             if (ox || oy) c.fillText(displayName, textLeft + ox, sy + 16 + oy);
         }
-        c.fillStyle = selected && editingName ? '#fff' : '#f0d070';
+        c.fillStyle = '#f0d070';
         c.fillText(displayName, textLeft, sy + 16);
 
         // Description
@@ -5018,11 +5013,7 @@ function drawCharSelect() {
 
     // --- BOTTOM ---
     c.textAlign = 'center';
-    if (selectedCharIdx >= 0 && editingName) {
-        if (charSelectFrame % 50 < 35) drawOutlinedTextCS(c, 'TYPE NAME  -  PRESS ENTER TO START', CS_W / 2, CS_H - 20, '9px "Press Start 2P", monospace', '#f5c842');
-    } else if (selectedCharIdx < 0) {
-        if (charSelectFrame % 50 < 35) drawOutlinedTextCS(c, t('startAdventure'), CS_W / 2, CS_H - 20, '10px "Press Start 2P", monospace', '#ccccdd');
-    }
+    if (charSelectFrame % 50 < 35) drawOutlinedTextCS(c, t('startAdventure'), CS_W / 2, CS_H - 20, '10px "Press Start 2P", monospace', '#ccccdd');
 }
 
 function drawOutlinedTextCS(ctx, text, x, y, font, fillColor) {
@@ -5040,48 +5031,43 @@ function drawOutlinedTextCS(ctx, text, x, y, font, fillColor) {
     ctx.fillText(text, x, y);
 }
 
-let editingName = false;
-
+// Picking a hero opens the name box
 function selectCharacter(cls) {
     state.character = cls;
+    document.getElementById('newplayer-hero').textContent = getCharName(cls.id);
+    document.getElementById('newplayer-label').textContent = t('enterName');
+    document.getElementById('newplayer-start').textContent = t('start');
+    document.getElementById('newplayer-back').textContent = t('back');
+    document.getElementById('newplayer-overlay').style.display = 'flex';
     const inp = document.getElementById('char-name');
-    inp.value = getCharName(cls.id);
-    editingName = true;
-    // Focus the hidden input to capture keyboard
-    setTimeout(() => inp.focus(), 50);
+    inp.value = '';
+    inp.style.borderColor = '';
+    inp.focus();
 }
 
-// Sync hidden input back to canvas rendering
-document.getElementById('char-name').addEventListener('input', () => {
-    // Just let the canvas read from the input each frame
-});
+function closeNewPlayer() {
+    document.getElementById('char-name').blur();
+    document.getElementById('newplayer-overlay').style.display = 'none';
+    selectedCharIdx = -1;
+}
 
-document.getElementById('char-name').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && editingName && state.character) {
-        beginAdventure();
-    }
-});
+// Save, then reload so the next player starts from a clean state
+function switchPlayer() {
+    showGameConfirm(t('switchPlayerConfirm'), () => {
+        autoSave();
+        location.reload();
+    });
+}
 
 function beginAdventure() {
     const name = document.getElementById('char-name').value.trim();
     if (!name) { document.getElementById('char-name').style.borderColor = 'var(--accent)'; return; }
     if (!state.character) return;
 
-    // Check if this character already has a save
-    const charIdx = CHARACTER_CLASSES.findIndex(c2 => c2.id === state.character.id);
-    const existingSave = loadSlotPreview(charIdx);
-    if (existingSave && !state._overwriteConfirmed) {
-        showGameConfirm(`${getCharName(state.character.id)} ${t('existingSave')} (Lv.${existingSave.playerLevel}). ${t('continueOrNew')}`, () => {
-            // Overwrite - start fresh
-            state._overwriteConfirmed = true;
-            beginAdventure();
-        }, null, {
-            yesLabel: t('pushStart'),
-            first: { label: t('continue'), action: () => loadFromSlot(charIdx) }
-        });
-        return;
-    }
-    state._overwriteConfirmed = false;
+    const slot = firstFreeSlot();
+    if (slot < 0) return;
+    state.currentSaveSlot = slot;
+    closeNewPlayer();
 
     state.name = name;
     trackGameStart(name);
@@ -5097,21 +5083,21 @@ function beginAdventure() {
     state.quizMastery = {};
     initQuizMastery();
 
-    // Save slot = character index (one save per character)
-    if (state.currentSaveSlot === null) {
-        const charIdx = CHARACTER_CLASSES.findIndex(c2 => c2.id === state.character.id);
-        state.currentSaveSlot = charIdx >= 0 ? charIdx : 0;
-    }
-
     showScreen('game');
     updateHUD();
     autoSave();
     gameLoop();
 }
 
-document.getElementById('btn-start-adventure').addEventListener('click', beginAdventure);
+document.getElementById('newplayer-start').addEventListener('click', beginAdventure);
+document.getElementById('newplayer-back').addEventListener('click', closeNewPlayer);
+document.getElementById('charselect-back').addEventListener('click', () => {
+    showScreen('title');
+    renderSaveSlots();
+});
 document.getElementById('char-name').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') beginAdventure();
+    e.stopPropagation(); // typing a name must not press game keys
+    if (e.key === 'Enter' && state.screen === 'character') beginAdventure();
 });
 
 // ============================================================
@@ -6318,7 +6304,7 @@ document.addEventListener('keyup', (e) => {
 
 // Movement timing
 let lastMoveTime = 0;
-let MOVE_DELAY = 120; // ms between steps (Laila perk makes this faster)
+let MOVE_DELAY = 120; // ms between steps (the Tamer perk makes this faster)
 
 function handleMovement(now) {
     if (state.paused || state.dialogueOpen) return;
@@ -8662,7 +8648,7 @@ function drawLessonDiagram(lessonId, container) {
             text(td('Predicates & Quantifiers'), 260, 18, '#f5c842', 11);
             // Predicate example
             text('Predicate: "is tall"', 130, 45, '#4ecca3', 9);
-            box(30, 58, 90, 30, '#0a2a1a'); text('Nyela', 75, 73, '#e0e0e0', 9);
+            box(30, 58, 90, 30, '#0a2a1a'); text('Tree', 75, 73, '#e0e0e0', 9);
             arrow(125, 73, 160, 73, '#4ecca3');
             text('TRUE', 185, 73, '#4ecca3', 10);
             box(220, 58, 90, 30, '#2a0a1a'); text('Kitten', 265, 73, '#e0e0e0', 9);

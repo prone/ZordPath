@@ -42,7 +42,7 @@ FEATURES
 - 50+ unique pixel-art Zords to catch
 - Turn-based Zord battles with elemental advantages
 - Explorable houses with hidden collectibles
-- Automatic saving, with one save for each of the 4 characters
+- Up to 4 players on one device, each with their own hero, name and progress
 - Animated ferry rides between islands
 - Play in English, Spanish, French, Chinese, Japanese or Urdu
 - Full touch controls for iPhone and iPad

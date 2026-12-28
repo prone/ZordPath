@@ -199,9 +199,9 @@ body {
     top: 4px;
     right: 6px;
     color: #555;
-    font-size: 8px;
+    font-size: 10px;
     cursor: pointer;
-    padding: 2px 4px;
+    padding: 6px 8px;
 }
 
 .save-slot .slot-delete:hover {
@@ -300,6 +300,29 @@ body {
     letter-spacing: 6px;
     padding: 10px 20px;
     text-shadow: 2px 2px 0 rgba(0,0,0,0.8);
+}
+
+/* New player */
+#charselect-back { position: absolute; top: 10px; left: 10px; z-index: 5; font-size: 14px; padding: 10px 16px; }
+#newplayer-overlay { align-items: flex-start; padding-top: 3vh; z-index: 70; }
+#newplayer-overlay .inventory-window { max-width: 460px; text-align: center; padding: 14px 20px; }
+#newplayer-hero { color: var(--gold); font-size: 14px; }
+#newplayer-label { display: block; font-size: 10px; margin: 4px 0 8px; }
+#char-name { font-family: 'Press Start 2P', monospace; font-size: 16px; width: 100%; padding: 10px; text-align: center; color: var(--gold); background: #0a0a18; border: 2px solid var(--gold); outline: none; }
+.newplayer-buttons { display: flex; gap: 12px; justify-content: center; margin-top: 12px; }
+
+/* iPads and desktops: player cards and name box at a comfortable size */
+@media (min-width: 900px) and (min-height: 700px) {
+    .save-slots-container, .title-start, #newplayer-overlay .inventory-window, #charselect-back { zoom: 1.6; }
+}
+
+/* Phones held sideways: keep the save slots below the title sign */
+@media (max-height: 500px) and (orientation: landscape) {
+    .title-overlay { padding-bottom: 2%; }
+    .save-slots-container { gap: 6px; margin-bottom: 6px; }
+    .save-slot { padding: 5px 12px; line-height: 1.8; }
+    .title-start { padding: 6px 20px; }
+    .lang-dropdown-btn { font-size: 10px; padding: 6px 10px; }
 }
 
 /* Character Select - Canvas rendered */

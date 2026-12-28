@@ -1,6 +1,6 @@
 // Japanese translations for ZordPath
 registerLanguage('ja', '日本語', '\u{1F1EF}\u{1F1F5}', {
-    pushStart: 'ニューゲーム', continue: 'つづける', correct: '正解！', incorrect: '不正解！',
+    pushStart: '新しいプレイヤー', continue: 'つづける', correct: '正解！', incorrect: '不正解！',
     tryAgain: 'もう一度', next: '次へ', back: '戻る', viewDiagram: '図を見る',
     startQuiz: 'クイズ開始！', fight: 'たたかう', zord: 'ゾード', item: 'アイテム', run: 'にげる',
     attack: 'こうげき', switchZord: 'ゾード交代', retreat: '撤退', potion: 'ポーション',
@@ -198,6 +198,8 @@ LANGUAGES.ja.storeItems = {
 };
 
 // Character descriptions
-LANGUAGES.ja.charDescs = { nyela: "クイズでルビー2倍。ゾードのXP2倍。", nasir: "強打。攻撃時20%ライフスティール。", duncan: "タフ。ダメージ30%軽減。", laila: "素早い。移動速度アップ。捕獲率2倍。" };
+LANGUAGES.ja.charDescs = { scholar: "クイズでルビー2倍。ゾードのXP2倍。", warrior: "強打。攻撃時20%ライフスティール。", guardian: "タフ。ダメージ30%軽減。", tamer: "素早い。移動速度アップ。捕獲率2倍。" };
 // Character names
-LANGUAGES.ja.charNames = { nyela: "ニエラ", nasir: "ナシール", duncan: "ダンカン", laila: "ライラ" };
+LANGUAGES.ja.charNames = { scholar: "学者", warrior: "戦士", guardian: "守護者", tamer: "テイマー" };
+// Players
+Object.assign(LANGUAGES.ja.strings, { chooseCharacter: "ヒーローを選ぼう", enterName: "名前を入力：", startAdventure: "ヒーローをタップして選択", start: "スタート", playersFull: "プレイヤーはすでに4人います。追加するには1人削除してください。", switchPlayer: "プレイヤー交代", switchPlayerConfirm: "セーブしてタイトル画面に戻りますか？" });
