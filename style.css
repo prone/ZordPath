@@ -6,6 +6,16 @@
     src: url(PressStart2P.ttf) format('truetype');
 }
 
+/* Urdu letters: the pixel font has none, so use the system's and make them bigger */
+@font-face {
+    font-family: 'Press Start 2P';
+    font-style: normal;
+    font-weight: 400;
+    src: local('Geeza Pro'), local('GeezaPro'), local('Noto Naskh Arabic'), local('Noto Sans Arabic'), local('Segoe UI'), local('Tahoma');
+    unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFE;
+    size-adjust: 150%;
+}
+
 * {
     margin: 0;
     padding: 0;

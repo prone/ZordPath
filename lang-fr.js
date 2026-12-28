@@ -546,7 +546,7 @@ Pense-y ainsi :
 - CONTINGENT = pourrait aller dans un sens ou dans l'autre (possible mais pas nécessaire)`,
     questions: [
       { q: '"2 + 2 = 4." Est-ce nécessaire, possible ou impossible ?', choices: ['Possible mais pas nécessaire', 'Nécessaire', 'Impossible', 'Contingent'], answer: 1, why: 'C\'est FORCÉMENT vrai.' },
-      { q: '"Il neigera en juillet à Hawaï." C\'est :', choices: ['Nécessaire', 'Impossible — il ne peut pas neiger sous les tropiques', 'Possible mais très peu probable', 'Nécessairement vrai'], answer: 2 },
+      { q: '"Il neigera en juillet à Hawaï." C\'est :', choices: ['Nécessaire', 'Impossible — il ne peut pas neiger sous les tropiques', 'Possible mais très peu probable', 'Ni vrai ni faux'], answer: 2 },
       { q: '"Un triangle a 5 côtés." C\'est :', choices: ['Nécessaire', 'Possible', 'Impossible', 'Contingent'], answer: 2, why: 'Un triangle a toujours 3 côtés.' },
       { q: 'Si quelque chose est NÉCESSAIRE, est-ce aussi POSSIBLE ?', choices: ['Non', 'Oui', 'Parfois seulement', 'Seulement en maths'], answer: 1, why: 'Si ça doit se produire, alors ça peut se produire.' },
       { q: '"J\'aurai peut-être un chiot pour mon anniversaire." C\'est :', choices: ['Nécessaire', 'Impossible', 'Possible mais pas nécessaire', 'Ni possible ni nécessaire'], answer: 2 },

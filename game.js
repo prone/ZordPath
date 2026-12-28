@@ -2872,7 +2872,7 @@ Think of it like this:
             },
             {
                 q: '"It will snow in July in Hawaii." Is this:',
-                choices: ['Necessary', 'Impossible - it cannot snow in tropical Hawaii', 'Possible but very unlikely', 'Necessarily true'],
+                choices: ['Necessary', 'Impossible - it cannot snow in tropical Hawaii', 'Possible but very unlikely', 'Neither true nor false'],
                 answer: 2
             },
             {
@@ -8607,7 +8607,7 @@ function drawLessonDiagram(lessonId, container) {
         const setFont = () => { c.font = `${px}px "Press Start 2P", monospace`; };
         setFont();
         while (px > 5 && c.measureText(str).width > room) { px -= 0.5; setFont(); }
-        c.direction = isRtl() ? 'rtl' : 'ltr';
+        c.direction = /[\u0600-\u06ff]/.test(str) ? 'rtl' : 'ltr';
         c.fillStyle = color || '#e0e0e0';
         c.textAlign = 'center';
         c.fillText(str, x, y);

@@ -557,7 +557,7 @@ Piénsalo así:
 - CONTINGENTE = puede ser o no ser (posible pero no necesario)`,
     questions: [
       { q: '"2 + 2 = 4." ¿Es esto necesario, posible o imposible?', choices: ['Posible pero no necesario', 'Necesario', 'Imposible', 'Contingente'], answer: 1, why: 'DEBE ser verdadero.' },
-      { q: '"Nevará en julio en Hawái." Esto es:', choices: ['Necesario', 'Imposible: no puede nevar en el tropical Hawái', 'Posible pero muy improbable', 'Necesariamente verdadero'], answer: 2 },
+      { q: '"Nevará en julio en Hawái." Esto es:', choices: ['Necesario', 'Imposible: no puede nevar en el tropical Hawái', 'Posible pero muy improbable', 'Ni verdadero ni falso'], answer: 2 },
       { q: '"Un triángulo tiene 5 lados." Esto es:', choices: ['Necesario', 'Posible', 'Imposible', 'Contingente'], answer: 2, why: 'Un triángulo siempre tiene 3 lados.' },
       { q: 'Si algo es NECESARIO, ¿también es POSIBLE?', choices: ['No', 'Sí', 'Solo a veces', 'Solo en matemáticas'], answer: 1, why: 'Si debe pasar, entonces claro que puede pasar.' },
       { q: '"Quizás me regalen un cachorro por mi cumpleaños." Esto es:', choices: ['Necesario', 'Imposible', 'Posible pero no necesario', 'Ni posible ni necesario'], answer: 2 },
