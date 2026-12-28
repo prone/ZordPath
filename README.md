@@ -42,7 +42,7 @@ Open `index.html` in any modern browser. No build step required.
 
 238 multiple-choice questions, plus 209 interactive puzzles (`puzzles.js`) that unlock with mastery.
 
-Everything is translated. Lessons are in `lang-*.js`; puzzles, runes and lesson pictures are in `lang-*-text.js`, keyed by the English text. After any change, run `npm test`: it checks that every puzzle has one right answer and that no translation is missing.
+Everything is translated. Lessons are in `lang-*.js`; puzzles, runes and lesson pictures are in `lang-*-text.js`, keyed by the English text. When you publish, raise the `?v=` number on every file link in `index.html`, so returning players don't mix old and new files. After any change, run `npm test`: it checks that every puzzle has one right answer and that no translation is missing.
 
 ### Quiz Mastery System
 - Per-lesson tracking with 4 mastery levels

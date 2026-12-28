@@ -9,7 +9,7 @@ function block(start, end = /^[\]}]\)?;/) {
     const b = lines.findIndex((l, i) => i > a && end.test(l));
     return lines.slice(a, b + 1).join('\n');
 }
-const langFiles = [...read('index.html').matchAll(/src="(lang-[^"]+)"/g)].map(m => m[1]);
+const langFiles = [...read('index.html').matchAll(/src="(lang-[^"?]+)/g)].map(m => m[1]);
 const code = [
     block(/^const LANG_EN = /), 'const LANGUAGES = { en: { strings: LANG_EN } };',
     'function registerLanguage(code, name, flag, strings) { LANGUAGES[code] = { name, flag, strings }; }',
