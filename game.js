@@ -2491,7 +2491,7 @@ To PROVE a "there exists" statement, you just need ONE example!
             },
             {
                 q: '"For all fish, they live in water." "For all things that live in water, they are fish." Are these the same?',
-                choices: ['Yes, they say the same thing', 'No', 'Yes', 'Only in the ocean'],
+                choices: ['Yes, they say the same thing', 'No', 'Yes, but only for big fish', 'Only in the ocean'],
                 answer: 1,
                 why: 'Whales live in water but are not fish.'
             },
@@ -2680,9 +2680,9 @@ The EMPTY SET {} is a set with NOTHING in it. It is a subset of every set!`,
             },
             {
                 q: 'Set A = {red, blue} and Set B = {green, yellow}. What is their intersection?',
-                choices: ['{red, blue, green, yellow}', '{red, green}', '{}  (the empty set', '{blue, yellow}'],
+                choices: ['{red, blue, green, yellow}', '{red, green}', '{}', '{blue, yellow}'],
                 answer: 2,
-                why: 'Nothing in common!).'
+                why: 'The sets have nothing in common, so it is the empty set.'
             },
             {
                 q: 'The empty set {} has how many items?',
@@ -3397,7 +3397,7 @@ const NPCS = [
         dialogue: [
             'Welcome to Logic Land, traveler! Here, truth and reason are your greatest weapons.',
             'Remember: a statement is either TRUE or FALSE. There is no in-between in classical logic!',
-            'If you want to defeat the Logic Lord, you must master all five lessons. Study hard!'
+            'If you want to defeat the Logic Lord, you must master the first five lessons. Study hard!'
         ]
     },
     {
@@ -5541,6 +5541,7 @@ function toggleQuizProgress() {
 function renderQuizProgress() {
     const container = document.getElementById('quizprogress-items');
     container.innerHTML = '';
+    document.getElementById('quizprogress-title').textContent = tx('Quiz Progress');
     initQuizMastery();
 
     // Summary
@@ -8736,15 +8737,15 @@ function drawLessonDiagram(lessonId, container) {
             ];
             scenarios.forEach((s, i) => {
                 const y = 62 + i * 46;
-                box(20, y, 130, 36, '#0a1a2a');
-                text(s.ifV, 85, y + 18, '#e0e0e0', 8);
-                arrow(155, y + 18, 185, y + 18, '#f5c842');
-                box(190, y, 130, 36, '#0a1a2a');
-                text(s.thenV, 255, y + 18, '#e0e0e0', 8);
-                text('=', 340, y + 18, '#888', 10);
-                box(360, y, 60, 36, s.ok ? '#0a2a1a' : '#2a0a1a');
-                text(s.result, 390, y + 18, s.ok ? '#4ecca3' : '#e94560', 10);
-                text(s.why, 470, y + 18, '#8888aa', 7);
+                box(10, y, 122, 36, '#0a1a2a');
+                text(s.ifV, 71, y + 18, '#e0e0e0', 8);
+                arrow(135, y + 18, 157, y + 18, '#f5c842');
+                box(160, y, 122, 36, '#0a1a2a');
+                text(s.thenV, 221, y + 18, '#e0e0e0', 8);
+                text('=', 294, y + 18, '#888', 10);
+                box(306, y, 84, 36, s.ok ? '#0a2a1a' : '#2a0a1a');
+                text(s.result, 348, y + 18, s.ok ? '#4ecca3' : '#e94560', 10);
+                text(s.why, 456, y + 18, '#8888aa', 7);
             });
             break;
         }
@@ -8797,12 +8798,12 @@ function drawLessonDiagram(lessonId, container) {
             text('Predicates & Quantifiers', 260, 18, '#f5c842', 11);
             // Predicate example
             text('Predicate: "is tall"', 130, 45, '#4ecca3', 9);
-            box(30, 58, 90, 30, '#0a2a1a'); text('Tree', 75, 73, '#e0e0e0', 9);
-            arrow(125, 73, 160, 73, '#4ecca3');
-            text('TRUE', 185, 73, '#4ecca3', 10);
-            box(220, 58, 90, 30, '#2a0a1a'); text('Kitten', 265, 73, '#e0e0e0', 9);
-            arrow(315, 73, 350, 73, '#e94560');
-            text('FALSE', 380, 73, '#e94560', 10);
+            box(30, 58, 80, 30, '#0a2a1a'); text('Tree', 70, 73, '#e0e0e0', 9);
+            arrow(114, 73, 134, 73, '#4ecca3');
+            text('TRUE', 176, 73, '#4ecca3', 8);
+            box(225, 58, 80, 30, '#2a0a1a'); text('Kitten', 265, 73, '#e0e0e0', 9);
+            arrow(309, 73, 329, 73, '#e94560');
+            text('FALSE', 371, 73, '#e94560', 8);
             // FOR ALL on one line, THERE EXISTS on the next
             const row = (label, vals, y) => {
                 text(label, 130, y, '#f5c842', 8);
@@ -8968,7 +8969,7 @@ function drawLessonDiagram(lessonId, container) {
             // Vagueness
             text('Vagueness:', 100, 165, '#f5c842', 9);
             box(40, 180, 120, 25, '#1a1a2a'); text('"tall"', 100, 192, '#e0e0e0', 9);
-            text('How tall?', 200, 192, '#8888aa', 8);
+            text('How tall?', 221, 192, '#8888aa', 8);
             // Equivocation
             text('Equivocation:', 360, 165, '#e94560', 9);
             box(280, 180, 200, 50, '#2a0a1a');

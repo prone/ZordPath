@@ -1642,6 +1642,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 .circuit-row {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
     gap: 8px;
 }
