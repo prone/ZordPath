@@ -11611,7 +11611,8 @@ function createZordSpriteEl(name, element, size) {
 // Return an HTML string with an inline data-URL image of the Zild sprite
 function zordSpriteHTML(name, element, size) {
     const el = createZordSpriteEl(name, element, size || 32);
-    return el.outerHTML;
+    // A canvas loses its picture when turned into HTML text, so pass it on as an image
+    return `<img src="${el.toDataURL()}" alt="" width="${el.width}" height="${el.height}" style="${el.style.cssText}">`;
 }
 
 function drawBattleEnemy(c, ex, ey, enemy, frame) {
