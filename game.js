@@ -568,34 +568,9 @@ function autoSave() {
     if (state.testingMode) return; // never save in testing mode
     if (state.currentSaveSlot !== undefined && state.currentSaveSlot !== null) {
         saveToSlot(state.currentSaveSlot);
-        cloudBackup(state.currentSaveSlot);
+        // Website only: cloud-backup.js is left out of the App Store build
+        if (typeof cloudBackup === 'function') cloudBackup(state.currentSaveSlot);
     }
-}
-
-// Cloud backup to Cloudflare Worker
-const CLOUD_SAVE_URL = 'https://zordpath-saves.duncanwinter.workers.dev';
-
-function getMachineId() {
-    let id = localStorage.getItem('zordpath_machine_id');
-    if (!id) {
-        id = 'machine_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
-        localStorage.setItem('zordpath_machine_id', id);
-    }
-    return id;
-}
-
-function cloudBackup(slotIdx) {
-    try {
-        const raw = localStorage.getItem(SAVE_PREFIX + slotIdx);
-        if (!raw) return;
-        const saveData = JSON.parse(raw);
-        const characterId = saveData.characterId || 'unknown';
-        fetch(CLOUD_SAVE_URL + '/save', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ machineId: getMachineId(), characterId, saveData })
-        }).catch(() => {}); // Silent fail — cloud backup is best-effort
-    } catch (e) {}
 }
 
 function formatPlayTime(seconds) {
