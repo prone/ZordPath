@@ -31,21 +31,24 @@ Open `index.html` in any modern browser. No build step required.
 - **Hospital** - Heal all Zilds for free
 - **Spa** - Answer quiz questions to earn XP for bench Zilds, manage bench roster
 
-### Logic Education (11 Lessons, 4 Tiers)
+### Logic Education (17 Lessons, 5 Tiers)
 | Tier | Lessons | Unlock |
 |------|---------|--------|
 | 1 | Propositional Basics, Truth Tables, If-Then, Equivalence, Valid Reasoning | Always |
-| 2 | Predicate Logic, Logical Proofs | All Tier 1 at mastery level 1 |
-| 3 | Set Theory, Boolean Algebra | All Tier 2 at mastery level 1 |
+| 2 | Predicate Logic, Logical Proofs, Analyzing Arguments, Language & Ambiguity | All Tier 1 at mastery level 1 |
+| 3 | Set Theory, Boolean Algebra, Categorical Syllogisms, Causal Reasoning | All Tier 2 at mastery level 1 |
 | 4 | Modal Logic, Paradoxes | All Tier 3 at mastery level 1 |
+| 5 | Truth-tellers and Liars, Detective Logic | All Tier 4 at mastery level 1 |
 
-155+ multiple-choice questions plus interactive quiz types that unlock with mastery.
+238 multiple-choice questions, plus 209 interactive puzzles (`puzzles.js`) that unlock with mastery.
+
+Everything is translated. Lessons are in `lang-*.js`; puzzles, runes and lesson pictures are in `lang-*-text.js`, keyed by the English text. After any change, run `npm test`: it checks that every puzzle has one right answer and that no translation is missing.
 
 ### Quiz Mastery System
 - Per-lesson tracking with 4 mastery levels
 - Level 1 unlocks: Statement Classifier, Spot the Fallacy
-- Level 2 unlocks: Truth Table Fill-in, Pattern Matching
-- Level 3 unlocks: Logic Builder, Logic Circuit
+- Level 2 unlocks: Truth Table Fill-in, Pattern Matching, Truth-tellers and Liars
+- Level 3 unlocks: Logic Builder, Logic Circuit, Clue Grid
 
 ### Player Progression
 - Player levels up from correct quiz answers (no level cap)

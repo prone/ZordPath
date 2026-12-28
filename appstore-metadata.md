@@ -53,6 +53,15 @@ Makes logic fun!
 ## What's New (Version 1.0)
 Initial release! Explore Logic Land, catch Zilds, learn logic, and become the ultimate ZildPath champion.
 
+## Next Version (use these when the puzzle update goes to the App Store)
+Description changes:
+- "15 interactive lessons" becomes "17 interactive lessons"
+- "15 logic lessons with 210 multiple-choice questions" becomes "17 logic lessons with 238 multiple-choice questions"
+- "6 interactive quiz types (truth tables, pattern matching, logic circuits, and more)" becomes "8 kinds of puzzle (truth tables, logic circuits, truth-tellers and liars, clue grids, and more)"
+
+What's New:
+Two new lessons, two new kinds of puzzle, and about 100 new puzzles, so every lesson now has its own. Clearer questions and explanations, and the whole quiz now plays in all six languages.
+
 ## Privacy Policy URL
 https://sakedo.co/zildpath/privacy
 
