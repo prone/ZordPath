@@ -10475,11 +10475,11 @@ function startBattle() {
 
     // Controls hint with highlighted Deploy/Catch actions
     const ctrls = document.getElementById('battle-controls-text');
-    let hint = '<span style="color:#8888aa">WASD: Move | Space: Attack</span>';
-    if (hasShield()) hint += ' <span style="color:#8888aa">| Shift: Block</span>';
-    if ((state.inventory.potion || 0) > 0) hint += ` <span style="color:#4ecca3">| [P] Potion x${state.inventory.potion}</span>`;
-    if ((state.inventory.zordcage || 0) > 0) hint += ` <span style="color:#f5c842;font-size:10px">| [C] Catch Zord (x${state.inventory.zordcage})</span>`;
-    if (state.zordBench.length > 0) hint += ` <span style="color:#e94560;font-size:10px">| [D] Deploy Zord</span>`;
+    let hint = '<span class="kbd" style="color:#8888aa">WASD: Move | Space: Attack</span>';
+    if (hasShield()) hint += ' <span class="kbd" style="color:#8888aa">| Shift: Block</span>';
+    if ((state.inventory.potion || 0) > 0) hint += ` <span style="color:#4ecca3"><span class="kbd">| [P] </span>Potion x${state.inventory.potion}</span>`;
+    if ((state.inventory.zordcage || 0) > 0) hint += ` <span style="color:#f5c842;font-size:10px"><span class="kbd">| [C] </span>Catch Zord (x${state.inventory.zordcage})</span>`;
+    if (state.zordBench.length > 0) hint += ` <span class="kbd" style="color:#e94560;font-size:10px">| [D] Deploy Zord</span>`;
     ctrls.innerHTML = hint;
 
     // HUD
@@ -13320,8 +13320,10 @@ function drawCanvasHUD() {
 function drawInteractPrompt() {
     const promptEl = document.getElementById('interact-prompt');
     if (promptEl.style.display === 'none') return;
-    const text = document.getElementById('interact-text').textContent;
+    let text = document.getElementById('interact-text').textContent;
     if (!text) return;
+    // The on-screen buttons replace the keys
+    if (document.body.classList.contains('touch-on')) text = text.replace(/^\s*\[[^\]]*\]\s*/, '');
 
     ctx.font = '8px "Press Start 2P", monospace';
     const tw = ctx.measureText(text).width + 16;
@@ -13373,6 +13375,7 @@ function showZordPicker() {
     document.getElementById('zb-log').innerHTML = `<div class="zb-log-line">${currentFainted ? t('yourZordFainted') : t('chooseZord')}</div>`;
     const pCanvas = document.getElementById('zb-player-sprite');
     if (pCanvas) { const pc = pCanvas.getContext('2d'); pc.clearRect(0, 0, pCanvas.width, pCanvas.height); }
+    if (!isArena && !(zordBattle && currentFainted) && state.currentEnemy) document.getElementById('zb-enemy-name-tag').textContent = state.currentEnemy.name;
     document.getElementById('zb-player-name-tag').textContent = '???';
     document.getElementById('zb-player-level-tag').textContent = '';
     document.getElementById('zb-player-hp-bar').style.width = '0%';
@@ -14660,7 +14663,10 @@ doTransition = function(t) {
 
     window._touchHidden = true;
 
+    if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) document.body.classList.add('native');
+
     if (isTouch) {
+        document.body.classList.add('touch');
         touchEl.style.display = 'block'; // Auto-show on touch devices
         const helpTouch = document.getElementById('help-touch');
         if (helpTouch) helpTouch.style.display = 'block';
@@ -14839,7 +14845,11 @@ doTransition = function(t) {
         // Show/hide controls
         // Other screens are menus you tap; the controls would cover their buttons
         const onGameScreen = ['game', 'battle', 'fishing'].includes(state.screen);
-        touchEl.style.display = (onGameScreen && !window._touchHidden) ? 'block' : 'none';
+        // Same for a window opened over the map (inventory, Zords, map, help)
+        const windowOpen = [...document.querySelectorAll('.inventory-overlay')].some(el => getComputedStyle(el).display !== 'none');
+        const showControls = onGameScreen && !window._touchHidden && !windowOpen;
+        touchEl.style.display = showControls ? 'block' : 'none';
+        document.body.classList.toggle('touch-on', showControls);
         if (toggleEl) toggleEl.style.display = (onGameScreen && isTouch) ? 'block' : 'none';
     }, 200);
 })();

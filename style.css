@@ -307,13 +307,27 @@ body {
 #newplayer-overlay { align-items: flex-start; padding-top: 3vh; z-index: 70; }
 #newplayer-overlay .inventory-window { max-width: 460px; text-align: center; padding: 14px 20px; }
 #newplayer-hero { color: var(--gold); font-size: 14px; }
-#newplayer-label { display: block; font-size: 10px; margin: 4px 0 8px; }
+#newplayer-label { display: block; font-size: 12px; margin: 4px 0 8px; }
 #char-name { font-family: 'Press Start 2P', monospace; font-size: 16px; width: 100%; padding: 10px; text-align: center; color: var(--gold); background: #0a0a18; border: 2px solid var(--gold); outline: none; }
 .newplayer-buttons { display: flex; gap: 12px; justify-content: center; margin-top: 12px; }
 
 /* iPads and desktops: player cards and name box at a comfortable size */
 @media (min-width: 900px) and (min-height: 700px) {
     .save-slots-container, .title-start, #newplayer-overlay .inventory-window, #charselect-back { zoom: 1.6; }
+}
+
+/* Stop iPhones enlarging small text by themselves, which broke the battle layout */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* On-screen controls: no keyboard hints, and keep the names clear of the CTRL button */
+.touch-on .kbd { display: none; }
+.touch .battle-hud { padding-left: 92px; }
+@media (min-height: 700px) {
+    .native .battle-hud { padding-top: 34px; } /* iPad status bar */
+    .native .touch-toggle { top: 34px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+    .touch-on .canvas-hud-buttons { display: none; } /* same as INV, ZORD, MAP, QUIZ and HELP */
 }
 
 /* Phones held sideways: keep the save slots below the title sign */
@@ -830,7 +844,7 @@ body {
     grid-template-columns: 1fr 1fr;
     gap: 6px;
     padding: 12px 14px;
-    align-content: center;
+    align-content: safe center; /* plain center hides the first Zord when the list scrolls */
 }
 
 .zb-actions .btn {
