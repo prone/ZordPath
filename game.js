@@ -438,9 +438,12 @@ const SAVE_VERSION = 1;
 const SAVE_PREFIX = 'zordpath_save_';
 const MAX_SAVE_SLOTS = 4; // one per player
 
-// Older saves had one slot per hero and other hero ids, so the slot tells which hero it was
+// Older saves used other hero ids; their first two letters tell which hero it was
+const OLD_HERO_IDS = { ny: 'scholar', na: 'warrior', du: 'guardian', la: 'tamer' };
 function heroForSave(d, slot) {
-    return CHARACTER_CLASSES.find(c => c.id === d.characterId) || (d.characterId ? CHARACTER_CLASSES[slot] : undefined);
+    if (!d.characterId) return undefined;
+    const find = id => CHARACTER_CLASSES.find(c => c.id === id);
+    return find(d.characterId) || find(OLD_HERO_IDS[d.characterId.slice(0, 2)]) || CHARACTER_CLASSES[slot];
 }
 
 function firstFreeSlot() {
