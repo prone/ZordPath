@@ -652,7 +652,7 @@ body {
     padding: 0 20px;
 }
 
-/* Zord Battle Screen (Pokemon-style) */
+/* Zord Battle Screen (Turn-based) */
 .zb-scene {
     width: 100vw;
     height: 100vh;
@@ -1188,18 +1188,21 @@ body {
 /* ============================================================
    TOUCH CONTROLS (iPad/Mobile)
    ============================================================ */
+/* Touch controls are drawn in --u: 1px on phones, growing to 1.8px on the largest iPads */
+.touch-toggle, .touch-controls { --u: clamp(1px, 0.18vmin, 1.8px); }
+
 .touch-toggle {
     position: fixed;
-    top: 8px;
-    left: 8px;
+    top: calc(8 * var(--u));
+    left: calc(8 * var(--u));
     z-index: 1001;
     font-family: 'Press Start 2P', monospace;
-    font-size: 8px;
+    font-size: calc(8 * var(--u));
     color: rgba(255,255,255,0.4);
     background: rgba(0,0,0,0.3);
     border: 1px solid rgba(255,255,255,0.15);
-    padding: 6px 10px;
-    border-radius: 4px;
+    padding: calc(6 * var(--u)) calc(10 * var(--u));
+    border-radius: calc(4 * var(--u));
     cursor: pointer;
     -webkit-user-select: none;
     user-select: none;
@@ -1215,7 +1218,7 @@ body {
     bottom: 0;
     left: 0;
     right: 0;
-    height: 180px;
+    height: calc(180 * var(--u));
     z-index: 1000;
     pointer-events: none;
     user-select: none;
@@ -1225,15 +1228,15 @@ body {
 
 .touch-kb-toggle {
     position: absolute;
-    bottom: 170px;
-    right: 24px;
+    bottom: calc(170 * var(--u));
+    right: calc(24 * var(--u));
     font-family: 'Press Start 2P', monospace;
-    font-size: 9px;
+    font-size: calc(9 * var(--u));
     color: rgba(255,255,255,0.4);
     background: rgba(0,0,0,0.3);
     border: 1px solid rgba(255,255,255,0.15);
-    padding: 6px 10px;
-    border-radius: 4px;
+    padding: calc(6 * var(--u)) calc(10 * var(--u));
+    border-radius: calc(4 * var(--u));
     pointer-events: auto;
     -webkit-user-select: none;
     user-select: none;
@@ -1247,10 +1250,10 @@ body {
 /* D-Pad */
 .touch-dpad {
     position: absolute;
-    bottom: 20px;
-    left: 24px;
-    width: 140px;
-    height: 140px;
+    bottom: calc(20 * var(--u));
+    left: calc(24 * var(--u));
+    width: calc(140 * var(--u));
+    height: calc(140 * var(--u));
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
     grid-template-rows: 1fr 1fr 1fr;
@@ -1261,7 +1264,7 @@ body {
 .dpad-btn {
     background: rgba(255, 255, 255, 0.12);
     border: 2px solid rgba(255, 255, 255, 0.2);
-    border-radius: 6px;
+    border-radius: calc(6 * var(--u));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1274,6 +1277,8 @@ body {
 }
 
 .dpad-center {
+    grid-column: 2;
+    grid-row: 2;
     background: rgba(255, 255, 255, 0.06);
     border-radius: 50%;
 }
@@ -1284,19 +1289,19 @@ body {
 .dpad-down { grid-column: 2; grid-row: 3; }
 
 /* D-pad arrows */
-.dpad-up::after { content: ''; border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 10px solid rgba(255,255,255,0.5); }
-.dpad-down::after { content: ''; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 10px solid rgba(255,255,255,0.5); }
-.dpad-left::after { content: ''; border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-right: 10px solid rgba(255,255,255,0.5); }
-.dpad-right::after { content: ''; border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-left: 10px solid rgba(255,255,255,0.5); }
+.dpad-up::after { content: ''; border-left: calc(8 * var(--u)) solid transparent; border-right: calc(8 * var(--u)) solid transparent; border-bottom: calc(10 * var(--u)) solid rgba(255,255,255,0.5); }
+.dpad-down::after { content: ''; border-left: calc(8 * var(--u)) solid transparent; border-right: calc(8 * var(--u)) solid transparent; border-top: calc(10 * var(--u)) solid rgba(255,255,255,0.5); }
+.dpad-left::after { content: ''; border-top: calc(8 * var(--u)) solid transparent; border-bottom: calc(8 * var(--u)) solid transparent; border-right: calc(10 * var(--u)) solid rgba(255,255,255,0.5); }
+.dpad-right::after { content: ''; border-top: calc(8 * var(--u)) solid transparent; border-bottom: calc(8 * var(--u)) solid transparent; border-left: calc(10 * var(--u)) solid rgba(255,255,255,0.5); }
 
 /* Primary Action Buttons (right side) */
 .touch-primary {
     position: absolute;
-    bottom: 20px;
-    right: 24px;
+    bottom: calc(20 * var(--u));
+    right: calc(24 * var(--u));
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: calc(12 * var(--u));
     align-items: center;
     pointer-events: auto;
 }
@@ -1318,58 +1323,58 @@ body {
 }
 
 .action-btn.action-a {
-    width: 90px;
-    height: 90px;
+    width: calc(90 * var(--u));
+    height: calc(90 * var(--u));
     border-radius: 50%;
     background: rgba(233, 69, 96, 0.3);
     border: 3px solid rgba(233, 69, 96, 0.5);
-    font-size: 12px;
+    font-size: calc(12 * var(--u));
 }
 
 .action-btn.action-b {
-    width: 70px;
-    height: 70px;
+    width: calc(70 * var(--u));
+    height: calc(70 * var(--u));
     border-radius: 50%;
     background: rgba(78, 204, 163, 0.2);
     border: 2px solid rgba(78, 204, 163, 0.4);
-    font-size: 10px;
+    font-size: calc(10 * var(--u));
 }
 
 /* Menu Bar (top of touch controls) */
 .touch-menu-bar {
     position: absolute;
-    bottom: 170px;
-    right: 10px;
+    bottom: calc(204 * var(--u));
+    right: calc(10 * var(--u));
     display: flex;
-    gap: 6px;
+    gap: calc(6 * var(--u));
     pointer-events: auto;
 }
 
 .action-btn.action-menu {
-    width: 44px;
-    height: 36px;
-    border-radius: 6px;
+    width: calc(44 * var(--u));
+    height: calc(36 * var(--u));
+    border-radius: calc(6 * var(--u));
     background: rgba(255, 255, 255, 0.1);
     border: 2px solid rgba(255, 255, 255, 0.2);
-    font-size: 8px;
+    font-size: calc(8 * var(--u));
     color: rgba(255, 255, 255, 0.5);
 }
 
 /* Battle Bar (shown during battles) */
 .touch-battle-bar {
     position: absolute;
-    bottom: 170px;
-    left: 10px;
+    bottom: calc(170 * var(--u));
+    left: calc(10 * var(--u));
     display: flex;
-    gap: 6px;
+    gap: calc(6 * var(--u));
     pointer-events: auto;
 }
 
 .action-btn.action-battle {
-    width: 54px;
-    height: 36px;
-    border-radius: 6px;
-    font-size: 7px;
+    width: calc(54 * var(--u));
+    height: calc(36 * var(--u));
+    border-radius: calc(6 * var(--u));
+    font-size: calc(7 * var(--u));
     color: rgba(255, 255, 255, 0.7);
 }
 
@@ -1390,19 +1395,22 @@ body {
     border: 2px solid rgba(100, 100, 200, 0.4);
 }
 
-/* Landscape iPad optimization */
-@media (max-width: 1400px) and (orientation: landscape) {
+/* Short landscape screens (phones) */
+@media (max-height: 500px) and (orientation: landscape) {
     .touch-controls { height: 150px; }
     .touch-dpad { width: 120px; height: 120px; bottom: 15px; left: 16px; }
-    .action-btn { width: 48px; height: 48px; font-size: 12px; }
-    .action-btn.action-sm { width: 36px; height: 36px; font-size: 9px; }
 }
 
 /* Portrait mode */
 @media (orientation: portrait) {
-    .touch-controls { height: 200px; }
-    .touch-dpad { width: 150px; height: 150px; bottom: 24px; left: 20px; }
-    .action-btn { width: 60px; height: 60px; }
+    .touch-controls { height: calc(200 * var(--u)); }
+    .touch-dpad { width: calc(150 * var(--u)); height: calc(150 * var(--u)); bottom: calc(24 * var(--u)); left: calc(20 * var(--u)); }
+}
+
+/* Controls help: readable on iPads */
+@media (min-width: 900px) and (min-height: 700px) {
+    #help-overlay .inventory-window { max-width: 760px !important; }
+    #help-content { font-size: 13px !important; line-height: 2 !important; }
 }
 
 /* ============================================================

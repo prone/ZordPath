@@ -4,10 +4,10 @@
 ZordPath
 
 ## Subtitle (30 chars max)
-Logic RPG for Kids
+Logic RPG Adventure
 
 ## Keywords (100 chars max, comma-separated)
-logic,education,RPG,kids,learning,quiz,puzzles,math,reasoning,monsters,pixel art,coding,STEM,brain
+logic,education,RPG,learning,quiz,puzzles,math,reasoning,monsters,pixel art,coding,STEM,brain
 
 ## Category
 Primary: Education
@@ -20,16 +20,16 @@ Secondary: Games > Role Playing
 Free
 
 ## Description
-Embark on an epic adventure through Logic Land! ZordPath is a children's educational RPG that teaches real logic and critical thinking through exploration, battles, and quizzes.
+Embark on an epic adventure through Logic Land! ZordPath is an educational RPG that teaches real logic and critical thinking through exploration, battles, and quizzes.
 
 EXPLORE MAGICAL WORLDS
 Journey through caves, forests, mountains, beaches, temples, and a mystery island. Each area is filled with unique creatures called Zords to discover and collect.
 
 LEARN REAL LOGIC
-15 interactive lessons covering everything from basic true/false statements to advanced topics like set theory, causal reasoning, and paradoxes. Based on university-level logic curriculum, adapted for kids.
+15 interactive lessons covering everything from basic true/false statements to advanced topics like set theory, causal reasoning, and paradoxes. Based on university-level logic curriculum, made easy to follow.
 
 CATCH AND BATTLE ZORDS
-Catch wild Zords using ZordCages, build your team, and battle trainers in Pokemon-style turn-based combat. Answer quiz questions correctly to power up your attacks and catch rare creatures.
+Catch wild Zords using ZordCages, build your team, and battle trainers in turn-based combat. Answer quiz questions correctly to power up your attacks and catch rare creatures.
 
 CHALLENGE YOURSELF
 - Challenge Mode: Test your knowledge in an endless quiz streak with multiplier scoring
@@ -37,15 +37,15 @@ CHALLENGE YOURSELF
 - Report Card: Track your progress with detailed strengths and weaknesses analysis
 
 FEATURES
-- 15 logic lessons with 210+ questions
+- 15 logic lessons with 210 multiple-choice questions
 - 6 interactive quiz types (truth tables, pattern matching, logic circuits, and more)
 - 50+ unique pixel-art Zords to catch
-- Pokemon-style Zord battles with elemental advantages
+- Turn-based Zord battles with elemental advantages
 - Explorable houses with hidden collectibles
-- Save system with 3 slots
+- Automatic saving, with one save for each of the 4 characters
 - Animated ferry rides between islands
-- Downloadable PDF report cards
-- Full touch controls for iPad
+- Play in English, Spanish, French, Chinese, Japanese or Urdu
+- Full touch controls for iPhone and iPad
 - No ads, no in-app purchases
 
 Perfect for ages 6-14. Makes logic fun!
@@ -54,7 +54,10 @@ Perfect for ages 6-14. Makes logic fun!
 Initial release! Explore Logic Land, catch Zords, learn logic, and become the ultimate ZordPath champion.
 
 ## Privacy Policy URL
-(You'll need one - can be a simple page on zordpath.com)
+https://sakedo.co/zordpath/privacy
+
+## Privacy Answers (App Store Connect)
+Data Not Collected
 
 ## Support URL
-https://zordpath.com
+https://sakedo.co/zordpath/

@@ -268,6 +268,7 @@ function getLesson(lessonId) {
 
 // In-game confirm dialog (replaces browser confirm())
 // onNo and opts are optional. opts.keys: Enter/Y confirms, Escape/N cancels.
+// opts.yesLabel renames the confirm button. opts.first {label, action} adds a highlighted button before it.
 function showGameConfirm(message, onYes, onNo, opts) {
     let keyHandler = null;
     const close = (yes) => {
@@ -286,15 +287,28 @@ function showGameConfirm(message, onYes, onNo, opts) {
     const btnRow = document.createElement('div');
     btnRow.style.cssText = 'display:flex;gap:12px;justify-content:center;';
     const yesBtn = document.createElement('button');
-    yesBtn.className = 'btn btn-primary';
+    yesBtn.className = opts && opts.first ? 'btn btn-secondary' : 'btn btn-primary';
     yesBtn.style.fontSize = '10px';
-    yesBtn.textContent = t('confirm');
+    yesBtn.textContent = (opts && opts.yesLabel) || t('confirm');
     yesBtn.addEventListener('click', () => close(true));
     const noBtn = document.createElement('button');
     noBtn.className = 'btn btn-secondary';
     noBtn.style.fontSize = '10px';
     noBtn.textContent = t('cancel');
     noBtn.addEventListener('click', () => close(false));
+    if (opts && opts.first) {
+        btnRow.style.flexWrap = 'wrap';
+        const firstBtn = document.createElement('button');
+        firstBtn.className = 'btn btn-primary';
+        firstBtn.style.fontSize = '10px';
+        firstBtn.textContent = opts.first.label;
+        firstBtn.addEventListener('click', () => {
+            if (keyHandler) document.removeEventListener('keydown', keyHandler, true);
+            overlay.remove();
+            opts.first.action();
+        });
+        btnRow.appendChild(firstBtn);
+    }
     btnRow.appendChild(yesBtn);
     btnRow.appendChild(noBtn);
     box.appendChild(btnRow);
@@ -5061,20 +5075,10 @@ function beginAdventure() {
             // Overwrite - start fresh
             state._overwriteConfirmed = true;
             beginAdventure();
+        }, null, {
+            yesLabel: t('pushStart'),
+            first: { label: t('continue'), action: () => loadFromSlot(charIdx) }
         });
-        // Add a "Continue" option
-        const overlay = document.querySelector('.inventory-overlay:last-child') || document.body.lastElementChild;
-        if (overlay && overlay.querySelector) {
-            const btnRow = overlay.querySelector('div[style*="flex"]');
-            if (btnRow) {
-                const contBtn = document.createElement('button');
-                contBtn.className = 'btn btn-primary';
-                contBtn.style.fontSize = '10px';
-                contBtn.textContent = t('continue');
-                contBtn.addEventListener('click', () => { overlay.remove(); loadFromSlot(charIdx); });
-                btnRow.insertBefore(contBtn, btnRow.firstChild);
-            }
-        }
         return;
     }
     state._overwriteConfirmed = false;
@@ -5606,7 +5610,9 @@ function showReportCard() {
     dlBtn.style.cssText = 'font-size:9px;padding:8px 16px;background:#1a1a3e;color:#f5c842;';
     dlBtn.textContent = t('downloadPdf');
     dlBtn.addEventListener('click', () => downloadReportCardPDF());
-    btnRow.appendChild(dlBtn);
+    // The PDF needs a pop-up print window, which the iPhone/iPad app blocks: website only
+    const inApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+    if (!inApp) btnRow.appendChild(dlBtn);
 
     const closeBtn = document.createElement('button');
     closeBtn.className = 'btn btn-secondary';
@@ -14668,7 +14674,12 @@ doTransition = function(t) {
 
     if (isTouch) {
         touchEl.style.display = 'block'; // Auto-show on touch devices
-        if (toggleEl) toggleEl.style.display = 'block';
+        const helpTouch = document.getElementById('help-touch');
+        if (helpTouch) helpTouch.style.display = 'block';
+        if (toggleEl) {
+            toggleEl.style.display = 'block';
+            toggleEl.textContent = 'CTRL'; // controls start visible
+        }
         window._touchHidden = false;
         // Prevent default touch behaviors (scrolling, zooming)
         document.body.style.overflow = 'hidden';
@@ -14776,6 +14787,10 @@ doTransition = function(t) {
             aBtn.textContent = 'CAST';
             bBtn.dataset.key = 'escape';
             bBtn.textContent = 'ESC';
+        } else if (state.screen === 'game') {
+            aBtn.textContent = 'ACTION';
+            bBtn.dataset.key = 'e';
+            bBtn.textContent = 'TALK';
         } else {
             aBtn.textContent = 'A';
             bBtn.dataset.key = 'e';

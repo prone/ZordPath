@@ -47,3 +47,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
 }
+
+// iOS 27 stops apps built with its SDK at launch unless they use the scene life cycle.
+// The window and Capacitor view come from Main.storyboard (see UIApplicationSceneManifest in Info.plist).
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+}
