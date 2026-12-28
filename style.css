@@ -1626,6 +1626,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 .logic-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     margin-top: 8px;
 }
@@ -1704,6 +1705,33 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     margin-top: 6px;
     text-align: center;
 }
+
+/* Shared by all puzzles */
+.puzzle-prompt { font-size: 10px; color: var(--text); margin-bottom: 10px; line-height: 2; }
+.puzzle-help { font-size: 8px; color: var(--text-dim); margin: 6px 0; line-height: 2; }
+.puzzle-statement {
+    font-size: 10px; color: var(--gold); margin-bottom: 12px; padding: 10px;
+    background: var(--bg-dark); border: 1px solid var(--border); line-height: 2;
+}
+.puzzle-choices, .liar-list { display: flex; flex-direction: column; gap: 6px; }
+.choice-hint { display: block; font-size: 8px; color: var(--text-dim); margin-top: 6px; line-height: 1.8; }
+.puzzle-btn { font-size: 10px; margin-top: 10px; }
+.puzzle-btn:disabled { opacity: 0.4; cursor: default; }
+.table-scroll { overflow-x: auto; }
+.pattern-col { flex: 1; min-width: 0; }
+.pattern-item { line-height: 1.8; overflow-wrap: anywhere; }
+.clue-list { font-size: 9px; color: var(--gold); line-height: 2.2; margin: 0 0 6px; padding-inline-start: 28px; }
+.clue-grid td { height: 34px; min-width: 44px; font-size: 14px; }
+.circuit-table td { padding: 4px 8px; }
+.circuit-table .correct-cell { background: rgba(78, 204, 163, 0.3); color: var(--success); }
+.circuit-table .incorrect-cell { background: rgba(233, 69, 96, 0.3); color: var(--accent); }
+.circuit-name { font-size: 9px; color: var(--text-dim); }
+
+/* Urdu reads right to left. .rtl is on <body> while Urdu is the chosen language. */
+.rtl div, .rtl span, .rtl p, .rtl button { unicode-bidi: plaintext; }
+.rtl .btn-choice { text-align: start; }
+.rtl .rtl-text, .rtl .rtl-text *, .rtl .btn-choice { direction: rtl; unicode-bidi: isolate; }
+.rtl .rtl-text .quiz-question { text-align: right; }
 
 /* Quiz Progress Panel */
 .quiz-progress-item {

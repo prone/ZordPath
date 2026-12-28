@@ -4,7 +4,8 @@
   "description": "A children's educational RPG that teaches logic through adventure, battles, and quizzes.",
   "main": "game.js",
   "scripts": {
-    "build": "rm -f www/cloud-backup.js && grep -v cloud-backup.js index.html > www/index.html && cp style.css game.js PressStart2P.ttf privacy.html lang*.js www/ && ! grep -rqE 'workers.dev|machine_id' www",
+    "test": "node tests/check.js",
+    "build": "rm -f www/cloud-backup.js && grep -v cloud-backup.js index.html > www/index.html && cp style.css puzzles.js game.js PressStart2P.ttf privacy.html lang*.js www/ && ! grep -rqE 'workers.dev|machine_id' www",
     "sync": "npm run build && npx cap sync ios",
     "open": "npx cap open ios",
     "ios": "npm run sync && npm run open"

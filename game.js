@@ -175,6 +175,7 @@ const LANGUAGES = {
 
 // Current language
 let currentLang = localStorage.getItem('zordpath_lang') || 'en';
+if (document.body) applyLanguageToPage();
 
 // Translation function
 function t(key) {
@@ -192,6 +193,7 @@ function setLanguage(code) {
     if (LANGUAGES[code]) {
         currentLang = code;
         localStorage.setItem('zordpath_lang', code);
+        applyLanguageToPage();
     }
 }
 
@@ -228,11 +230,22 @@ function getItemDesc(itemId) {
     return item ? item.desc : '';
 }
 
-// Get translated diagram text (falls back to English key itself)
-function td(key) {
+// Translate a piece of text. The English text itself is the key, so anything
+// without a translation shows in English. {name} parts are filled in from vars.
+function tx(text, vars) {
     const lang = LANGUAGES[currentLang];
-    if (lang && lang.diagram && lang.diagram[key]) return lang.diagram[key];
-    return key; // For diagrams, the key IS the English text
+    let out = (lang && lang.text && lang.text[text]) || text;
+    if (vars) Object.keys(vars).forEach(k => { out = out.replace(`{${k}}`, () => vars[k]); });
+    return out;
+}
+
+// Languages written right to left
+function isRtl() { return currentLang === 'ur'; }
+
+// Tell the page which language it is in, so style.css can turn text around
+function applyLanguageToPage() {
+    document.documentElement.lang = { zh: 'zh-Hant' }[currentLang] || currentLang;
+    document.body.classList.toggle('rtl', isRtl());
 }
 
 // Get translated character name
@@ -646,6 +659,7 @@ function getUnlockedLessonIds() {
     const tier2 = ['predicate-logic', 'logical-proofs', 'analyzing-arguments', 'language-ambiguity'];
     const tier3 = ['set-theory', 'boolean-algebra', 'categorical-syllogisms', 'causal-reasoning'];
     const tier4 = ['modal-logic', 'paradoxes'];
+    const tier5 = ['truth-tellers', 'detective-logic'];
 
     if (allBaseLessonsAtLevel(1)) {
         unlocked.push(...tier2);
@@ -653,6 +667,7 @@ function getUnlockedLessonIds() {
             unlocked.push(...tier3);
             if (allTierLessonsAtLevel(tier3, 1)) {
                 unlocked.push(...tier4);
+                if (allTierLessonsAtLevel(tier4, 1)) unlocked.push(...tier5);
             }
         }
     }
@@ -1900,7 +1915,7 @@ const CHARACTER_CLASSES = [
     }
 ];
 
-// --- LOGIC LESSONS (based on Stanford intrologic concepts, written for kids!) ---
+// --- LOGIC LESSONS (based on Stanford intrologic concepts) ---
 const LOGIC_LESSONS = [
     {
         id: 'propositional-basics',
@@ -1941,13 +1956,15 @@ We can also combine statements using special words:
             },
             {
                 q: '"7 is greater than 10." Is this a statement?',
-                choices: ['No, because it is wrong', 'Yes - it is FALSE but still a statement', 'No, it is a question', 'Only if you believe it'],
-                answer: 1
+                choices: ['No, because it is wrong', 'Yes', 'No, it is a question', 'Only if you believe it'],
+                answer: 1,
+                why: 'It is FALSE but still a statement.'
             },
             {
                 q: '"I like pizza AND I like tacos." I like pizza but hate tacos. Is this true?',
-                choices: ['TRUE - pizza is enough', 'FALSE - both must be true for AND', 'Maybe', 'Only on Fridays'],
-                answer: 1
+                choices: ['TRUE', 'FALSE', 'Maybe', 'Only on Fridays'],
+                answer: 1,
+                why: 'Both must be true for AND.'
             },
             {
                 q: 'If "It is raining" is FALSE, what is "It is NOT raining"?',
@@ -1956,12 +1973,13 @@ We can also combine statements using special words:
             },
             {
                 q: '"The sky is green." Is this a statement?',
-                choices: ['No, because it is silly', 'No, because it is false', 'Yes - it can be TRUE or FALSE', 'Only sometimes'],
-                answer: 2
+                choices: ['No, because it is silly', 'No, because it is false', 'Yes', 'Only sometimes'],
+                answer: 2,
+                why: 'It can be TRUE or FALSE.'
             },
             {
-                q: '"Go clean your room AND do your homework." What must you do?',
-                choices: ['Just one of them', 'Either one', 'BOTH of them', 'Neither - it is not a statement'],
+                q: '"I cleaned my room AND did my homework." What must have happened for this to be true?',
+                choices: ['Just one of them', 'Either one', 'BOTH of them', 'Neither of them'],
                 answer: 2
             },
             {
@@ -1981,8 +1999,9 @@ We can also combine statements using special words:
             },
             {
                 q: '"The Earth is round AND water is wet." Is this true?',
-                choices: ['FALSE - the Earth is not perfectly round', 'TRUE - both parts are true', 'We need more information', 'Only one is true'],
-                answer: 1
+                choices: ['FALSE', 'TRUE', 'We need more information', 'Only one is true'],
+                answer: 1,
+                why: 'Both parts are true.'
             },
             {
                 q: 'If NOT FALSE is TRUE, what is NOT TRUE?',
@@ -2017,8 +2036,9 @@ Let's practice:
         questions: [
             {
                 q: '"I like chocolate OR I like vanilla." I like chocolate but not vanilla. Is this true?',
-                choices: ['FALSE - I need to like both', 'TRUE - I like at least one of them', 'We can\'t tell', 'Only sometimes'],
-                answer: 1
+                choices: ['FALSE', 'TRUE', 'We can\'t tell', 'Only sometimes'],
+                answer: 1,
+                why: 'I like at least one of them.'
             },
             {
                 q: '"I am tall AND I am fast." I am tall but I am not fast. Is this true?',
@@ -2052,13 +2072,15 @@ Let's practice:
             },
             {
                 q: 'Which is EASIER to make true: "A AND B" or "A OR B"?',
-                choices: ['AND is easier', 'OR is easier - only one needs to be true', 'They are the same', 'Neither can be true'],
-                answer: 1
+                choices: ['AND is easier', 'OR is easier', 'They are the same', 'Neither can be true'],
+                answer: 1,
+                why: 'Only one needs to be true.'
             },
             {
                 q: '"I will bring a jacket AND an umbrella." I bring a jacket but forget the umbrella. Did I do what I said?',
-                choices: ['Yes, a jacket is enough', 'No - AND means I needed both', 'Yes, close enough', 'Only if it rains'],
-                answer: 1
+                choices: ['Yes, a jacket is enough', 'No', 'Yes, close enough', 'Only if it rains'],
+                answer: 1,
+                why: 'AND means I needed both.'
             },
             {
                 q: '"The answer is 5 OR the answer is 7." The answer is 5. Is the statement true?',
@@ -2129,12 +2151,12 @@ The promise is only broken when you DO the first thing but DON'T get the second 
             },
             {
                 q: 'An if-then statement is only FALSE when:',
-                choices: ['The IF part is false', 'The THEN part is true', 'The IF part is true but the THEN part is false', 'Both parts are false'],
+                choices: ['The IF part is false and the THEN part is true', 'The THEN part is true, whatever the IF part is', 'The IF part is true but the THEN part is false', 'The IF part and the THEN part are both false'],
                 answer: 2
             },
             {
                 q: '"If I study, I will pass." I don\'t study and I don\'t pass. Is the promise broken?',
-                choices: ['Yes - I failed!', 'No - the promise only covers what happens IF I study', 'Yes - I should have studied', 'We cannot tell'],
+                choices: ['Yes - I did not pass', 'No - I never studied', 'Yes - I should have studied', 'We cannot tell from this'],
                 answer: 1
             },
             {
@@ -2144,12 +2166,12 @@ The promise is only broken when you DO the first thing but DON'T get the second 
             },
             {
                 q: '"If I press the button, the light turns on." The light is already on and I never pressed the button. Is this false?',
-                choices: ['Yes - the light shouldn\'t be on', 'No - the promise is only broken if I press it and it stays off', 'Yes - something is wrong', 'We need more info'],
+                choices: ['Yes - the light should not be on yet', 'No - I never pressed the button', 'Yes - something must be wrong', 'We need more information'],
                 answer: 1
             },
             {
                 q: '"If you are a dog, then you are an animal." Max is a cat (an animal). Does this break the rule?',
-                choices: ['Yes - Max is not a dog', 'No - the rule only talks about dogs, not cats', 'Yes - cats and dogs are different', 'Only if Max barks'],
+                choices: ['Yes - Max is not a dog', 'No - the rule only talks about dogs', 'Yes - cats and dogs are different animals', 'Only if Max barks like a dog'],
                 answer: 1
             },
             {
@@ -2169,13 +2191,14 @@ The promise is only broken when you DO the first thing but DON'T get the second 
             },
             {
                 q: '"If it is Saturday, then there is no school." Today is Wednesday and there IS school. Is the statement false?',
-                choices: ['Yes - there is school today', 'No - the rule is about Saturday, not Wednesday', 'Yes - school is open', 'Only during summer'],
+                choices: ['Yes - there is school today', 'No - today is not Saturday', 'Yes - the school is open', 'Only during the summer'],
                 answer: 1
             },
             {
                 q: '"If I am taller than you, and you are taller than Sam, then I am taller than Sam." Is this good logic?',
-                choices: ['No, height does not work that way', 'Yes - if A > B and B > C, then A > C', 'Only if everyone is standing up', 'We need to measure'],
-                answer: 1
+                choices: ['No, height does not work that way', 'Yes', 'Only if everyone is standing up', 'We need to measure'],
+                answer: 1,
+                why: 'If A > B and B > C, then A > C.'
             },
             {
                 q: 'How many ways can "If P then Q" be TRUE?',
@@ -2209,17 +2232,17 @@ Think about it:
         questions: [
             {
                 q: '"It\'s NOT true that the light is on AND the fan is on." What does this mean?',
-                choices: ['Both are off', 'At least one of them is off', 'Both are on', 'Neither is on'],
+                choices: ['Both of them must be off', 'At least one of them is off', 'Both of them must be on', 'Exactly one of them is on'],
                 answer: 1
             },
             {
-                q: '"I do NOT have a cat OR a dog." What does this mean?',
-                choices: ['I have one but not the other', 'I have both', 'I don\'t have a cat AND I don\'t have a dog', 'I have at least one'],
+                q: '"It is NOT true that I have a cat OR a dog." What does this mean?',
+                choices: ['I have one of them but not the other one', 'I have both a cat and a dog', 'I do NOT have a cat AND I do NOT have a dog', 'I am missing a cat, but I might have a dog'],
                 answer: 2
             },
             {
                 q: 'Two statements are "equivalent" when they:',
-                choices: ['Sound the same', 'Are both short', 'Always give the same true/false answer', 'Are both about the same topic'],
+                choices: ['Sound almost the same when you say them', 'Use the same number of words', 'Always give the same true/false answer', 'Are both about the same topic'],
                 answer: 2
             },
             {
@@ -2229,7 +2252,7 @@ Think about it:
             },
             {
                 q: '"NOT (I like math OR science)" means:',
-                choices: ['I like at least one', 'I don\'t like math AND I don\'t like science', 'I like both', 'I only like one'],
+                choices: ['I like one of them but not the other', 'I don\'t like math AND I don\'t like science', 'I like both math AND science', 'I don\'t like math, but I might like science'],
                 answer: 1
             },
             {
@@ -2239,17 +2262,18 @@ Think about it:
             },
             {
                 q: '"I don\'t have a cat OR I don\'t have a dog." This means:',
-                choices: ['I am missing BOTH', 'I am missing at least one of them', 'I have both', 'I have neither pet'],
+                choices: ['I am missing both of them for sure', 'I am missing at least one of them', 'I have both a cat and a dog', 'I have more than one of each'],
                 answer: 1
             },
             {
                 q: 'Are "NOT (A AND B)" and "NOT A AND NOT B" the same thing?',
-                choices: ['Yes, always', 'No - the first means missing at least one, the second means missing both', 'Yes, if A and B are true', 'Only sometimes'],
-                answer: 1
+                choices: ['Yes, always', 'No', 'Yes, if A and B are true', 'Only sometimes'],
+                answer: 1,
+                why: 'The first means missing at least one, the second means missing both.'
             },
             {
                 q: '"It is NOT true that the movie is long AND boring." What do we know?',
-                choices: ['The movie is short', 'The movie is fun', 'The movie is either not long OR not boring (or both)', 'Nothing'],
+                choices: ['The movie must be short AND fun', 'The movie is boring but it is not long', 'It is not long, OR it is not boring (or both)', 'The movie is long but it is not boring'],
                 answer: 2
             },
             {
@@ -2306,17 +2330,18 @@ This works! If all dogs are animals and Zorp ISN'T an animal, then Zorp CAN'T be
             },
             {
                 q: '"All fish live in water. Nemo lives in water. So Nemo is a fish." Is this good reasoning?',
-                choices: ['Yes, definitely!', 'No - Nemo could be something else that lives in water', 'Only if Nemo has fins', 'We need more clues'],
-                answer: 1
+                choices: ['Yes, definitely!', 'No', 'Only if Nemo has fins', 'We need more clues'],
+                answer: 1,
+                why: 'Nemo could be something else that lives in water.'
             },
             {
                 q: '"If you study, you pass the test. You did NOT pass. So you did NOT study." Is this good reasoning?',
-                choices: ['No, that\'s wrong', 'Yes, that\'s good reasoning', 'Only sometimes', 'We can\'t tell'],
+                choices: ['No, that\'s bad reasoning', 'Yes, that\'s good reasoning', 'Only for easy tests', 'We can\'t tell'],
                 answer: 1
             },
             {
                 q: 'What makes reasoning "good" (valid)?',
-                choices: ['The answer sounds right', 'You have lots of clues', 'If the clues are true, the answer MUST be true', 'Everyone agrees with it'],
+                choices: ['The answer sounds right to almost everyone', 'You have found lots and lots of clues', 'If the clues are true, the answer MUST be true', 'The person who says it is very smart'],
                 answer: 2
             },
             {
@@ -2326,28 +2351,31 @@ This works! If all dogs are animals and Zorp ISN'T an animal, then Zorp CAN'T be
             },
             {
                 q: '"All apples are fruit. This is a fruit. So this is an apple." Is this good reasoning?',
-                choices: ['Yes - fruit means apple', 'No - it could be an orange or banana', 'Yes - apples are common', 'Only if it is red'],
+                choices: ['Yes - fruit means apple', 'No - it could be an orange', 'Yes - apples are very common', 'Only if the fruit is red'],
                 answer: 1
             },
             {
                 q: '"If you practice, you get better. Sam got better. So Sam must have practiced." Is this valid?',
-                choices: ['Yes - getting better means practicing', 'No - Sam might have gotten better another way', 'Yes - practice always works', 'Only for sports'],
+                choices: ['Yes - getting better means practicing', 'No - there may be another reason', 'Yes - practice always works', 'Only if Sam is playing a sport'],
                 answer: 1
             },
             {
                 q: '"All squares are rectangles. This is not a rectangle. So this is not a square." Is this valid?',
-                choices: ['No - squares and rectangles are different', 'Yes - if it is not a rectangle it cannot be a square', 'Only for shapes', 'We need to measure'],
-                answer: 1
+                choices: ['No', 'Yes', 'Only for shapes', 'We need to measure'],
+                answer: 1,
+                why: 'If it is not a rectangle it cannot be a square.'
             },
             {
                 q: '"Every time I wash my car, it rains. I washed my car today. So it will rain." What is wrong?',
-                choices: ['Nothing - it will rain', 'Washing a car does not CAUSE rain - this is a coincidence', 'Cars don\'t cause weather', 'It depends on the season'],
-                answer: 1
+                choices: ['Nothing', 'Washing a car does not CAUSE rain', 'The car was not dirty enough', 'It depends on the season'],
+                answer: 1,
+                why: 'This is a coincidence.'
             },
             {
                 q: '"No reptiles have fur. My pet has fur. So my pet is not a reptile." Is this valid?',
-                choices: ['No - some reptiles might have fur', 'Yes - if no reptiles have fur and my pet has fur, it cannot be a reptile', 'Only if my pet is a dog', 'We need to see the pet'],
-                answer: 1
+                choices: ['No', 'Yes', 'Only if my pet is a dog', 'We need to see the pet'],
+                answer: 1,
+                why: 'If no reptiles have fur and my pet has fur, it cannot be a reptile.'
             },
             {
                 q: '"Students who study get As. Maria got an A." Can we conclude Maria studied?',
@@ -2356,8 +2384,9 @@ This works! If all dogs are animals and Zorp ISN'T an animal, then Zorp CAN'T be
             },
             {
                 q: '"All dogs bark. Rex does not bark. Therefore Rex is not a dog." This uses:',
-                choices: ['Bad reasoning', 'Good reasoning - if all dogs bark and Rex doesn\'t, Rex can\'t be a dog', 'Guessing', 'Common sense only'],
-                answer: 1
+                choices: ['Bad reasoning', 'Good reasoning', 'Guessing', 'Common sense only'],
+                answer: 1,
+                why: 'If all dogs bark and Rex doesn\'t, Rex can\'t be a dog.'
             },
             {
                 q: '"If it is Tuesday, the store is closed. The store is open." What can we conclude?',
@@ -2366,12 +2395,12 @@ This works! If all dogs are animals and Zorp ISN'T an animal, then Zorp CAN'T be
             },
             {
                 q: '"All my friends like music. Jake likes music." Can we conclude Jake is my friend?',
-                choices: ['Yes - he likes music like my friends', 'No - lots of people like music who are not my friends', 'Yes - music lovers are friends', 'Only if Jake is nice'],
+                choices: ['Yes - he likes music like my friends', 'No - other people like music too', 'Yes - music lovers are friends', 'Only if Jake is a nice person'],
                 answer: 1
             },
             {
                 q: 'Which is the TRICK to watch out for in logic?',
-                choices: ['Assuming the conclusion proves the clue', 'Reading the clues carefully', 'Using too many clues', 'Asking for help'],
+                choices: ['Thinking "all dogs are animals" means "all animals are dogs"', 'Thinking "all dogs are animals" means "every dog is an animal"', 'Reading all of the clues carefully before you answer', 'Asking someone for help when a puzzle is hard'],
                 answer: 0
             }
         ]
@@ -2405,7 +2434,7 @@ To PROVE a "there exists" statement, you just need ONE example!
         questions: [
             {
                 q: 'What is a predicate in logic?',
-                choices: ['A type of animal', 'A test or property you can apply to things', 'A number that is always true', 'A special kind of question'],
+                choices: ['A kind of animal that lives in the forest', 'A test or property you can apply to things', 'A number that is always true', 'A question that nobody can answer'],
                 answer: 1
             },
             {
@@ -2420,23 +2449,25 @@ To PROVE a "there exists" statement, you just need ONE example!
             },
             {
                 q: '"There exists a planet that has rings." What does this mean?',
-                choices: ['Every planet has rings', 'No planets have rings', 'At least ONE planet has rings', 'Most planets have rings'],
+                choices: ['EVERY planet has rings', 'NO planet has rings at all', 'At least ONE planet has rings', 'Exactly ONE planet has rings'],
                 answer: 2
             },
             {
                 q: 'How do you DISPROVE a "for all" statement?',
-                choices: ['Show that everything fits', 'Find just ONE thing that does not fit', 'Ask a teacher', 'You cannot disprove it'],
+                choices: ['Find just ONE thing that does fit', 'Find just ONE thing that does not fit', 'Show that MOST things fit', 'You cannot disprove it'],
                 answer: 1
             },
             {
                 q: '"For all animals, they can swim." A cat hates water and cannot swim. What does this tell us?',
-                choices: ['The statement is TRUE', 'The statement is FALSE - we found a counterexample', 'Cats are not animals', 'We need more evidence'],
-                answer: 1
+                choices: ['The statement is TRUE', 'The statement is FALSE', 'Cats are not animals', 'We need more evidence'],
+                answer: 1,
+                why: 'We found a counterexample.'
             },
             {
                 q: '"There exists a number greater than 100." Is this true?',
-                choices: ['FALSE - 100 is the biggest number', 'TRUE - for example, 101', 'We cannot tell', 'Only in advanced math'],
-                answer: 1
+                choices: ['FALSE', 'TRUE', 'We cannot tell', 'Only in advanced math'],
+                answer: 1,
+                why: 'For example, 101.'
             },
             {
                 q: 'Which is EASIER to make true?',
@@ -2450,7 +2481,7 @@ To PROVE a "there exists" statement, you just need ONE example!
             },
             {
                 q: '"There exists a dog that is friendly." Buddy is a friendly dog. Is the statement proven?',
-                choices: ['No - we need ALL dogs to be friendly', 'Yes - we only need ONE friendly dog and Buddy counts', 'No - one dog is not enough', 'Only if Buddy is always friendly'],
+                choices: ['No - we need ALL dogs to be friendly', 'Yes - we only need ONE friendly dog', 'No - one dog is not enough to prove it', 'Only if Buddy is always friendly'],
                 answer: 1
             },
             {
@@ -2460,8 +2491,9 @@ To PROVE a "there exists" statement, you just need ONE example!
             },
             {
                 q: '"For all fish, they live in water." "For all things that live in water, they are fish." Are these the same?',
-                choices: ['Yes, they say the same thing', 'No - whales live in water but are not fish', 'Yes - water animals are fish', 'Only in the ocean'],
-                answer: 1
+                choices: ['Yes, they say the same thing', 'No', 'Yes', 'Only in the ocean'],
+                answer: 1,
+                why: 'Whales live in water but are not fish.'
             },
             {
                 q: '"There exists a shape with exactly 3 sides." What shape proves this true?',
@@ -2470,8 +2502,9 @@ To PROVE a "there exists" statement, you just need ONE example!
             },
             {
                 q: '"For all vegetables, they are green." Carrots are orange. What can we say?',
-                choices: ['The statement is TRUE', 'Carrots are not vegetables', 'The statement is FALSE - carrots are a counterexample', 'We need to check more vegetables'],
-                answer: 2
+                choices: ['The statement is TRUE', 'Carrots are not vegetables', 'The statement is FALSE', 'We need to check more vegetables'],
+                answer: 2,
+                why: 'Carrots are a counterexample.'
             }
         ]
     },
@@ -2547,7 +2580,7 @@ Like linking chains together - the conclusion of one rule feeds into the next!`,
             },
             {
                 q: '"If it is a rose, it is a flower. If it is a flower, it is a plant." Daisy is NOT a plant. What do we know?',
-                choices: ['Daisy is a rose', 'Daisy is a flower', 'Daisy is NOT a rose and NOT a flower', 'We cannot tell'],
+                choices: ['Daisy is a rose but NOT a flower', 'Daisy is a flower but NOT a rose', 'Daisy is NOT a rose and NOT a flower', 'We cannot tell anything about Daisy'],
                 answer: 2
             },
             {
@@ -2557,7 +2590,7 @@ Like linking chains together - the conclusion of one rule feeds into the next!`,
             },
             {
                 q: '"If I study, I pass. I passed." Can we conclude I studied?',
-                choices: ['Yes - Modus Ponens says so', 'No - I might have passed another way. This would be bad reasoning!', 'Yes - passing proves studying', 'Only if the test was hard'],
+                choices: ['Yes - Modus Ponens says so', 'No - I might have passed another way', 'Yes - passing proves that I studied', 'Only if the test was really hard'],
                 answer: 1
             },
             {
@@ -2567,12 +2600,13 @@ Like linking chains together - the conclusion of one rule feeds into the next!`,
             },
             {
                 q: '"If you are a penguin, you are a bird. Tweety is a bird." Can we say Tweety is a penguin?',
-                choices: ['Yes, all birds are penguins', 'No - Tweety could be any kind of bird', 'Yes, by Modus Ponens', 'Only if Tweety cannot fly'],
-                answer: 1
+                choices: ['Yes, all birds are penguins', 'No', 'Yes, by Modus Ponens', 'Only if Tweety cannot fly'],
+                answer: 1,
+                why: 'Tweety could be any kind of bird.'
             },
             {
                 q: 'A proof in logic is like:',
-                choices: ['A guess that might be right', 'A chain of steps where each step MUST follow from the last', 'An opinion everyone agrees with', 'A really hard math problem'],
+                choices: ['A guess that turns out to be right most of the time', 'A chain of steps where each one MUST follow', 'An opinion that everyone in the room agrees with', 'A math problem that is too hard to finish'],
                 answer: 1
             },
             {
@@ -2640,13 +2674,15 @@ The EMPTY SET {} is a set with NOTHING in it. It is a subset of every set!`,
             },
             {
                 q: 'Is {cat, dog} a subset of {cat, dog, fish}?',
-                choices: ['No - they are different sets', 'Yes - every item in the first set is in the second', 'Only if we add fish', 'We cannot tell'],
-                answer: 1
+                choices: ['No', 'Yes', 'Only if we add fish', 'We cannot tell'],
+                answer: 1,
+                why: 'Every item in the first set is in the second.'
             },
             {
                 q: 'Set A = {red, blue} and Set B = {green, yellow}. What is their intersection?',
-                choices: ['{red, blue, green, yellow}', '{red, green}', '{}  (the empty set - nothing in common!)', '{blue, yellow}'],
-                answer: 2
+                choices: ['{red, blue, green, yellow}', '{red, green}', '{}  (the empty set', '{blue, yellow}'],
+                answer: 2,
+                why: 'Nothing in common!).'
             },
             {
                 q: 'The empty set {} has how many items?',
@@ -2665,8 +2701,9 @@ The EMPTY SET {} is a set with NOTHING in it. It is a subset of every set!`,
             },
             {
                 q: 'Is {1, 2, 3} a subset of {1, 2, 3}?',
-                choices: ['No - they are the same set, not a subset', 'Yes - every element of the first is in the second', 'Only if we add more numbers', 'That is not allowed'],
-                answer: 1
+                choices: ['No', 'Yes', 'Only if we add more numbers', 'That is not allowed'],
+                answer: 1,
+                why: 'Every element of the first is in the second.'
             },
             {
                 q: 'Set A = {dog, cat, bird}. Set B = {dog, fish, cat, bird, snake}. What is A in relation to B?',
@@ -2680,13 +2717,13 @@ The EMPTY SET {} is a set with NOTHING in it. It is a subset of every set!`,
             },
             {
                 q: 'The union of ANY set with the empty set {} gives you:',
-                choices: ['The empty set', 'The original set unchanged', 'A bigger set', 'An error'],
+                choices: ['The empty set', 'The original set', 'A bigger set', 'An error'],
                 answer: 1
             },
             {
                 q: 'Set A = {1, 2, 3, 4, 5} and Set B = {2, 4, 6, 8}. How many items are in their intersection?',
-                choices: ['0', '2  (the numbers 2 and 4)', '5', '9'],
-                answer: 1
+                choices: ['0', '2', '5', '9'],
+                answer: 1, why: 'Only the numbers 2 and 4 are in both sets.'
             }
         ]
     },
@@ -2794,7 +2831,7 @@ These rules let us take long, messy logic and make it short and clean!`,
             },
             {
                 q: 'Why is Boolean algebra useful?',
-                choices: ['It makes logic more complicated', 'It lets us simplify messy logic into shorter expressions', 'It only works on computers', 'It replaces regular math'],
+                choices: ['It makes simple logic look more complicated', 'It turns messy logic into shorter expressions', 'It is a secret code that only computers know', 'It replaces adding and subtracting numbers'],
                 answer: 1
             }
         ]
@@ -2829,63 +2866,71 @@ Think of it like this:
         questions: [
             {
                 q: '"2 + 2 = 4." Is this necessary, possible, or impossible?',
-                choices: ['Possible but not necessary', 'Necessary - it MUST be true', 'Impossible', 'Contingent'],
-                answer: 1
+                choices: ['Possible but not necessary', 'Necessary', 'Impossible', 'Contingent'],
+                answer: 1,
+                why: 'It MUST be true.'
             },
             {
                 q: '"It will snow in July in Hawaii." Is this:',
-                choices: ['Necessary', 'Impossible - it cannot snow in tropical Hawaii', 'Possible but very unlikely', 'Contingent'],
+                choices: ['Necessary', 'Impossible - it cannot snow in tropical Hawaii', 'Possible but very unlikely', 'Necessarily true'],
                 answer: 2
             },
             {
                 q: '"A triangle has 5 sides." Is this:',
-                choices: ['Necessary', 'Possible', 'Impossible - a triangle always has 3 sides', 'Contingent'],
-                answer: 2
+                choices: ['Necessary', 'Possible', 'Impossible', 'Contingent'],
+                answer: 2,
+                why: 'A triangle always has 3 sides.'
             },
             {
                 q: 'If something is NECESSARY, is it also POSSIBLE?',
-                choices: ['No - necessary and possible are opposites', 'Yes - if it must happen then it certainly could happen', 'Only sometimes', 'Only in math'],
-                answer: 1
+                choices: ['No', 'Yes', 'Only sometimes', 'Only in math'],
+                answer: 1,
+                why: 'If it must happen then it certainly could happen.'
             },
             {
                 q: '"I might get a puppy for my birthday." This is:',
-                choices: ['Necessary', 'Impossible', 'Possible but not necessary', 'Necessarily false'],
+                choices: ['Necessary', 'Impossible', 'Possible but not necessary', 'Neither possible nor necessary'],
                 answer: 2
             },
             {
                 q: '"All bachelors are unmarried." Is this:',
-                choices: ['Possible but not necessary', 'Necessary - it is true by definition', 'Impossible', 'Contingent'],
-                answer: 1
+                choices: ['Possible but not necessary', 'Necessary', 'Impossible', 'Contingent'],
+                answer: 1,
+                why: 'It is true by definition.'
             },
             {
                 q: 'What does CONTINGENT mean?',
-                choices: ['It must be true', 'It cannot be true', 'It could be true or false - it could go either way', 'It is always false'],
-                answer: 2
+                choices: ['It must be true', 'It cannot be true', 'It could be true or false', 'It is always false'],
+                answer: 2,
+                why: 'It could go either way.'
             },
             {
                 q: '"A number is even AND odd at the same time." Is this:',
-                choices: ['Necessary', 'Possible', 'Impossible - a number cannot be both', 'Contingent'],
-                answer: 2
+                choices: ['Necessary', 'Possible', 'Impossible', 'Contingent'],
+                answer: 2,
+                why: 'A number cannot be both.'
             },
             {
                 q: '"The next coin flip will be heads." Is this:',
-                choices: ['Necessary', 'Impossible', 'Possible but not necessary', 'Necessarily true'],
+                choices: ['Necessary', 'Impossible', 'Possible but not necessary', 'Neither possible nor necessary'],
                 answer: 2
             },
             {
                 q: 'Something is NOT necessary. Does that mean it is impossible?',
-                choices: ['Yes - if it is not necessary it cannot happen', 'No - it could still be possible, just not guaranteed', 'Yes - not necessary means false', 'Only in logic'],
+                choices: ['Yes - if it is not necessary, it cannot happen', 'No - it could still be possible', 'Yes - not necessary means false', 'Only when we are talking about logic'],
                 answer: 1
             },
             {
                 q: '"If something is impossible, it is not possible." Is this correct?',
-                choices: ['No - impossible things can still happen', 'Yes - impossible means it cannot happen, so it is not possible', 'Only sometimes', 'It depends on the situation'],
-                answer: 1
+                choices: ['No', 'Yes', 'Only sometimes', 'It depends on the situation'],
+                answer: 1,
+                why: 'Impossible means it cannot happen, so it is not possible.'
             },
             {
-                q: '"Water boils at 100 degrees Celsius at sea level." Is this:',
-                choices: ['Impossible', 'Contingent', 'Necessary - it is a law of nature under those conditions', 'Possible but unlikely'],
-                answer: 2
+                q: '"5 is greater than 3." Is this:',
+                choices: ['Impossible', 'Contingent', 'Necessary', 'Possible but unlikely'],
+                answer: 2,
+                why: 'No situation could make it false.'
             },
             {
                 q: 'Which statement is NECESSARILY true?',
@@ -2894,7 +2939,7 @@ Think of it like this:
             },
             {
                 q: '"There is a cat on Mars right now." This is:',
-                choices: ['Necessary', 'Impossible in principle', 'Possible but extremely unlikely', 'Necessarily true'],
+                choices: ['Necessary, so it must be true', 'Impossible, like a square circle', 'Possible but extremely unlikely', 'Both necessary and impossible'],
                 answer: 2
             }
         ]
@@ -2930,47 +2975,51 @@ Paradoxes teach us to think carefully about the RULES of logic itself!`,
         questions: [
             {
                 q: 'What is a paradox?',
-                choices: ['A statement that is always true', 'A statement that is always false', 'A statement that leads to a contradiction or impossible situation', 'A type of math equation'],
+                choices: ['A statement that is always true, no matter what', 'A statement that is always false, no matter what', 'A statement that seems to contradict itself', 'A statement that nobody has checked yet'],
                 answer: 2
             },
             {
                 q: '"This statement is false." If we assume it is TRUE, what happens?',
-                choices: ['It stays true', 'It must be false (because it says it is false)', 'Nothing happens', 'It becomes a question'],
+                choices: ['It stays true, and nothing goes wrong', 'It must be false, because it says so', 'It stops being a sentence at all', 'It turns into a question instead'],
                 answer: 1
             },
             {
                 q: '"This statement is false." If we assume it is FALSE, what happens?',
-                choices: ['It stays false', 'It must be true (because saying it is false would be wrong)', 'Nothing happens', 'It disappears'],
+                choices: ['It stays false, and nothing goes wrong', 'It must be true, because it says it is false', 'It stops being a sentence at all', 'It turns into a question instead'],
                 answer: 1
             },
             {
                 q: 'In the Barber Paradox, who shaves the barber?',
-                choices: ['The barber shaves himself', 'Someone else shaves him', 'There is no consistent answer - that is the paradox!', 'He does not need to shave'],
-                answer: 2
+                choices: ['The barber shaves himself', 'Someone else shaves him', 'There is no consistent answer', 'He does not need to shave'],
+                answer: 2,
+                why: 'That is the paradox!'
             },
             {
                 q: 'What causes most paradoxes?',
-                choices: ['Bad math', 'Self-reference - when something refers to itself', 'Asking too many questions', 'Using big numbers'],
-                answer: 1
+                choices: ['Bad math', 'Self-reference', 'Asking too many questions', 'Using big numbers'],
+                answer: 1,
+                why: 'When something refers to itself.'
             },
             {
                 q: '"The next sentence is true. The previous sentence is false." This is:',
-                choices: ['Both true', 'Both false', 'A paradox - they contradict each other', 'Just confusing but not a paradox'],
-                answer: 2
+                choices: ['Both true', 'Both false', 'A paradox', 'Just confusing but not a paradox'],
+                answer: 2,
+                why: 'They contradict each other.'
             },
             {
                 q: 'If Pinocchio says "My nose will grow now," what happens?',
-                choices: ['His nose grows because he always lies', 'His nose does not grow because he is telling the truth', 'It is a paradox - neither answer works', 'His nose falls off'],
-                answer: 2
+                choices: ['His nose grows because he always lies', 'His nose does not grow because he is telling the truth', 'It is a paradox', 'His nose falls off'],
+                answer: 2,
+                why: 'Neither answer works.'
             },
             {
                 q: 'Why are paradoxes important in logic?',
-                choices: ['They are just fun games', 'They show us where the rules of logic need to be more careful', 'They prove that logic does not work', 'They are not important at all'],
+                choices: ['They are only games and teach us nothing', 'They show us where our rules need more care', 'They prove that logic does not work at all', 'They show that every sentence is false'],
                 answer: 1
             },
             {
-                q: '"I always lie." Is this a paradox?',
-                choices: ['No - the person is just dishonest', 'Yes - if they always lie, then this statement is a lie, meaning they don\'t always lie', 'No - some people do always lie', 'Only if they are Pinocchio'],
+                q: '"Everything I say is a lie." Could this sentence be true?',
+                choices: ['Yes - some people lie all the time', 'No - if it were true, then saying it would not be a lie', 'Yes - liars often admit that they lie', 'Only if Pinocchio is the one saying it'],
                 answer: 1
             },
             {
@@ -2980,22 +3029,22 @@ Paradoxes teach us to think carefully about the RULES of logic itself!`,
             },
             {
                 q: 'The Barber Paradox is related to which famous paradox in mathematics?',
-                choices: ['The Pinocchio Paradox', 'Russell\'s Paradox about sets', 'The Birthday Paradox', 'The Fermi Paradox'],
+                choices: ['The Pinocchio Paradox about noses', 'Russell\'s Paradox about sets', 'The Birthday Paradox about parties', 'The Fermi Paradox about aliens'],
                 answer: 1
             },
             {
                 q: '"Everything I say is wrong." If this statement is right, then:',
-                choices: ['Everything else they say is also right', 'The statement itself must be wrong, creating a contradiction', 'They are a good person', 'We should believe them'],
+                choices: ['Everything else they say is also right', 'That very statement must be wrong too', 'They must be a very honest person', 'We should believe everything they say'],
                 answer: 1
             },
             {
                 q: 'A sign says "IGNORE THIS SIGN." What is paradoxical about it?',
-                choices: ['Signs cannot talk', 'To follow the instruction you must read it, but it tells you to ignore it', 'Nothing is paradoxical', 'The sign is too small'],
+                choices: ['Signs are not able to talk to people', 'You must read it to know you should ignore it', 'Nothing about this sign is strange at all', 'The writing on the sign must be too small'],
                 answer: 1
             },
             {
                 q: 'How did mathematicians respond to paradoxes like Russell\'s Paradox?',
-                choices: ['They gave up on math', 'They created more careful rules to prevent contradictions', 'They decided paradoxes are not real', 'They banned self-reference completely'],
+                choices: ['They gave up on math and studied something else', 'They made more careful rules to stop contradictions', 'They decided that paradoxes are not real', 'They agreed that some contradictions are fine'],
                 answer: 1
             }
         ]
@@ -3024,20 +3073,20 @@ Not everything with sentences is an argument! A report, a description, or a list
 "It is raining and I am wet" = just two facts (NOT an argument)
 "It is raining, THEREFORE I am wet" = an argument! (rain supports wetness)`,
         questions: [
-            { q: 'In an argument, the CONCLUSION is:', choices: ['The reason given', 'What you are trying to prove', 'A question', 'A feeling'], answer: 1 },
-            { q: 'In an argument, PREMISES are:', choices: ['The final answer', 'The reasons that support the conclusion', 'Questions about the topic', 'Opinions only'], answer: 1 },
+            { q: 'In an argument, the CONCLUSION is:', choices: ['The reason that is given', 'What you are trying to prove', 'A question for the listener', 'The first sentence, always'], answer: 1 },
+            { q: 'In an argument, PREMISES are:', choices: ['The final answer that you want to prove', 'The reasons that support the conclusion', 'The questions that people ask about it', 'The parts that nobody agrees with'], answer: 1 },
             { q: '"All cats are animals. Whiskers is a cat. Therefore Whiskers is an animal." What is the conclusion?', choices: ['All cats are animals', 'Whiskers is a cat', 'Whiskers is an animal', 'Cats and animals are the same'], answer: 2 },
             { q: 'Which word signals a CONCLUSION?', choices: ['Because', 'Since', 'Therefore', 'Given that'], answer: 2 },
             { q: 'Which word signals a PREMISE?', choices: ['Therefore', 'So', 'Hence', 'Because'], answer: 3 },
-            { q: '"I am tired because I stayed up late." Which is the premise?', choices: ['I am tired', 'I stayed up late', 'Both', 'Neither'], answer: 1 },
-            { q: '"It is sunny today. I like pizza." Is this an argument?', choices: ['Yes - two statements', 'No - one does not support the other', 'Yes - both are true', 'Only on sunny days'], answer: 1 },
+            { q: '"I am tired because I stayed up late." Which is the premise?', choices: ['I am tired', 'I stayed up late', 'Both parts are premises', 'Neither part is a premise'], answer: 1 },
+            { q: '"It is sunny today. I like pizza." Is this an argument?', choices: ['Yes - there are two statements', 'No - one does not support the other', 'Yes - both statements could be true', 'Only if it is really sunny today'], answer: 1 },
             { q: '"Since all birds have feathers, and penguins are birds, penguins have feathers." How many premises?', choices: ['One', 'Two', 'Three', 'Zero'], answer: 1 },
             { q: 'A news report listing facts without drawing a conclusion is:', choices: ['A strong argument', 'Not an argument', 'A weak argument', 'A hidden argument'], answer: 1 },
             { q: '"You should wear a coat, for it is very cold outside." The conclusion is:', choices: ['It is very cold outside', 'You should wear a coat', 'Coats are warm', 'It is winter'], answer: 1 },
-            { q: 'An argument must have:', choices: ['At least one premise and a conclusion', 'Exactly two premises', 'Only facts', 'A question and answer'], answer: 0 },
+            { q: 'An argument must have:', choices: ['At least one premise and a conclusion', 'Exactly two premises and a question', 'Only facts that everyone agrees with', 'At least two people who disagree'], answer: 0 },
             { q: '"Dogs are loyal. Dogs are friendly. Dogs make great pets." The conclusion is most likely:', choices: ['Dogs are loyal', 'Dogs are friendly', 'Dogs make great pets', 'All three are conclusions'], answer: 2 },
             { q: '"Thus, the experiment proves the theory." The word "thus" tells us this is:', choices: ['A premise', 'A conclusion', 'A question', 'A definition'], answer: 1 },
-            { q: 'Can a single sentence be an argument?', choices: ['Never', 'Yes, if it contains a premise and conclusion connected by a word like "because"', 'Only if it is very long', 'Only in writing'], answer: 1 }
+            { q: 'Can a single sentence be an argument?', choices: ['Never, it always takes two or more sentences', 'Yes, if it has a premise and a conclusion', 'Only if the sentence is very, very long', 'Only if somebody writes the sentence down'], answer: 1 }
         ]
     },
     {
@@ -3062,18 +3111,18 @@ DEFINITIONS help us be precise:
 - "A dog is an animal" is too BROAD - cats are animals too!
 - "A dog is a golden retriever" is too NARROW - what about poodles?`,
         questions: [
-            { q: '"I saw the man with the telescope." This sentence is:', choices: ['Clear and precise', 'Ambiguous - it has two meanings', 'Vague', 'A definition'], answer: 1 },
-            { q: 'What is AMBIGUITY?', choices: ['When a word is too precise', 'When a word has more than one meaning', 'When a word is unknown', 'When a sentence is long'], answer: 1 },
+            { q: '"I saw the man with the telescope." This sentence is:', choices: ['Clear and precise', 'Ambiguous', 'Vague', 'A definition'], answer: 1, why: 'It has two meanings.' },
+            { q: 'What is AMBIGUITY?', choices: ['When a word is much too precise', 'When words have more than one meaning', 'When nobody knows what a word means', 'When a sentence is much too long'], answer: 1 },
             { q: 'What is VAGUENESS?', choices: ['Having two meanings', 'Being too precise', 'Not being precise enough', 'Using big words'], answer: 2 },
-            { q: '"She is young." This is an example of:', choices: ['Ambiguity', 'Vagueness - how young?', 'A definition', 'An argument'], answer: 1 },
-            { q: '"A plane is something that flies. A carpenter uses a plane. So a carpenter uses something that flies." This error is called:', choices: ['Ambiguity', 'Vagueness', 'Equivocation', 'A paradox'], answer: 2 },
-            { q: '"A dog is a golden retriever." This definition is:', choices: ['Too broad', 'Too narrow - leaves out other dog breeds', 'Perfect', 'Ambiguous'], answer: 1 },
-            { q: '"A dog is a living thing." This definition is:', choices: ['Too broad - cats and trees are living things too', 'Too narrow', 'Perfect', 'Vague'], answer: 0 },
-            { q: '"Nothing is better than pizza. A sandwich is better than nothing. So a sandwich is better than pizza." What went wrong?', choices: ['The logic is correct', '"Nothing" means two different things (equivocation)', 'Sandwiches are better', 'Pizza is not food'], answer: 1 },
-            { q: '"Visiting relatives can be boring." How many meanings does this have?', choices: ['One', 'Two - visiting them OR relatives who visit', 'Three', 'None - it is clear'], answer: 1 },
-            { q: 'A good definition should be:', choices: ['As short as possible', 'Neither too broad nor too narrow', 'As long as possible', 'The same as an example'], answer: 1 },
-            { q: '"That movie was cool." Is this precise enough for a logical argument?', choices: ['Yes - everyone knows what cool means', 'No - "cool" is vague and means different things', 'Only for action movies', 'Yes - it means the temperature was low'], answer: 1 },
-            { q: '"All stars are famous people." Is this true?', choices: ['Yes', 'No - "star" is ambiguous (celestial objects vs celebrities)', 'Only at night', 'Only in Hollywood'], answer: 1 },
+            { q: '"She is young." This is an example of:', choices: ['Ambiguity', 'Vagueness', 'A definition', 'An argument'], answer: 1, why: 'How young?' },
+            { q: '"A plane is something that flies. A carpenter uses a plane. So a carpenter uses something that flies." This error is called:', choices: ['Circular reasoning', 'Vagueness', 'Equivocation', 'A paradox'], answer: 2 },
+            { q: '"A dog is a golden retriever." This definition is:', choices: ['Too broad', 'Too narrow', 'Perfect', 'Ambiguous'], answer: 1, why: 'Leaves out other dog breeds.' },
+            { q: '"A dog is a living thing." This definition is:', choices: ['Too broad', 'Too narrow', 'Perfect', 'Vague'], answer: 0, why: 'Cats and trees are living things too.' },
+            { q: '"Nothing is better than pizza. A sandwich is better than nothing. So a sandwich is better than pizza." What went wrong?', choices: ['Nothing went wrong, the logic is correct', '"Nothing" is used with two different meanings', 'Sandwiches really are better than pizza', 'The clues are true, but pizza is not food'], answer: 1 },
+            { q: '"Visiting relatives can be boring." How many meanings does this have?', choices: ['One', 'Two', 'Three', 'None'], answer: 1, why: 'Visiting them OR relatives who visit.' },
+            { q: 'A good definition should be:', choices: ['As short as it can possibly be', 'Neither too broad nor too narrow', 'As long and detailed as possible', 'Exactly the same as an example'], answer: 1 },
+            { q: '"That movie was cool." Is this precise enough for a logical argument?', choices: ['Yes - everyone knows what cool means', 'No - "cool" is too vague', 'Only if it is an action movie', 'Yes - it means the temperature was low'], answer: 1 },
+            { q: '"All stars are famous people." Is this true?', choices: ['Yes', 'No', 'Only at night', 'Only in Hollywood'], answer: 1, why: '"star" is ambiguous (celestial objects vs celebrities).' },
             { q: 'To avoid ambiguity in an argument, you should:', choices: ['Use the shortest words possible', 'Define your key terms clearly', 'Use as many words as possible', 'Avoid using any nouns'], answer: 1 }
         ]
     },
@@ -3110,14 +3159,14 @@ Venn diagrams help us SEE whether a syllogism is valid by drawing circles for ea
             { q: '"Some animals are not pets" is which type?', choices: ['Universal Affirmative', 'Universal Negative', 'Particular Affirmative', 'Particular Negative'], answer: 3 },
             { q: 'A categorical syllogism has how many premises?', choices: ['One', 'Two', 'Three', 'Any number'], answer: 1 },
             { q: '"All M are P. All S are M. Therefore all S are P." This is:', choices: ['Invalid', 'Valid', 'Only sometimes valid', 'A paradox'], answer: 1 },
-            { q: 'The MIDDLE TERM in a syllogism:', choices: ['Appears in the conclusion', 'Connects the two premises but not the conclusion', 'Is always the subject', 'Is optional'], answer: 1 },
-            { q: '"All dogs are animals. All cats are animals. So all cats are dogs." This is:', choices: ['Valid', 'Invalid - the middle term is undistributed', 'Valid but false', 'A tautology'], answer: 1 },
+            { q: 'The MIDDLE TERM in a syllogism:', choices: ['Appears in the conclusion but in no premise', 'Links the two premises, not the conclusion', 'Is always the very first word you read', 'Is optional, so you can leave it out'], answer: 1 },
+            { q: '"All dogs are animals. All cats are animals. So all cats are dogs." This is:', choices: ['Valid', 'Invalid', 'Valid but false', 'A tautology'], answer: 1, why: 'The middle term is undistributed.' },
             { q: '"No reptiles have fur. Dogs have fur. So dogs are not reptiles." Is this valid?', choices: ['No', 'Yes', 'Only for dogs', 'We need more information'], answer: 1 },
-            { q: '"Some students are athletes. Some athletes are tall. So some students are tall." Is this valid?', choices: ['Yes - it makes sense', 'No - "some" does not guarantee overlap', 'Only in sports', 'Always valid'], answer: 1 },
+            { q: '"Some students are athletes. Some athletes are tall. So some students are tall." Is this valid?', choices: ['Yes', 'No', 'Only in sports', 'Always valid'], answer: 1, why: '"some" does not guarantee overlap.' },
             { q: '"All A are B. No B are C. Therefore no A are C." Is this valid?', choices: ['No', 'Yes', 'Only if A exists', 'It depends'], answer: 1 },
-            { q: 'Venn diagrams help us with syllogisms by:', choices: ['Making them look pretty', 'Showing visually whether categories overlap correctly', 'Replacing the need for logic', 'Only working with numbers'], answer: 1 },
+            { q: 'Venn diagrams help us with syllogisms by:', choices: ['Making the argument look nicer on the page', 'Showing whether the categories overlap', 'Replacing the need to think about logic', 'Counting how many words we have used'], answer: 1 },
             { q: '"All heroes are brave. Some firefighters are heroes. Therefore some firefighters are brave." Valid?', choices: ['No', 'Yes', 'Only in emergencies', 'We cannot tell'], answer: 1 },
-            { q: 'If "All A are B" is true, what must also be true?', choices: ['"Some A are B"', '"All B are A"', '"No A are B"', '"Some B are not A"'], answer: 0 }
+            { q: '"All A are B" is true, and there is at least one A. What must also be true?', choices: ['"Some A are B"', '"All B are A"', '"No A are B"', '"Some B are not A"'], answer: 0 }
         ]
     },
     {
@@ -3148,22 +3197,101 @@ To prove causation you need:
 3. No other explanation works better`,
         questions: [
             { q: 'Correlation means:', choices: ['One thing causes another', 'Two things happen together', 'Nothing is related', 'Everything is random'], answer: 1 },
-            { q: 'Causation means:', choices: ['Two things are unrelated', 'One thing actually makes another happen', 'Things happen at the same time', 'A coincidence'], answer: 1 },
-            { q: '"Ice cream sales and drowning both increase in summer." This is an example of:', choices: ['Causation', 'Correlation without causation', 'Pure coincidence', 'A paradox'], answer: 1 },
+            { q: 'Causation means:', choices: ['Two things have nothing to do with each other', 'One thing actually makes another happen', 'Two things happen at the same time', 'Something happens for no reason at all'], answer: 1 },
+            { q: '"Ice cream sales and drowning both increase in summer." This is an example of:', choices: ['Causation without correlation', 'Correlation without causation', 'Neither one, just bad luck', 'A paradox about ice cream'], answer: 1 },
             { q: '"I wore my lucky socks and we won!" This is an example of:', choices: ['Good reasoning', 'Post hoc fallacy', 'Causation', 'Science'], answer: 1 },
-            { q: 'The POST HOC fallacy is:', choices: ['Assuming something that happened after X was caused by X', 'Proving causation correctly', 'A type of argument', 'Always correct'], answer: 0 },
-            { q: 'A CONFOUNDING VARIABLE is:', choices: ['A variable that proves causation', 'A hidden third factor that causes both things', 'The effect in an experiment', 'An unrelated fact'], answer: 1 },
-            { q: '"Countries that eat more chocolate win more Nobel Prizes." Does chocolate cause genius?', choices: ['Yes - chocolate is brain food', 'No - wealthy countries have both more chocolate AND more research funding', 'Only dark chocolate', 'We need more data'], answer: 1 },
+            { q: 'The POST HOC fallacy is:', choices: ['Thinking that what came first must be the cause', 'Thinking that nothing ever has a cause', 'Proving a cause with a careful experiment', 'Forgetting which of two things came first'], answer: 0 },
+            { q: 'A CONFOUNDING VARIABLE is:', choices: ['A measurement that proves one thing causes another', 'A hidden third factor that causes both things', 'The final effect that an experiment produces', 'A fact that has nothing to do with either thing'], answer: 1 },
+            { q: '"Countries that eat more chocolate win more Nobel Prizes." Does chocolate cause genius?', choices: ['Yes', 'No', 'Only dark chocolate', 'We need more data'], answer: 1, why: 'Wealthy countries have both more chocolate AND more research funding.' },
             { q: 'To prove causation, the cause must come:', choices: ['After the effect', 'Before the effect', 'At the same time', 'It does not matter'], answer: 1 },
-            { q: '"A rooster crows, then the sun rises. The rooster causes sunrise." What is wrong?', choices: ['Nothing - roosters do cause sunrise', 'The rooster crowing and sunrise are both caused by the time of day', 'Roosters are not loud enough', 'The sun causes the rooster'], answer: 1 },
-            { q: '"Students who read more get better grades." To prove reading CAUSES better grades, what would you need?', choices: ['Just the correlation', 'A controlled experiment where some students read more and others do not', 'Ask the students', 'Nothing - it is obvious'], answer: 1 },
-            { q: '"Crime increases when ice cream sales increase." The hidden variable is probably:', choices: ['Ice cream', 'Crime', 'Hot weather (summer)', 'The police'], answer: 2 },
-            { q: '"Every time I wash my car, it rains the next day." This is:', choices: ['Causation', 'Probably coincidence or selective memory', 'Proof that car washing causes rain', 'Science'], answer: 1 },
-            { q: 'Which is the STRONGEST evidence for causation?', choices: ['Two things happen together once', 'Two things always happen together', 'A controlled experiment shows changing one reliably changes the other', 'Many people believe it'], answer: 2 },
-            { q: '"Kids who play video games are more aggressive." A possible confounding variable is:', choices: ['The video games themselves', 'Kids who are already aggressive may prefer violent games', 'The TV screen', 'Nothing - games cause aggression'], answer: 1 }
+            { q: '"A rooster crows, then the sun rises. The rooster causes sunrise." What is wrong?', choices: ['Nothing - roosters really do cause the sunrise', 'Coming first does not make it the cause', 'The rooster is not loud enough to do that', 'The sun has to rise before a rooster can crow'], answer: 1 },
+            { q: '"Students who read more get better grades." To prove reading CAUSES better grades, what would you need?', choices: ['Even more examples of the same correlation', 'An experiment that changes how much students read', 'A survey asking students what they think', 'Nothing more, because it is already obvious'], answer: 1 },
+            { q: '"Crime increases when ice cream sales increase." The hidden variable is probably:', choices: ['Too much ice cream', 'Not enough police', 'Hot summer weather', 'The price of cones'], answer: 2 },
+            { q: '"Every time I wash my car, it rains the next day." This is:', choices: ['Causation - washing the car makes it rain', 'Probably coincidence or selective memory', 'Proof that clouds can see clean cars', 'A controlled experiment about the weather'], answer: 1 },
+            { q: 'Which is the STRONGEST evidence for causation?', choices: ['Two things happened together one time', 'Two things happen together every single time', 'An experiment where changing one changes the other', 'Lots and lots of people believe it is true'], answer: 2 },
+            { q: '"Kids who play video games are more aggressive." A possible confounding variable is:', choices: ['Video games have more colors than they used to', 'Stress at home could lead to both of them', 'Some kids play games on a very big TV screen', 'Nothing, because games must be the cause'], answer: 1 }
+        ]
+    }    ,
+    // === FINAL TIER: PUT IT ALL TOGETHER ===
+    {
+        id: 'truth-tellers',
+        title: 'Truth-tellers and Liars',
+        content: `Welcome to a strange island! Only two kinds of people live here:
+- TRUTH-TELLERS, who ALWAYS tell the truth
+- LIARS, who ALWAYS lie
+
+They look the same, so you have to work out who is who from what they SAY.
+
+The trick is to SUPPOSE. Pick one person and suppose they tell the truth. Then follow the clues:
+- If everything fits, you may have your answer.
+- If something breaks (a CONTRADICTION), you supposed wrong. That person must be a liar!
+
+Example: Ana says "Ben and I are both liars."
+- Suppose Ana tells the truth. Then she is a liar. That breaks!
+- So Ana is a LIAR, and what she said is FALSE.
+- They are NOT both liars, so Ben must be a TRUTH-TELLER!
+
+Two handy facts:
+- NOBODY on the island can say "I am a liar." A truth-teller would be lying, and a liar would be telling the truth!
+- If Ana says "Ben is a liar", then Ana and Ben are DIFFERENT kinds. If she says "Ben is a truth-teller", they are the SAME kind.`,
+        questions: [
+            { q: 'A liar on the island says "It is raining." What do we know?', choices: ['It is raining', 'It is NOT raining', 'It will rain soon', 'We know nothing'], answer: 1 },
+            { q: 'Who on the island can say "I am a liar"?', choices: ['Only truth-tellers', 'Only liars', 'Everybody', 'Nobody'], answer: 3 },
+            { q: 'Ana says "I always tell the truth." What does this tell us about Ana?', choices: ['She is a truth-teller', 'She is a liar', 'Nothing, because both kinds would say it', 'She is not from the island'], answer: 2 },
+            { q: 'Ana is a truth-teller. She says "Ben is a liar." What is Ben?', choices: ['A liar', 'A truth-teller', 'Sometimes one, sometimes the other', 'We cannot tell'], answer: 0 },
+            { q: 'Ana says "Ben is a liar." We do not know what Ana is. What must be true?', choices: ['Both are liars', 'Both are truth-tellers', 'They are the same kind', 'They are different kinds'], answer: 3 },
+            { q: 'Ana says "Ben is a truth-teller." What must be true?', choices: ['Ana is a liar', 'They are the same kind', 'They are different kinds', 'Ben is a liar'], answer: 1 },
+            { q: 'Ana says "Ben and I are both liars." Who is who?', choices: ['Ana is a liar, Ben is a truth-teller', 'Ana is a truth-teller, Ben is a liar', 'Both are liars', 'Both are truth-tellers'], answer: 0, why: 'A truth-teller could never say it, so Ana lies. That means they are not both liars.' },
+            { q: 'Ana says "At least one of us two is a liar." Ben says nothing. Who is who?', choices: ['Ana is a liar, Ben is a truth-teller', 'Both are liars', 'Ana is a truth-teller, Ben is a liar', 'Both are truth-tellers'], answer: 2, why: 'If Ana were lying, nobody would be a liar, not even Ana. That breaks, so she tells the truth.' },
+            { q: 'Ana says "Two plus two is five." What is Ana?', choices: ['A truth-teller', 'A liar', 'Bad at math, but honest', 'We cannot tell'], answer: 1 },
+            { q: 'You suppose that Ana tells the truth, and it leads to a contradiction. What do you know?', choices: ['Ana is a liar', 'Ana is a truth-teller', 'The puzzle has no answer', 'Everyone is a liar'], answer: 0 },
+            { q: 'Ana says "Ben and I are the same kind." What is Ben?', choices: ['A liar', 'The opposite of Ana', 'A truth-teller', 'We cannot tell'], answer: 2, why: 'If Ana tells the truth, Ben is honest like her. If she lies, they are different, so Ben is honest again!' },
+            { q: 'Cleo is a truth-teller. Ben says "Cleo is a liar." Ana says "Ben is a liar." What is Ana?', choices: ['A liar', 'We cannot tell', 'The same kind as Ben', 'A truth-teller'], answer: 3, why: 'Ben said something false, so he is a liar. Ana said so, and she was right.' },
+            { q: 'What is a good way to start one of these puzzles?', choices: ['Trust the person who speaks first', 'Suppose someone tells the truth and look for a contradiction', 'Decide that the quiet person must be lying', 'Count how many words each person says'], answer: 1 },
+            { q: 'One road is safe. You may ask one guard ONE question, but he may be a liar. Which question works?', choices: ['"Are you a liar?"', '"Do you like your job?"', '"Would you say yes if I asked you if the left road is safe?"', '"Is it true that one of the roads is safe?"'], answer: 2, why: 'A liar has to lie about his own lie, so the two lies cancel out, just like NOT NOT A.' }
+        ]
+    },
+    {
+        id: 'detective-logic',
+        title: 'Detective Logic: Solve It with Clues',
+        content: `Detectives do not guess. They use CLUES and logic to find the one answer that fits!
+
+ELIMINATION means crossing out what CANNOT be true. When only one answer is left, it must be right:
+- The key is in the red, blue or green box.
+- It is NOT in the red box. It is NOT in the blue box.
+- So it MUST be in the green box!
+
+A CLUE GRID helps you keep track. Say three friends each have a DIFFERENT pet:
+- Put a check mark where you are SURE it is a match.
+- Then cross out the rest of that row and that column. Nobody else can have that pet!
+- The empty squares show what is still possible.
+
+Everything you have learned is a detective tool:
+- OR: "It was Ana or Ben. It was not Ana." So it was Ben!
+- IF-THEN: "If it rained, the grass is wet. The grass is dry." So it did not rain!
+- ORDER: "Ana is taller than Ben, and Ben is taller than Cleo." So Ana is taller than Cleo!
+
+Tips from a master detective:
+- Start with the clue that tells you the MOST.
+- After each new fact, read the OLD clues again. They may now tell you more!
+- If two facts cannot both be true, go back. One of your steps was wrong.`,
+        questions: [
+            { q: 'What does ELIMINATION mean?', choices: ['Picking the answer you like best', 'Crossing out what cannot be true', 'Asking everyone for their opinion', 'Reading only the first clue'], answer: 1 },
+            { q: 'The key is in the red, blue or green box. It is not in the red box or the blue box. Where is it?', choices: ['In the green box', 'In the red box', 'In no box at all', 'We cannot tell'], answer: 0 },
+            { q: 'Ana, Ben and Cleo each have a different pet: a cat, a dog or a fish. Ana does not have the cat or the dog. What does she have?', choices: ['The cat', 'The dog', 'We cannot tell', 'The fish'], answer: 3 },
+            { q: 'Ana, Ben and Cleo each have a different pet: a cat, a dog or a fish. Ana has the fish. Ben does not have the dog. Who has the dog?', choices: ['Ana', 'Ben', 'Cleo', 'Nobody'], answer: 2, why: 'Ana has the fish and Ben does not have the dog, so only Cleo is left.' },
+            { q: 'In a clue grid you are sure that Ana has the cat. What should you do next?', choices: ['Cross out the cat for everyone else', 'Give everyone else a cat too', 'Start again with an empty grid', 'Ignore all the other clues'], answer: 0 },
+            { q: 'Ben is taller than Ana. Cleo is taller than Ben. Who is the shortest?', choices: ['Ben', 'Cleo', 'Ana', 'We cannot tell'], answer: 2 },
+            { q: 'In a race, Ana finished before Ben, and Cleo finished after Ben. Who came first of the three?', choices: ['Ben', 'Ana', 'Cleo', 'We cannot tell'], answer: 1 },
+            { q: 'Dev is older than Ana but younger than Ben. Who is in the middle?', choices: ['Ana', 'Ben', 'We cannot tell', 'Dev'], answer: 3 },
+            { q: '"Either Ana or Ben ate the cake. Ben was at school all day, far away from the cake." Who ate it?', choices: ['Ana', 'Ben', 'Both of them', 'Somebody else'], answer: 0 },
+            { q: '"If it rained, the garden is muddy. The garden is not muddy." What do you know?', choices: ['It rained a little', 'It rained somewhere else', 'It did not rain', 'Nothing'], answer: 2 },
+            { q: 'There is only one cat. Your notes say "Ana has the cat" and "Ben has the cat". What now?', choices: ['They must share the cat', 'One of your steps is wrong, so check them', 'The cat does not exist', 'Pick the name you wrote down first'], answer: 1 },
+            { q: 'Which clue tells you the MOST about who took the ring? The suspects are Ana, Ben, Cleo and Dev.', choices: ['"It was not Ana."', '"It was Ben or Cleo."', '"It was one of the four."', '"It was Dev."'], answer: 3 },
+            { q: 'Three boxes are labeled "Apples", "Oranges" and "Mixed". EVERY label is wrong. You take an apple from the "Mixed" box. What is in that box?', choices: ['Only apples', 'Only oranges', 'Apples and oranges', 'We cannot tell'], answer: 0, why: 'The label "Mixed" is wrong, so the box holds only one kind of fruit, and you found an apple.' },
+            { q: 'You have used every clue once, but the grid is not full. What should you do?', choices: ['Guess the rest of the answers', 'Give up, because it has no solution', 'Read the old clues again with your new facts', 'Rub out everything you know'], answer: 2 }
         ]
     }
-
 ];
 
 // --- ELEMENT SYSTEM ---
@@ -5425,12 +5553,12 @@ function renderQuizProgress() {
     const summary = document.createElement('div');
     summary.className = 'quiz-progress-summary';
     summary.innerHTML = `${t('quiz')}: <span style="color:var(--gold)">${totalAnswered}</span> | ` +
-        `Correct: <span style="color:var(--success)">${totalCorrect}</span> | ` +
-        `Accuracy: <span style="color:${pct >= 80 ? 'var(--success)' : 'var(--accent)'}">${pct}%</span>`;
+        `${tx('Right')}: <span style="color:var(--success)">${totalCorrect}</span> | ` +
+        `${tx('Accuracy')}: <span style="color:${pct >= 80 ? 'var(--success)' : 'var(--accent)'}">${pct}%</span>`;
     container.appendChild(summary);
 
     const unlocked = getUnlockedLessonIds();
-    const levelNames = ['Basic', 'Classifier + Fallacy', 'Truth Tables + Patterns', 'Builder + Circuit'];
+    const levelNames = ['Questions', 'Sorting', 'Tables and matching', 'All puzzles'];
     const tierLabels = {
         'propositional-basics': 'Tier 1', 'truth-tables': 'Tier 1', 'implication': 'Tier 1',
         'equivalence': 'Tier 1', 'valid-reasoning': 'Tier 1',
@@ -5438,7 +5566,8 @@ function renderQuizProgress() {
         'analyzing-arguments': 'Tier 2', 'language-ambiguity': 'Tier 2',
         'set-theory': 'Tier 3', 'boolean-algebra': 'Tier 3',
         'categorical-syllogisms': 'Tier 3', 'causal-reasoning': 'Tier 3',
-        'modal-logic': 'Tier 4', 'paradoxes': 'Tier 4'
+        'modal-logic': 'Tier 4', 'paradoxes': 'Tier 4',
+        'truth-tellers': 'Tier 5', 'detective-logic': 'Tier 5'
     };
 
     LOGIC_LESSONS.forEach(lesson => {
@@ -5450,9 +5579,9 @@ function renderQuizProgress() {
         const accuracy = m.answered > 0 ? Math.round(m.correct / m.answered * 100) : 0;
         const tier = tierLabels[lesson.id] || '';
 
-        div.innerHTML = `<span class="qp-title">${isUnlocked ? '' : '\u{1F512} '}${escapeHtml(lesson.title)}</span>` +
-            `<span class="qp-stats">${tier} | Answered: ${m.answered} | Correct: ${m.correct} (${accuracy}%)` +
-            `<span class="qp-level level-${m.level}">Lvl ${m.level}: ${levelNames[m.level] || 'Max'}</span></span>` +
+        div.innerHTML = `<span class="qp-title">${isUnlocked ? '' : '\u{1F512} '}${escapeHtml(getLesson(lesson.id).title)}</span>` +
+            `<span class="qp-stats">${tx(tier)} | ${tx('Answered')}: ${m.answered} | ${tx('Right')}: ${m.correct} (${accuracy}%)` +
+            `<span class="qp-level level-${m.level}">${m.level}: ${tx(levelNames[m.level] || levelNames[3])}</span></span>` +
             `<div class="qp-bar"><div class="qp-bar-fill" style="width:${accuracy}%"></div></div>`;
         container.appendChild(div);
     });
@@ -5467,6 +5596,7 @@ function showReportCard() {
 
     const card = document.createElement('div');
     card.id = 'report-card-content';
+    card.className = 'rtl-text';
     card.style.cssText = 'background:#f8f4e8;color:#222;font-family:"Press Start 2P",monospace;padding:30px;max-width:700px;width:95%;max-height:90vh;overflow-y:auto;border:4px solid #c4a040;';
 
     const today = new Date().toLocaleDateString();
@@ -5474,10 +5604,10 @@ function showReportCard() {
 
     // Header
     card.innerHTML = `<div style="text-align:center;margin-bottom:20px;">
-        <div style="font-size:18px;color:#1a1a3e;margin-bottom:6px;">REPORT CARD</div>
-        <div style="font-size:11px;color:#444;">Student: <strong>${escapeHtml(state.name)}</strong> | Level: ${state.playerLevel}</div>
-        <div style="font-size:9px;color:#888;">Date: ${today} | Topic: Introduction to Logic</div>
-        <div style="font-size:9px;color:#888;">Play Time: ${formatPlayTime(state.playTime || 0)}</div>
+        <div style="font-size:18px;color:#1a1a3e;margin-bottom:6px;">${t('reportCard')}</div>
+        <div style="font-size:11px;color:#444;">${t('student')}: <strong>${escapeHtml(state.name)}</strong> | ${tx('Level')}: ${state.playerLevel}</div>
+        <div style="font-size:9px;color:#888;">${t('date')}: ${today} | ${t('topic')}</div>
+        <div style="font-size:9px;color:#888;">${t('playTime')}: ${formatPlayTime(state.playTime || 0)}</div>
     </div>`;
 
     // Overall summary
@@ -5489,8 +5619,8 @@ function showReportCard() {
 
     card.innerHTML += `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:#eee8d0;border:2px solid #c4a040;margin-bottom:16px;">
         <div>
-            <div style="font-size:10px;color:#444;">Overall Score</div>
-            <div style="font-size:9px;color:#888;">${totalCorr}/${totalAns} correct (${overallPct}%)</div>
+            <div style="font-size:10px;color:#444;">${t('overallScore')}</div>
+            <div style="font-size:9px;color:#888;">${totalCorr}/${totalAns} (${overallPct}%)</div>
         </div>
         <div style="font-size:36px;color:${gradeColor};font-weight:bold;">${grade}</div>
     </div>`;
@@ -5503,10 +5633,11 @@ function showReportCard() {
         'analyzing-arguments': 'Tier 2', 'language-ambiguity': 'Tier 2',
         'set-theory': 'Tier 3', 'boolean-algebra': 'Tier 3',
         'categorical-syllogisms': 'Tier 3', 'causal-reasoning': 'Tier 3',
-        'modal-logic': 'Tier 4', 'paradoxes': 'Tier 4'
+        'modal-logic': 'Tier 4', 'paradoxes': 'Tier 4',
+        'truth-tellers': 'Tier 5', 'detective-logic': 'Tier 5'
     };
 
-    card.innerHTML += '<div style="font-size:11px;color:#1a1a3e;margin-bottom:8px;border-bottom:2px solid #c4a040;padding-bottom:4px;">Subject Breakdown</div>';
+    card.innerHTML += '<div style="font-size:11px;color:#1a1a3e;margin-bottom:8px;border-bottom:2px solid #c4a040;padding-bottom:4px;">' + t('subjectBreakdown') + '</div>';
 
     // Identify strengths and weaknesses
     const lessonScores = [];
@@ -5518,12 +5649,12 @@ function showReportCard() {
         const lColor = lGrade === 'A' ? '#27ae60' : lGrade === 'B' ? '#2980b9' : lGrade === 'C' ? '#f39c12' : '#e74c3c';
         const tier = tierLabels[lesson.id] || '';
 
-        lessonScores.push({ id: lesson.id, title: lesson.title, pct, grade: lGrade, tier, answered: m.answered, correct: m.correct, level: m.level });
+        lessonScores.push({ id: lesson.id, title: getLesson(lesson.id).title, pct, grade: lGrade, tier, answered: m.answered, correct: m.correct, level: m.level });
 
         card.innerHTML += `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-bottom:1px solid #ddd;font-size:8px;">
             <div style="flex:1;">
-                <span style="color:#888;">${tier}</span>
-                <span style="color:#222;"> ${escapeHtml(lesson.title)}</span>
+                <span style="color:#888;">${tx(tier)}</span>
+                <span style="color:#222;"> ${escapeHtml(getLesson(lesson.id).title)}</span>
             </div>
             <div style="width:60px;text-align:center;color:#888;">${m.correct}/${m.answered}</div>
             <div style="width:40px;text-align:center;color:#888;">${pct}%</div>
@@ -5539,9 +5670,9 @@ function showReportCard() {
     card.innerHTML += '<div style="display:flex;gap:16px;margin-top:16px;">';
 
     // Strengths
-    card.innerHTML += '<div style="flex:1;"><div style="font-size:10px;color:#27ae60;margin-bottom:6px;border-bottom:2px solid #27ae60;padding-bottom:3px;">Strengths</div>';
+    card.innerHTML += '<div style="flex:1;"><div style="font-size:10px;color:#27ae60;margin-bottom:6px;border-bottom:2px solid #27ae60;padding-bottom:3px;">' + t('strengths') + '</div>';
     if (strengths.length === 0) {
-        card.innerHTML += '<div style="font-size:8px;color:#888;">Keep studying to find your strengths!</div>';
+        card.innerHTML += '<div style="font-size:8px;color:#888;">' + tx('Keep studying to find your strengths!') + '</div>';
     } else {
         strengths.forEach(s => {
             card.innerHTML += `<div style="font-size:8px;color:#222;margin-bottom:3px;line-height:1.8;">${escapeHtml(s.title)} (${s.pct}%)</div>`;
@@ -5550,9 +5681,9 @@ function showReportCard() {
     card.innerHTML += '</div>';
 
     // Weaknesses
-    card.innerHTML += '<div style="flex:1;"><div style="font-size:10px;color:#e74c3c;margin-bottom:6px;border-bottom:2px solid #e74c3c;padding-bottom:3px;">Needs Practice</div>';
+    card.innerHTML += '<div style="flex:1;"><div style="font-size:10px;color:#e74c3c;margin-bottom:6px;border-bottom:2px solid #e74c3c;padding-bottom:3px;">' + t('needsPractice') + '</div>';
     if (weaknesses.length === 0) {
-        card.innerHTML += '<div style="font-size:8px;color:#888;">Great job - no weak areas!</div>';
+        card.innerHTML += '<div style="font-size:8px;color:#888;">' + tx('Great job, no weak areas!') + '</div>';
     } else {
         weaknesses.forEach(w => {
             card.innerHTML += `<div style="font-size:8px;color:#222;margin-bottom:3px;line-height:1.8;">${escapeHtml(w.title)} (${w.pct}%)</div>`;
@@ -5568,12 +5699,12 @@ function showReportCard() {
         .slice(0, 5);
 
     if (missed.length > 0) {
-        card.innerHTML += '<div style="font-size:10px;color:#e74c3c;margin-top:16px;margin-bottom:6px;border-bottom:2px solid #e74c3c;padding-bottom:3px;">Most Missed Questions</div>';
+        card.innerHTML += '<div style="font-size:10px;color:#e74c3c;margin-top:16px;margin-bottom:6px;border-bottom:2px solid #e74c3c;padding-bottom:3px;">' + t('mostMissed') + '</div>';
         missed.forEach(mq => {
             const mqPct = Math.round(mq.correct / mq.attempts * 100);
             const lessonName = LOGIC_LESSONS.find(l => l.id === mq.lessonId);
             card.innerHTML += `<div style="font-size:7px;color:#444;margin-bottom:4px;line-height:1.8;padding:4px;background:#f0e8d8;">
-                <span style="color:#888;">[${lessonName ? escapeHtml(lessonName.title).slice(0, 25) : mq.lessonId}]</span>
+                <span style="color:#888;">[${lessonName ? escapeHtml(getLesson(mq.lessonId).title.slice(0, 25)) : mq.lessonId}]</span>
                 "${escapeHtml(mq.q)}" — ${mq.correct}/${mq.attempts} (${mqPct}%)
             </div>`;
         });
@@ -5582,7 +5713,7 @@ function showReportCard() {
     // Runes collected
     const runeCount = (state.collectedRunes || []).length;
     card.innerHTML += `<div style="font-size:9px;color:#444;margin-top:16px;padding:8px;background:#eee8d0;border:1px solid #c4a040;">
-        Logic Runes: ${runeCount}/${LOGIC_RUNES.length} | Zilds Caught: ${state.zordList.length} | Challenge Best: ${state.challengeBest || 0} pts
+        ${t('runesCollected')}: ${runeCount}/${LOGIC_RUNES.length} | ${t('zordsCaught')}: ${state.zordList.length} | ${tx('Best')}: ${state.challengeBest || 0}
     </div>`;
 
     // Buttons
@@ -6596,7 +6727,11 @@ function getEnemyLessonId(enemyIndex, defaultLessonId) {
         // Island enemies get new lessons
         50: 'analyzing-arguments', 51: 'analyzing-arguments',
         52: 'language-ambiguity', 53: 'language-ambiguity',
-        54: 'categorical-syllogisms', 55: 'causal-reasoning'
+        54: 'categorical-syllogisms', 55: 'causal-reasoning',
+        // Mountain enemies carry the last two tiers
+        36: 'modal-logic', 37: 'paradoxes',
+        38: 'truth-tellers', 39: 'detective-logic',
+        40: 'truth-tellers', 41: 'detective-logic'
     };
     const advanced = advancedMap[enemyIndex];
     if (advanced && unlocked.includes(advanced)) return advanced;
@@ -7771,6 +7906,7 @@ function showRuneQuiz(rune, spot) {
     overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:100;display:flex;align-items:center;justify-content:center;';
 
     const box = document.createElement('div');
+    box.className = 'rtl-text';
     box.style.cssText = 'background:var(--panel-bg);border:3px solid var(--gold);padding:24px;max-width:500px;width:90%;font-family:"Press Start 2P",monospace;';
 
     const header = document.createElement('div');
@@ -7780,16 +7916,16 @@ function showRuneQuiz(rune, spot) {
 
     const title = document.createElement('div');
     title.style.cssText = 'color:var(--gold);font-size:10px;margin-bottom:14px;text-align:center;';
-    title.textContent = `To claim the ${rune.name}, answer this:`;
+    title.textContent = tx('To claim the {rune}, answer this:', { rune: tx(rune.name) });
     box.appendChild(title);
 
     const qText = document.createElement('div');
     qText.style.cssText = 'font-size:10px;color:var(--text);line-height:2.2;margin-bottom:14px;';
-    qText.textContent = question.q;
+    qText.textContent = tx(question.q);
     box.appendChild(qText);
 
     // Shuffle choices
-    const indexed = question.choices.map((text2, i) => ({ text: text2, isCorrect: i === question.answer }));
+    const indexed = question.choices.map((text2, i) => ({ text: tx(text2), isCorrect: i === question.answer }));
     for (let i = indexed.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
@@ -7823,7 +7959,7 @@ function showRuneQuiz(rune, spot) {
                 playSound('hurt');
                 const fb = document.createElement('div');
                 fb.style.cssText = 'color:var(--accent);font-size:9px;margin-top:10px;text-align:center;line-height:2;';
-                fb.innerHTML = `Wrong! The answer is: <span style="color:var(--success)">${escapeHtml(indexed[correctIdx].text)}</span><br>Come back and try again!`;
+                fb.innerHTML = `${t('wrongAnswer')} ${t('theAnswerIs')} <span style="color:var(--success)">${escapeHtml(indexed[correctIdx].text)}</span><br>${t('comeBackLater')}`;
                 box.appendChild(fb);
                 setTimeout(() => { overlay.remove(); state.paused = false; }, 2500);
             }
@@ -7856,9 +7992,9 @@ function showRuneFound(rune) {
     box.style.cssText = 'background:var(--panel-bg);border:3px solid var(--gold);padding:30px 40px;text-align:center;font-family:"Press Start 2P",monospace;max-width:400px;';
     box.innerHTML = `
         <div style="font-size:48px;margin-bottom:12px;color:${rune.color};text-shadow:0 0 20px ${rune.color};">${rune.symbol}</div>
-        <div style="font-size:14px;color:var(--gold);margin-bottom:8px;">${escapeHtml(rune.name)}</div>
-        <div style="font-size:9px;color:var(--text);margin-bottom:6px;line-height:2;">${escapeHtml(rune.desc)}</div>
-        <div style="font-size:8px;color:var(--text-dim);margin-bottom:16px;">Logic Rune ${(state.collectedRunes || []).length}/${LOGIC_RUNES.length}</div>
+        <div style="font-size:14px;color:var(--gold);margin-bottom:8px;">${escapeHtml(tx(rune.name))}</div>
+        <div style="font-size:9px;color:var(--text);margin-bottom:6px;line-height:2;">${escapeHtml(tx(rune.desc))}</div>
+        <div style="font-size:8px;color:var(--text-dim);margin-bottom:16px;">${t('runesCollected')}: ${(state.collectedRunes || []).length}/${LOGIC_RUNES.length}</div>
     `;
     const btn = document.createElement('button');
     btn.className = 'btn btn-primary';
@@ -8199,7 +8335,7 @@ function showChallengeMasterMenu(npc) {
     const bestBadge = getBadgeForScore(best);
     const infoBtn = document.createElement('button');
     infoBtn.className = 'btn btn-choice';
-    infoBtn.innerHTML = `Best: ${best} pts${bestBadge ? ' | ' + bestBadge.name : ''} | Answered: ${state.challengeTotalAnswered || 0}`;
+    infoBtn.innerHTML = `${tx('Best')}: ${best}${bestBadge ? ' | ' + tx(bestBadge.name) : ''} | ${tx('Answered')}: ${state.challengeTotalAnswered || 0}`;
     infoBtn.style.pointerEvents = 'none';
     infoBtn.style.opacity = '0.7';
     choicesEl.appendChild(infoBtn);
@@ -8261,6 +8397,7 @@ function startChallenge() {
         index: 0,
         score: 0,
         streak: 0,
+        bestStreak: 0,
         multiplier: 1,
         lives: 3,
         answered: 0,
@@ -8268,7 +8405,10 @@ function startChallenge() {
     };
 
     showScreen('challenge');
+    const oldResult = document.querySelector('.challenge-result');
+    if (oldResult) oldResult.remove();
     document.querySelector('.challenge-footer').style.display = '';
+    document.getElementById('challenge-quit').textContent = t('bankQuit');
     renderChallengeHUD();
     renderChallengeQuestion();
 }
@@ -8277,8 +8417,8 @@ function renderChallengeHUD() {
     if (!challenge) return;
     document.getElementById('challenge-score').textContent = challenge.score;
     document.getElementById('challenge-multiplier').textContent = `x${challenge.multiplier}`;
-    document.getElementById('challenge-streak').textContent = `Streak: ${challenge.streak}`;
-    document.getElementById('challenge-answered').textContent = `Q: ${challenge.answered}`;
+    document.getElementById('challenge-streak').textContent = `${t('streak')}: ${challenge.streak}`;
+    document.getElementById('challenge-answered').textContent = `${tx('Answered')}: ${challenge.answered}`;
 
     // Lives as hearts
     let hearts = '';
@@ -8340,11 +8480,12 @@ function answerChallenge(selected, correct, btnEl, q) {
     if (isCorrect) {
         challenge.correct++;
         challenge.streak++;
+        challenge.bestStreak = Math.max(challenge.bestStreak, challenge.streak);
         // Multiplier increases every 5 streak
         challenge.multiplier = 1 + Math.floor(challenge.streak / 5);
         const points = 10 * challenge.multiplier;
         challenge.score += points;
-        document.getElementById('challenge-feedback').textContent = `Correct! +${points} pts (x${challenge.multiplier})`;
+        document.getElementById('challenge-feedback').textContent = `${t('correct')} +${points} (x${challenge.multiplier})`;
         document.getElementById('challenge-feedback').className = 'challenge-feedback';
         document.getElementById('challenge-feedback').style.color = '#4ecca3';
         playSound('gem');
@@ -8353,7 +8494,7 @@ function answerChallenge(selected, correct, btnEl, q) {
         challenge.streak = 0;
         challenge.multiplier = 1;
         challenge.lives--;
-        document.getElementById('challenge-feedback').textContent = `Wrong! Lives: ${challenge.lives}`;
+        document.getElementById('challenge-feedback').textContent = `${t('wrongAnswer')} ${t('lives')}: ${challenge.lives}`;
         document.getElementById('challenge-feedback').className = 'challenge-feedback';
         document.getElementById('challenge-feedback').style.color = '#e94560';
         playSound('hurt');
@@ -8404,18 +8545,17 @@ function endChallenge(voluntary) {
 
     // Show results
     const body = document.querySelector('.challenge-body');
-    body.innerHTML = '';
     const result = document.createElement('div');
     result.className = 'challenge-result';
     result.innerHTML = `<div style="font-size:18px;color:var(--gold);margin-bottom:16px;">${voluntary ? t('challengeComplete') : t('gameOver')}</div>` +
-        `<div style="font-size:12px;color:var(--text);">Score: <span style="color:var(--gold)">${score}</span></div>` +
-        `<div style="font-size:10px;color:var(--text-dim);">Answered: ${answered} | Correct: ${correct} | Best Streak: ${challenge.streak || 0}</div>` +
-        `<div style="font-size:12px;color:var(--success);margin-top:8px;">+${rubiesEarned} rubies banked!</div>`;
+        `<div style="font-size:12px;color:var(--text);">${t('score')}: <span style="color:var(--gold)">${score}</span></div>` +
+        `<div style="font-size:10px;color:var(--text-dim);">${tx('Answered')}: ${answered} | ${tx('Right')}: ${correct} | ${tx('Best streak')}: ${challenge.bestStreak}</div>` +
+        `<div style="font-size:12px;color:var(--success);margin-top:8px;">+${rubiesEarned} ${t('rubies')}</div>`;
 
     if (badge) {
-        result.innerHTML += `<div class="challenge-badge ${badge.class}">${badge.name} Badge</div>`;
+        result.innerHTML += `<div class="challenge-badge ${badge.class}">${tx('{badge} badge', { badge: tx(badge.name) })}</div>`;
     } else {
-        result.innerHTML += `<div style="font-size:9px;color:var(--text-dim);margin-top:8px;">Answer 5+ questions to earn a badge!</div>`;
+        result.innerHTML += `<div style="font-size:9px;color:var(--text-dim);margin-top:8px;">${tx('Answer 5 or more questions to earn a badge!')}</div>`;
     }
 
     const returnBtn = document.createElement('button');
@@ -8455,14 +8595,25 @@ function drawLessonDiagram(lessonId, container) {
     const c = canvas.getContext('2d');
     c.textBaseline = 'middle';
 
+    const boxes = [];
+
     function text(str, x, y, color, size) {
-        c.font = `${size || 10}px "Press Start 2P", monospace`;
+        str = tx(str);
+        // Translations can be longer than the English: shrink to fit the box, or the picture
+        const inside = boxes.filter(b => x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h).pop();
+        const room = inside ? 2 * Math.min(x - inside.x, inside.x + inside.w - x) - 8 : 2 * Math.min(x, canvas.width - x) - 4;
+        let px = size || 10;
+        const setFont = () => { c.font = `${px}px "Press Start 2P", monospace`; };
+        setFont();
+        while (px > 5 && c.measureText(str).width > room) { px -= 0.5; setFont(); }
+        c.direction = isRtl() ? 'rtl' : 'ltr';
         c.fillStyle = color || '#e0e0e0';
         c.textAlign = 'center';
         c.fillText(str, x, y);
     }
 
     function box(x, y, w, h, color, label) {
+        boxes.push({ x, y, w, h });
         c.fillStyle = color || '#1a1a3e';
         c.fillRect(x, y, w, h);
         c.strokeStyle = '#4a4a7a';
@@ -8523,28 +8674,28 @@ function drawLessonDiagram(lessonId, container) {
 
     switch (lessonId) {
         case 'propositional-basics': {
-            text(td('Statements vs Non-Statements'), 260, 18, '#f5c842', 11);
+            text('Statements vs Non-Statements', 260, 18, '#f5c842', 11);
             // Statements column
             box(20, 35, 220, 90, '#0a2a1a');
-            text(td('STATEMENTS'), 130, 50, '#4ecca3', 10);
+            text('STATEMENTS', 130, 50, '#4ecca3', 10);
             text('"The sky is blue" = TRUE', 130, 72, '#e0e0e0', 8);
             text('"2+2=5" = FALSE', 130, 92, '#e0e0e0', 8);
             text('"Fish can fly" = FALSE', 130, 112, '#e0e0e0', 8);
             // Non-statements column
             box(280, 35, 220, 90, '#2a0a1a');
-            text(td('NOT STATEMENTS'), 390, 50, '#e94560', 10);
+            text('NOT STATEMENTS', 390, 50, '#e94560', 10);
             text('"How are you?" (question)', 390, 72, '#e0e0e0', 8);
             text('"Close the door!" (command)', 390, 92, '#e0e0e0', 8);
             text('"Wow!" (exclamation)', 390, 112, '#e0e0e0', 8);
             // AND / NOT diagram
-            text(td('AND: Both must be true'), 140, 150, '#f5c842', 9);
+            text('AND: Both must be true', 140, 150, '#f5c842', 9);
             box(30, 165, 80, 30, '#0a2a1a'); text('TRUE', 70, 180, '#4ecca3', 9);
             text('AND', 140, 180, '#f5c842', 10);
             box(170, 165, 80, 30, '#0a2a1a'); text('TRUE', 210, 180, '#4ecca3', 9);
             text('=', 270, 180, '#888', 10);
             box(290, 165, 80, 30, '#0a2a1a'); text('TRUE', 330, 180, '#4ecca3', 10);
 
-            text(td('NOT: Flips the value'), 140, 215, '#f5c842', 9);
+            text('NOT: Flips the value', 140, 215, '#f5c842', 9);
             box(50, 230, 80, 25, '#0a2a1a'); text('TRUE', 90, 242, '#4ecca3', 9);
             arrow(140, 242, 180, 242, '#f5c842');
             text('NOT', 160, 232, '#f5c842', 8);
@@ -8552,7 +8703,7 @@ function drawLessonDiagram(lessonId, container) {
             break;
         }
         case 'truth-tables': {
-            text(td('AND vs OR Truth Tables'), 260, 18, '#f5c842', 11);
+            text('AND vs OR Truth Tables', 260, 18, '#f5c842', 11);
             // AND gate diagram
             gate(80, 40, 'AND', 'T', 'T', 'T');
             gate(80, 95, 'AND', 'T', 'F', 'F');
@@ -8560,21 +8711,21 @@ function drawLessonDiagram(lessonId, container) {
             gate(310, 40, 'OR', 'T', 'F', 'T');
             gate(310, 95, 'OR', 'F', 'F', 'F');
             // Visual comparison
-            text(td('AND = ALL must be true'), 150, 160, '#4ecca3', 9);
-            text(td('OR = At least ONE true'), 380, 160, '#4ecca3', 9);
+            text('AND = ALL must be true', 150, 160, '#4ecca3', 9);
+            text('OR = At least ONE true', 380, 160, '#4ecca3', 9);
             // Checklist metaphor
             box(30, 180, 200, 70, '#0a1a2a');
-            text(td('AND Checklist:'), 130, 195, '#f5c842', 8);
+            text('AND Checklist:', 130, 195, '#f5c842', 8);
             text('[x] Sunny  [x] Warm', 130, 215, '#4ecca3', 8);
             text('= TRUE (both checked!)', 130, 235, '#4ecca3', 8);
             box(280, 180, 210, 70, '#0a1a2a');
-            text(td('OR Checklist:'), 385, 195, '#f5c842', 8);
+            text('OR Checklist:', 385, 195, '#f5c842', 8);
             text('[x] Pizza  [ ] Pasta', 385, 215, '#4ecca3', 8);
             text('= TRUE (one is enough!)', 385, 235, '#4ecca3', 8);
             break;
         }
         case 'implication': {
-            text(td('IF-THEN (Implication)'), 260, 18, '#f5c842', 11);
+            text('IF-THEN (Implication)', 260, 18, '#f5c842', 11);
             text('Promise: "If you clean, you get ice cream"', 260, 42, '#e0e0e0', 8);
             // Four scenarios as flow boxes
             const scenarios = [
@@ -8598,52 +8749,52 @@ function drawLessonDiagram(lessonId, container) {
             break;
         }
         case 'equivalence': {
-            text(td("De Morgan's Rules"), 260, 18, '#f5c842', 11);
+            text("De Morgan's Rules", 260, 18, '#f5c842', 11);
             // Rule 1: NOT(A AND B) = NOT A OR NOT B
-            text(td('Rule 1:'), 50, 50, '#f5c842', 9);
+            text('Rule 1:', 50, 50, '#f5c842', 9);
             box(90, 38, 180, 26, '#1a1a3e');
             text('NOT (A AND B)', 180, 50, '#e0e0e0', 9);
             text('=', 290, 50, '#888', 12);
             box(310, 38, 190, 26, '#1a1a3e');
             text('NOT A  OR  NOT B', 405, 50, '#e0e0e0', 9);
             // Venn diagram for Rule 1
-            venn(150, 120, 45, 'A', 'B', '#e94560', '#4ecca3');
-            text('Shaded = NOT(A AND B)', 150, 180, '#8888aa', 7);
+            venn(150, 128, 38, 'A', 'B', '#e94560', '#4ecca3');
+            text('Rule 1: everything but the middle', 150, 180, '#8888aa', 7);
             // Rule 2: NOT(A OR B) = NOT A AND NOT B
-            text(td('Rule 2:'), 50, 210, '#f5c842', 9);
+            text('Rule 2:', 50, 210, '#f5c842', 9);
             box(90, 198, 180, 26, '#1a1a3e');
             text('NOT (A OR B)', 180, 210, '#e0e0e0', 9);
             text('=', 290, 210, '#888', 12);
             box(310, 198, 200, 26, '#1a1a3e');
             text('NOT A  AND  NOT B', 410, 210, '#e0e0e0', 9);
             // Second Venn
-            venn(420, 120, 40, 'A', 'B', '#e94560', '#4ecca3');
-            text('Outside = NOT(A OR B)', 420, 175, '#8888aa', 7);
+            venn(390, 128, 38, 'A', 'B', '#e94560', '#4ecca3');
+            text('Rule 2: only what is outside both', 390, 180, '#8888aa', 7);
             break;
         }
         case 'valid-reasoning': {
-            text(td('Valid Reasoning Patterns'), 260, 18, '#f5c842', 11);
+            text('Valid Reasoning Patterns', 260, 18, '#f5c842', 11);
             // Modus Ponens
-            text(td('Modus Ponens (Forward)'), 130, 45, '#4ecca3', 9);
+            text('Modus Ponens (Forward)', 130, 45, '#4ecca3', 9);
             box(20, 58, 220, 24, '#0a1a2a'); text('If dog -> animal', 130, 70, '#e0e0e0', 8);
             box(20, 86, 220, 24, '#0a1a2a'); text('Buddy IS a dog', 130, 98, '#e0e0e0', 8);
             arrow(130, 114, 130, 128, '#4ecca3');
             box(20, 130, 220, 24, '#0a2a1a'); text('Buddy IS an animal', 130, 142, '#4ecca3', 8);
             // Modus Tollens
-            text(td('Modus Tollens (Backward)'), 390, 45, '#e94560', 9);
+            text('Modus Tollens (Backward)', 390, 45, '#e94560', 9);
             box(280, 58, 220, 24, '#0a1a2a'); text('If dog -> animal', 390, 70, '#e0e0e0', 8);
             box(280, 86, 220, 24, '#0a1a2a'); text('Zorp is NOT animal', 390, 98, '#e0e0e0', 8);
             arrow(390, 114, 390, 128, '#e94560');
             box(280, 130, 220, 24, '#2a0a1a'); text('Zorp is NOT a dog', 390, 142, '#e94560', 8);
             // Invalid pattern
-            text(td('INVALID (The Trick!)'), 260, 180, '#e94560', 10);
+            text('INVALID (The Trick!)', 260, 180, '#e94560', 10);
             box(100, 194, 320, 24, '#2a0a1a'); text('If dog -> animal.  Mittens IS animal.', 260, 206, '#e0e0e0', 8);
             box(140, 225, 240, 24, '#2a0a0a'); text('Mittens is a dog?? WRONG!', 260, 237, '#e94560', 8);
             text('(Mittens could be a cat!)', 260, 255, '#8888aa', 7);
             break;
         }
         case 'predicate-logic': {
-            text(td('Predicates & Quantifiers'), 260, 18, '#f5c842', 11);
+            text('Predicates & Quantifiers', 260, 18, '#f5c842', 11);
             // Predicate example
             text('Predicate: "is tall"', 130, 45, '#4ecca3', 9);
             box(30, 58, 90, 30, '#0a2a1a'); text('Tree', 75, 73, '#e0e0e0', 9);
@@ -8652,30 +8803,24 @@ function drawLessonDiagram(lessonId, container) {
             box(220, 58, 90, 30, '#2a0a1a'); text('Kitten', 265, 73, '#e0e0e0', 9);
             arrow(315, 73, 350, 73, '#e94560');
             text('FALSE', 380, 73, '#e94560', 10);
-            // FOR ALL
-            text('FOR ALL (every single one)', 140, 115, '#f5c842', 9);
-            for (let i = 0; i < 5; i++) {
-                const bx = 30 + i * 50;
-                box(bx, 130, 40, 25, '#0a2a1a');
-                text('T', bx + 20, 142, '#4ecca3', 9);
-            }
-            text('= TRUE', 300, 142, '#4ecca3', 10);
-            // THERE EXISTS
-            text('THERE EXISTS (at least one)', 400, 115, '#f5c842', 9);
-            const vals = ['F', 'F', 'T', 'F', 'F'];
-            for (let i = 0; i < 5; i++) {
-                const bx = 310 + i * 40;
-                box(bx, 130, 32, 25, vals[i] === 'T' ? '#0a2a1a' : '#1a1a2a');
-                text(vals[i], bx + 16, 142, vals[i] === 'T' ? '#4ecca3' : '#e94560', 9);
-            }
-            text('= TRUE', 510, 142, '#4ecca3', 10);
+            // FOR ALL on one line, THERE EXISTS on the next
+            const row = (label, vals, y) => {
+                text(label, 130, y, '#f5c842', 8);
+                vals.forEach((v, i) => {
+                    box(260 + i * 34, y - 13, 28, 26, v === 'T' ? '#0a2a1a' : '#2a0a1a');
+                    text(v, 274 + i * 34, y, v === 'T' ? '#4ecca3' : '#e94560', 9);
+                });
+                text('= TRUE', 473, y, '#4ecca3', 9);
+            };
+            row('FOR ALL (every single one)', ['T', 'T', 'T', 'T', 'T'], 115);
+            row('THERE EXISTS (at least one)', ['F', 'F', 'T', 'F', 'F'], 150);
             // Negation
             text('NOT "for all" = "there exists NOT"', 260, 185, '#8888aa', 8);
             text('NOT "there exists" = "for all NOT"', 260, 205, '#8888aa', 8);
             break;
         }
         case 'logical-proofs': {
-            text(td('Proof Chains (Dominoes!)'), 260, 18, '#f5c842', 11);
+            text('Proof Chains (Dominoes!)', 260, 18, '#f5c842', 11);
             // Chain: A -> B -> C -> D
             const labels = ['A', 'B', 'C', 'D'];
             for (let i = 0; i < 4; i++) {
@@ -8699,7 +8844,7 @@ function drawLessonDiagram(lessonId, container) {
             break;
         }
         case 'set-theory': {
-            text(td('Set Theory: Collections'), 260, 18, '#f5c842', 11);
+            text('Set Theory: Collections', 260, 18, '#f5c842', 11);
             // Venn diagram
             venn(170, 110, 60, 'Fruits', 'Red Things', '#e94560', '#4ecca3');
             text('Apple', 170, 110, '#f5c842', 8);
@@ -8720,7 +8865,7 @@ function drawLessonDiagram(lessonId, container) {
             break;
         }
         case 'boolean-algebra': {
-            text(td('Boolean Algebra Shortcuts'), 260, 18, '#f5c842', 11);
+            text('Boolean Algebra Shortcuts', 260, 18, '#f5c842', 11);
             const rules = [
                 ['A AND TRUE = A', '#4ecca3'],
                 ['A OR FALSE = A', '#4ecca3'],
@@ -8735,16 +8880,16 @@ function drawLessonDiagram(lessonId, container) {
                 const row = i < 4 ? i : i - 4;
                 const bx = 20 + col * 260;
                 const by = 40 + row * 52;
-                box(bx, by, 240, 40, '#0a1a2a');
-                text(r[0], bx + 120, by + 20, r[1], 9);
+                box(bx, by, 220, 40, '#0a1a2a');
+                text(r[0], bx + 110, by + 20, r[1], 9);
             });
             break;
         }
         case 'modal-logic': {
-            text(td('Possibility & Necessity'), 260, 18, '#f5c842', 11);
+            text('Possibility & Necessity', 260, 18, '#f5c842', 11);
             // Three columns
             box(20, 40, 150, 130, '#0a2a1a');
-            text(td('NECESSARY'), 95, 55, '#4ecca3', 9);
+            text('NECESSARY', 95, 55, '#4ecca3', 9);
             text('Must be true', 95, 75, '#8888aa', 7);
             text('2 + 2 = 4', 95, 100, '#e0e0e0', 8);
             text('Triangles', 95, 118, '#e0e0e0', 8);
@@ -8752,14 +8897,14 @@ function drawLessonDiagram(lessonId, container) {
             text('ALWAYS', 95, 158, '#4ecca3', 8);
 
             box(185, 40, 150, 130, '#1a1a2a');
-            text(td('POSSIBLE'), 260, 55, '#f5c842', 9);
+            text('POSSIBLE', 260, 55, '#f5c842', 9);
             text('Could be true', 260, 75, '#8888aa', 7);
             text('Rain tomorrow', 260, 100, '#e0e0e0', 8);
             text('Life on Mars', 260, 120, '#e0e0e0', 8);
             text('MAYBE', 260, 158, '#f5c842', 8);
 
             box(350, 40, 150, 130, '#2a0a1a');
-            text(td('IMPOSSIBLE'), 425, 55, '#e94560', 9);
+            text('IMPOSSIBLE', 425, 55, '#e94560', 9);
             text('Cannot be true', 425, 75, '#8888aa', 7);
             text('Square circle', 425, 100, '#e0e0e0', 8);
             text('2 + 2 = 7', 425, 120, '#e0e0e0', 8);
@@ -8772,7 +8917,7 @@ function drawLessonDiagram(lessonId, container) {
             break;
         }
         case 'paradoxes': {
-            text(td('Paradoxes: Self-Reference'), 260, 18, '#f5c842', 11);
+            text('Paradoxes: Self-Reference', 260, 18, '#f5c842', 11);
             // Liar's paradox loop
             box(130, 40, 260, 35, '#2a0a1a');
             text('"This statement is FALSE"', 260, 57, '#e0e0e0', 9);
@@ -8794,7 +8939,7 @@ function drawLessonDiagram(lessonId, container) {
             break;
         }
         case 'analyzing-arguments': {
-            text(td('Anatomy of an Argument'), 260, 18, '#f5c842', 11);
+            text('Anatomy of an Argument', 260, 18, '#f5c842', 11);
             // Premise blocks stacking up to conclusion
             box(120, 180, 280, 40, '#0a2a1a');
             text('PREMISE: All dogs are animals', 260, 200, '#4ecca3', 9);
@@ -8805,15 +8950,12 @@ function drawLessonDiagram(lessonId, container) {
             box(160, 60, 200, 35, '#1a1a3e');
             text('CONCLUSION: Rex is an animal', 260, 78, '#f5c842', 9);
             // Signal words
-            text('Signal Words:', 80, 240, '#8888aa', 8);
-            text('therefore, so, hence', 80, 255, '#f5c842', 7);
-            text('because, since, given', 350, 240, '#4ecca3', 7);
-            text('= conclusion', 180, 255, '#f5c842', 7);
-            text('= premise', 440, 240, '#4ecca3', 7);
+            text('therefore, so, hence = conclusion', 130, 242, '#f5c842', 7);
+            text('because, since, given = premise', 390, 242, '#4ecca3', 7);
             break;
         }
         case 'language-ambiguity': {
-            text(td('Ambiguity & Vagueness'), 260, 18, '#f5c842', 11);
+            text('Ambiguity & Vagueness', 260, 18, '#f5c842', 11);
             // Ambiguous sentence splitting into two meanings
             box(100, 40, 320, 30, '#1a1a3e');
             text('"I saw the man with the telescope"', 260, 55, '#e0e0e0', 8);
@@ -8835,7 +8977,7 @@ function drawLessonDiagram(lessonId, container) {
             break;
         }
         case 'categorical-syllogisms': {
-            text(td('Categorical Syllogisms'), 260, 18, '#f5c842', 11);
+            text('Categorical Syllogisms', 260, 18, '#f5c842', 11);
             // Four types
             const types = [
                 ['ALL S are P', '#4ecca3'], ['NO S are P', '#e94560'],
@@ -8844,8 +8986,8 @@ function drawLessonDiagram(lessonId, container) {
             types.forEach((t, i) => {
                 const bx = 20 + (i % 2) * 260;
                 const by = 40 + Math.floor(i / 2) * 40;
-                box(bx, by, 240, 30, '#0a1a2a');
-                text(t[0], bx + 120, by + 15, t[1], 9);
+                box(bx, by, 220, 30, '#0a1a2a');
+                text(t[0], bx + 110, by + 15, t[1], 9);
             });
             // Valid syllogism example
             text('Valid Syllogism:', 260, 140, '#f5c842', 9);
@@ -8856,15 +8998,15 @@ function drawLessonDiagram(lessonId, container) {
             break;
         }
         case 'causal-reasoning': {
-            text(td('Correlation vs Causation'), 260, 18, '#f5c842', 11);
+            text('Correlation vs Causation', 260, 18, '#f5c842', 11);
             // Two paths
             box(30, 45, 220, 80, '#2a0a1a');
-            text(td('CORRELATION'), 140, 60, '#e94560', 10);
+            text('CORRELATION', 140, 60, '#e94560', 10);
             text('Things happen together', 140, 80, '#e0e0e0', 8);
             text('(but one may NOT cause', 140, 96, '#8888aa', 7);
             text('the other)', 140, 112, '#8888aa', 7);
             box(270, 45, 220, 80, '#0a2a1a');
-            text(td('CAUSATION'), 380, 60, '#4ecca3', 10);
+            text('CAUSATION', 380, 60, '#4ecca3', 10);
             text('One thing MAKES', 380, 80, '#e0e0e0', 8);
             text('another happen', 380, 96, '#e0e0e0', 8);
             text('(proven by experiment)', 380, 112, '#8888aa', 7);
@@ -8878,6 +9020,46 @@ function drawLessonDiagram(lessonId, container) {
             arrow(300, 228, 400, 245, '#f5c842');
             text('Ice Cream', 100, 252, '#4ecca3', 8);
             text('Drowning', 410, 252, '#e94560', 8);
+            break;
+        }
+        case 'truth-tellers': {
+            text('Suppose... then check!', 260, 18, '#f5c842', 11);
+            box(110, 36, 300, 30, '#1a1a3e');
+            text('Ana: "Ben and I are both liars."', 260, 51, '#e0e0e0', 8);
+            arrow(200, 70, 135, 92, '#4ecca3');
+            arrow(320, 70, 385, 92, '#e94560');
+            box(20, 96, 230, 30, '#0a2a1a'); text('Suppose Ana tells the truth', 135, 111, '#4ecca3', 8);
+            box(270, 96, 230, 30, '#2a0a1a'); text('Suppose Ana lies', 385, 111, '#e94560', 8);
+            arrow(135, 130, 135, 146, '#888');
+            arrow(385, 130, 385, 146, '#888');
+            box(20, 150, 230, 30, '#1a1a2a'); text('Then Ana is a liar', 135, 165, '#e0e0e0', 8);
+            box(270, 150, 230, 30, '#1a1a2a'); text('Then they are NOT both liars', 385, 165, '#e0e0e0', 8);
+            arrow(135, 184, 135, 200, '#888');
+            arrow(385, 184, 385, 200, '#888');
+            box(20, 204, 230, 34, '#2a0a1a'); text('CONTRADICTION!', 135, 221, '#e94560', 9);
+            box(270, 204, 230, 34, '#0a2a1a'); text('Ben is a truth-teller!', 385, 221, '#4ecca3', 9);
+            break;
+        }
+        case 'detective-logic': {
+            text('The Clue Grid', 260, 18, '#f5c842', 11);
+            const pets = ['Cat', 'Dog', 'Fish'], people = ['Ana', 'Ben', 'Cleo'], has = [2, 0, 1];
+            pets.forEach((p, i) => { box(120 + i * 70, 40, 70, 34, '#1a1a3e'); text(p, 155 + i * 70, 57, '#f5c842', 9); });
+            people.forEach((p, r) => {
+                box(30, 74 + r * 34, 90, 34, '#1a1a3e'); text(p, 75, 91 + r * 34, '#f5c842', 9);
+                pets.forEach((_, i) => {
+                    const yes = has[r] === i;
+                    box(120 + i * 70, 74 + r * 34, 70, 34, yes ? '#0a2a1a' : '#0a1a2a');
+                    text(yes ? '\u2714' : '\u2718', 155 + i * 70, 91 + r * 34, yes ? '#4ecca3' : '#e94560', 12);
+                });
+            });
+            box(345, 40, 160, 62, '#0a1a2a');
+            text('Clue 1', 425, 54, '#f5c842', 8);
+            text('Ana: no cat, no dog', 425, 78, '#e0e0e0', 7);
+            box(345, 114, 160, 62, '#0a1a2a');
+            text('Clue 2', 425, 128, '#f5c842', 8);
+            text('Ben: no dog', 425, 152, '#e0e0e0', 7);
+            box(60, 200, 400, 40, '#0a2a1a');
+            text('Only Cleo is left for the dog!', 260, 220, '#4ecca3', 9);
             break;
         }
         default:
@@ -8971,7 +9153,7 @@ function showLessonSlideshow(lesson, onComplete) {
             remaining--;
             if (remaining <= 0) {
                 clearInterval(countdown);
-                nextBtn.textContent = isLast ? 'View Diagram' : 'Next';
+                nextBtn.textContent = t(isLast ? 'viewDiagram' : 'next');
                 nextBtn.style.display = '';
             }
         }, 1000);
@@ -9025,9 +9207,9 @@ function renderQuiz() {
             document.getElementById('zordarena-title').textContent = t('spaComplete');
             const content = document.getElementById('zordarena-content');
             content.innerHTML = `<div class="spa-quiz-prompt">
-                <span style="color:var(--gold)">Training Complete!</span><br><br>
-                Score: ${state.quizCorrect}/${state.quizTotal} correct<br>
-                Bench Zilds earned <span style="color:var(--success)">+${xpGain} XP</span>!
+                <span style="color:var(--gold)">${t('trainingComplete')}</span><br><br>
+                ${t('score')}: ${state.quizCorrect}/${state.quizTotal}<br>
+                ${tx('Bench Zilds earned {xp}!', { xp: `<span style="color:var(--success)">+${xpGain} XP</span>` })}
             </div>`;
             const btn = document.createElement('button');
             btn.className = 'btn btn-primary';
@@ -9071,14 +9253,14 @@ function renderQuiz() {
     document.querySelector('.quiz-container').scrollTop = 0;
     document.getElementById('quiz-feedback').textContent = '';
     document.getElementById('quiz-feedback').className = 'quiz-feedback';
-    document.getElementById('quiz-progress').textContent = `${t('question')} ${qi + 1} ${t('of')} ${questionSet.length} | ${t('correct')} ${state.quizCorrect}`;
+    document.getElementById('quiz-progress').textContent = `${t('question')} ${qi + 1} ${t('of')} ${questionSet.length} | ${tx('Right')}: ${state.quizCorrect}`;
 
     // Reset interactive display
     resetInteractiveDisplay();
 
     if (entry.type === 'interactive') {
         // Render interactive question
-        document.getElementById('quiz-question').textContent = `Q${qi + 1}: Interactive Challenge`;
+        document.getElementById('quiz-question').textContent = `${qi + 1}. ${tx('Puzzle!')}`;
         const rendered = renderInteractiveQuestion(entry.lessonId, entry.level, (correct) => {
             if (correct) {
                 state.quizCorrect++;
@@ -9088,9 +9270,12 @@ function renderQuiz() {
                 document.getElementById('quiz-feedback').textContent = t('notQuiteRight');
                 document.getElementById('quiz-feedback').className = 'quiz-feedback incorrect';
             }
-            document.getElementById('quiz-progress').textContent = `${t('question')} ${qi + 1} ${t('of')} ${questionSet.length} | ${t('correct')} ${state.quizCorrect}`;
+            document.getElementById('quiz-progress').textContent = `${t('question')} ${qi + 1} ${t('of')} ${questionSet.length} | ${tx('Right')}: ${state.quizCorrect}`;
             tryRespawnGems();
-            setTimeout(() => { state.quizIndex++; renderQuiz(); }, 1500);
+            const goOn = () => { state.quizIndex++; renderQuiz(); };
+            // After a mistake, leave the right answer up until the player has seen it
+            if (correct) setTimeout(goOn, 1500);
+            else addPuzzleButton(document.getElementById('quiz-interactive'), t('next'), goOn);
         });
         if (!rendered) {
             // Fallback to MC if no interactive questions available
@@ -9102,7 +9287,7 @@ function renderQuiz() {
     } else {
         // Standard MC question
         const question = entry.data;
-        document.getElementById('quiz-question').textContent = `Q${qi + 1}: ${question.q}`;
+        document.getElementById('quiz-question').textContent = `${qi + 1}. ${question.q}`;
 
         const choicesEl = document.getElementById('quiz-choices');
         choicesEl.innerHTML = '';
@@ -9144,7 +9329,7 @@ function answerQuiz(selected, correct, btnEl) {
         state.quizCorrect++;
         document.getElementById('quiz-feedback').textContent = t('correct');
         document.getElementById('quiz-feedback').className = 'quiz-feedback correct';
-        document.getElementById('quiz-progress').textContent = `${t('question')} ${state.quizIndex + 1} ${t('of')} ${state.quizTotal} | ${t('correct')} ${state.quizCorrect}`;
+        document.getElementById('quiz-progress').textContent = `${t('question')} ${state.quizIndex + 1} ${t('of')} ${state.quizTotal} | ${tx('Right')}: ${state.quizCorrect}`;
         tryRespawnGems();
         setTimeout(() => { state.quizIndex++; renderQuiz(); }, 1500);
     } else {
@@ -9154,36 +9339,31 @@ function answerQuiz(selected, correct, btnEl) {
     }
 }
 
-function generateExplanation(question, selectedIdx, correctIdx, lessonId) {
-    const selectedText = question.choices[selectedIdx] || 'your answer';
-    const correctText = question.choices[correctIdx] || 'the correct answer';
+// The main idea of each lesson, shown after a wrong answer
+const LESSON_EXPLANATIONS = {
+    'propositional-basics': 'A statement is a sentence that is either TRUE or FALSE. AND needs both parts to be true. NOT flips the answer.',
+    'truth-tables': 'Remember: AND means BOTH must be true (like a checklist). OR means at least ONE must be true.',
+    'implication': 'An IF-THEN statement is only FALSE when the IF part is true but the THEN part is false (a broken promise).',
+    'equivalence': 'De Morgan\'s Rules: NOT(A AND B) = NOT A OR NOT B, and NOT(A OR B) = NOT A AND NOT B.',
+    'valid-reasoning': 'Good reasoning means: if the clues are true, the conclusion MUST be true. Watch out for running a rule backwards!',
+    'predicate-logic': '"For all" means EVERY single one must satisfy the condition (like AND for a group). "There exists" means at least ONE does (like OR).',
+    'logical-proofs': 'Modus Ponens: If P then Q, and P is true, then Q must be true. Modus Tollens: If P then Q, and Q is NOT true, then P is NOT true.',
+    'set-theory': 'Union combines everything from both sets (OR). Intersection is only what appears in BOTH sets (AND). A subset means every element is contained in the larger set.',
+    'boolean-algebra': 'Key shortcuts: A AND TRUE = A, A OR FALSE = A, A AND FALSE = FALSE, A OR TRUE = TRUE, NOT NOT A = A.',
+    'modal-logic': 'Necessary = must ALWAYS be true. Possible = could be true. Impossible = can NEVER be true. Contingent = could go either way.',
+    'paradoxes': 'A paradox seems to contradict itself: calling it true makes it false, and calling it false makes it true. A sentence that talks about itself is often the cause.',
+    'analyzing-arguments': 'Every argument has premises (reasons) and a conclusion (what you\'re trying to prove). Look for signal words: "therefore/so" = conclusion, "because/since" = premise.',
+    'language-ambiguity': 'Words can be tricky! Ambiguity = multiple meanings. Vagueness = not precise enough. Equivocation = same word, two meanings in one argument.',
+    'categorical-syllogisms': 'Categorical syllogisms use ALL, NO, and SOME with exactly 2 premises and 1 conclusion. The middle term connects premises but doesn\'t appear in the conclusion.',
+    'causal-reasoning': 'Correlation (things happening together) does NOT mean causation (one causes the other). Watch for hidden confounding variables!',
+    'truth-tellers': 'Truth-tellers only say true things and liars only say false things. Suppose someone tells the truth, and see if anything breaks.',
+    'detective-logic': 'Cross out everything that cannot be true. When only one answer is left, it must be right.'
+};
 
-    // Check if translated explanations exist
-    const lang = LANGUAGES[currentLang];
-    if (lang && lang.explanations && lang.explanations[lessonId]) {
-        return lang.explanations[lessonId].replace('{correct}', escapeHtml(correctText)).replace('{selected}', escapeHtml(selectedText));
-    }
-
-    const explanations = {
-        'propositional-basics': `In logic, a statement must be either TRUE or FALSE. "{correct}" is correct because it properly identifies whether something is a statement, and whether AND/NOT are applied correctly. "{selected}" is wrong because it misapplies these rules.`,
-        'truth-tables': `Remember: AND means BOTH must be true (like a checklist). OR means at least ONE must be true. "{correct}" follows these rules correctly. "{selected}" confuses how AND and OR work.`,
-        'implication': `An IF-THEN statement is only FALSE when the IF part is true but the THEN part is false (a broken promise). "{correct}" correctly applies this rule. "{selected}" misunderstands when a promise is broken.`,
-        'equivalence': `De Morgan's Rules: NOT(A AND B) = NOT A OR NOT B, and NOT(A OR B) = NOT A AND NOT B. "{correct}" correctly applies these equivalences. "{selected}" confuses the transformation.`,
-        'valid-reasoning': `Good reasoning means: if the clues are true, the conclusion MUST be true. Watch out for the trick of assuming the conclusion proves the clue! "{correct}" uses valid logic. "{selected}" falls for a common logical trap.`,
-        'predicate-logic': `"For all" means EVERY single one must satisfy the condition (like AND for a group). "There exists" means at least ONE does (like OR). "{correct}" correctly applies quantifiers. "{selected}" confuses "all" with "some" or vice versa.`,
-        'logical-proofs': `Modus Ponens: If P then Q, and P is true, then Q must be true. Modus Tollens: If P then Q, and Q is NOT true, then P is NOT true. "{correct}" correctly follows these proof patterns.`,
-        'set-theory': `Union combines everything from both sets (OR). Intersection is only what appears in BOTH sets (AND). A subset means every element is contained in the larger set. "{correct}" correctly applies set operations.`,
-        'boolean-algebra': `Key shortcuts: A AND TRUE = A, A OR FALSE = A, A AND FALSE = FALSE, A OR TRUE = TRUE, NOT NOT A = A. "{correct}" correctly simplifies the expression.`,
-        'modal-logic': `Necessary = must ALWAYS be true. Possible = could be true. Impossible = can NEVER be true. Contingent = sometimes true, sometimes not. "{correct}" correctly classifies the statement.`,
-        'paradoxes': `A paradox leads to a logical contradiction — it cannot be true AND cannot be false. Self-reference (a statement talking about itself) is often the cause. "{correct}" correctly identifies the paradoxical nature.`,
-        'analyzing-arguments': `Every argument has premises (reasons) and a conclusion (what you're trying to prove). Look for signal words: "therefore/so" = conclusion, "because/since" = premise. "{correct}" correctly identifies the argument structure.`,
-        'language-ambiguity': `Words can be tricky! Ambiguity = multiple meanings. Vagueness = not precise enough. Equivocation = same word, two meanings in one argument. "{correct}" correctly identifies the language issue.`,
-        'categorical-syllogisms': `Categorical syllogisms use ALL, NO, and SOME with exactly 2 premises and 1 conclusion. The middle term connects premises but doesn't appear in the conclusion. "{correct}" correctly applies syllogism rules.`,
-        'causal-reasoning': `Correlation (things happening together) does NOT mean causation (one causes the other). Watch for hidden confounding variables! "{correct}" correctly distinguishes cause from coincidence.`
-    };
-
-    const tmpl = explanations[lessonId] || `The correct answer is "{correct}" because it correctly applies the logical rules. "{selected}" does not follow these rules correctly.`;
-    return tmpl.replace('{correct}', escapeHtml(correctText)).replace('{selected}', escapeHtml(selectedText));
+// A question can bring its own reason (why); the lesson's main idea follows it
+function generateExplanation(question, lessonId) {
+    const parts = [question.why, tx(LESSON_EXPLANATIONS[lessonId] || '')];
+    return parts.filter(Boolean).map(p => escapeHtml(p)).join('<br><br>');
 }
 
 function showQuizWalkthrough(selectedIdx, correctIdx, buttons) {
@@ -9195,7 +9375,7 @@ function showQuizWalkthrough(selectedIdx, correctIdx, buttons) {
     const selectedAnswer = buttons[selectedIdx].textContent;
 
     // Generate contextual explanation
-    const explanation = generateExplanation(question, selectedIdx, correctIdx, lesson.id);
+    const explanation = generateExplanation(question, lesson.id);
 
     const feedbackEl = document.getElementById('quiz-feedback');
     feedbackEl.className = 'quiz-feedback incorrect';
@@ -9206,7 +9386,7 @@ function showQuizWalkthrough(selectedIdx, correctIdx, buttons) {
         `<div style="color:var(--success);font-size:9px;line-height:2;margin-bottom:8px;padding:8px;background:rgba(78,204,163,0.1);border-left:3px solid var(--success);">` +
         `<strong>${t('correctAnswer')}</strong> "${escapeHtml(correctAnswer)}" <span style="color:var(--success);">&#x2714;</span></div>` +
         `<div style="color:var(--text);font-size:9px;line-height:2.2;margin-bottom:12px;padding:10px;background:var(--bg-dark);border:1px solid var(--border);">` +
-        `<strong style="color:var(--gold);">Why?</strong> ${explanation}</div>`;
+        `<strong style="color:var(--gold);">${t('why')}</strong> ${explanation}</div>`;
 
     // Scroll feedback into view
     feedbackEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -9219,7 +9399,7 @@ function showQuizWalkthrough(selectedIdx, correctIdx, buttons) {
     retryBtn.style.opacity = '0.4';
 
     let remaining = 10;
-    retryBtn.textContent = `Try Again (${remaining}s)`;
+    retryBtn.textContent = `${t('tryAgain')} (${remaining})`;
     const countdown = setInterval(() => {
         remaining--;
         if (remaining <= 0) {
@@ -9228,14 +9408,14 @@ function showQuizWalkthrough(selectedIdx, correctIdx, buttons) {
             retryBtn.disabled = false;
             retryBtn.style.opacity = '1';
         } else {
-            retryBtn.textContent = `Try Again (${remaining}s)`;
+            retryBtn.textContent = `${t('tryAgain')} (${remaining})`;
         }
     }, 1000);
     retryBtn.addEventListener('click', () => {
         // Re-render the same question with shuffled choices
         feedbackEl.textContent = '';
         feedbackEl.className = 'quiz-feedback';
-        document.getElementById('quiz-progress').textContent = `${t('question')} ${state.quizIndex + 1} ${t('of')} ${state.quizTotal} | ${t('correct')} ${state.quizCorrect} (retry)`;
+        document.getElementById('quiz-progress').textContent = `${t('question')} ${state.quizIndex + 1} ${t('of')} ${state.quizTotal} | ${tx('Right')}: ${state.quizCorrect}`;
 
         const choicesEl = document.getElementById('quiz-choices');
         choicesEl.innerHTML = '';
@@ -9260,7 +9440,7 @@ function showQuizWalkthrough(selectedIdx, correctIdx, buttons) {
                     playSound('gem');
                 } else {
                     btn.classList.add('incorrect');
-                    feedbackEl.textContent = `The answer is: ${escapeHtml(indexed[newCorrect].text)}`;
+                    feedbackEl.textContent = `${t('theAnswerIs')} ${indexed[newCorrect].text}`;
                     feedbackEl.className = 'quiz-feedback incorrect';
                 }
                 tryRespawnGems();
@@ -9292,11 +9472,12 @@ function showCatchQuiz(enemy, b) {
     overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:100;display:flex;align-items:center;justify-content:center;';
 
     const box = document.createElement('div');
+    box.className = 'rtl-text';
     box.style.cssText = 'background:var(--panel-bg);border:3px solid var(--gold);padding:24px;max-width:550px;width:90%;font-family:"Press Start 2P",monospace;';
 
     const header = document.createElement('div');
     header.style.cssText = 'color:var(--gold);font-size:10px;margin-bottom:12px;text-align:center;';
-    header.textContent = `Answer correctly to catch ${enemy.name}!`;
+    header.textContent = tx('Answer correctly to catch {name}!', { name: enemy.name });
     box.appendChild(header);
 
     const qText = document.createElement('div');
@@ -9350,7 +9531,7 @@ function showCatchQuiz(enemy, b) {
 
                 const fb = document.createElement('div');
                 fb.style.cssText = 'color:var(--accent);font-size:10px;margin-top:10px;text-align:center;line-height:2.2;';
-                fb.innerHTML = `Wrong! The correct answer is:<br><span style="color:var(--success)">${escapeHtml(indexed[correctIdx].text)}</span>`;
+                fb.innerHTML = `${t('wrongAnswer')} ${t('theAnswerIs')}<br><span style="color:var(--success)">${escapeHtml(indexed[correctIdx].text)}</span>`;
                 box.appendChild(fb);
 
                 const hint = document.createElement('div');
@@ -9398,7 +9579,7 @@ function showCatchQuiz(enemy, b) {
                                 btn2.classList.add('incorrect');
                                 const fb2 = document.createElement('div');
                                 fb2.style.cssText = 'color:var(--accent);font-size:10px;margin-top:10px;text-align:center;';
-                                fb2.textContent = `${enemy.name} broke free!`;
+                                fb2.textContent = tx('{name} broke free!', { name: enemy.name });
                                 box.appendChild(fb2);
                                 playSound('hurt');
                                 setTimeout(() => {
@@ -9497,354 +9678,21 @@ function completeCatch(enemy, b) {
 }
 
 // ============================================================
-// INTERACTIVE QUIZ TYPES (Level 1-3 unlocks)
+// INTERACTIVE PUZZLES (the puzzles themselves are in puzzles.js)
 // ============================================================
 
-// Interactive question banks per lesson — keyed by lessonId, then by type
-const INTERACTIVE_QUESTIONS = {};
+// Mastery level at which each kind of puzzle starts to appear
+const PUZZLE_LEVELS = { classifier: 1, fallacy: 1, truthTable: 2, pattern: 2, liars: 2, builder: 3, circuit: 3, grid: 3 };
+// These lessons are about solving puzzles, so theirs appear from the start
+const PUZZLE_LESSONS = ['truth-tellers', 'detective-logic'];
 
-// Type 1: Statement Classifier
-function addClassifierQuestions(lessonId, questions) {
-    if (!INTERACTIVE_QUESTIONS[lessonId]) INTERACTIVE_QUESTIONS[lessonId] = {};
-    INTERACTIVE_QUESTIONS[lessonId].classifier = questions;
-}
+let recentPuzzles = []; // so the same puzzle doesn't come straight back
 
-// Type 2: Spot the Fallacy
-function addFallacyQuestions(lessonId, questions) {
-    if (!INTERACTIVE_QUESTIONS[lessonId]) INTERACTIVE_QUESTIONS[lessonId] = {};
-    INTERACTIVE_QUESTIONS[lessonId].fallacy = questions;
-}
-
-// Type 3: Truth Table Fill-in
-function addTruthTableQuestions(lessonId, questions) {
-    if (!INTERACTIVE_QUESTIONS[lessonId]) INTERACTIVE_QUESTIONS[lessonId] = {};
-    INTERACTIVE_QUESTIONS[lessonId].truthTable = questions;
-}
-
-// Type 4: Pattern Matching
-function addPatternQuestions(lessonId, questions) {
-    if (!INTERACTIVE_QUESTIONS[lessonId]) INTERACTIVE_QUESTIONS[lessonId] = {};
-    INTERACTIVE_QUESTIONS[lessonId].pattern = questions;
-}
-
-// Type 5: Logic Builder
-function addBuilderQuestions(lessonId, questions) {
-    if (!INTERACTIVE_QUESTIONS[lessonId]) INTERACTIVE_QUESTIONS[lessonId] = {};
-    INTERACTIVE_QUESTIONS[lessonId].builder = questions;
-}
-
-// Type 6: Logic Circuit
-function addCircuitQuestions(lessonId, questions) {
-    if (!INTERACTIVE_QUESTIONS[lessonId]) INTERACTIVE_QUESTIONS[lessonId] = {};
-    INTERACTIVE_QUESTIONS[lessonId].circuit = questions;
-}
-
-// --- CLASSIFIER QUESTIONS (Level 1) ---
-addClassifierQuestions('propositional-basics', [
-    { statement: '"The sky is blue."', answer: 'Proposition', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"What time is it?"', answer: 'Not a Proposition', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"It is raining OR it is not raining."', answer: 'Tautology', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"It is sunny AND it is not sunny."', answer: 'Contradiction', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"Please close the door."', answer: 'Not a Proposition', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"2 + 2 = 5"', answer: 'Proposition', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"Wow, that is amazing!"', answer: 'Not a Proposition', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"A cat is a cat."', answer: 'Tautology', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"This shape is a circle AND a square at the same time."', answer: 'Contradiction', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"Fish live in water."', answer: 'Proposition', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] }
-]);
-
-addClassifierQuestions('truth-tables', [
-    { statement: '"TRUE AND TRUE"', answer: 'Proposition', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"A OR NOT A"', answer: 'Tautology', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"A AND NOT A"', answer: 'Contradiction', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"How does OR work?"', answer: 'Not a Proposition', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"TRUE OR FALSE"', answer: 'Tautology', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"FALSE AND FALSE"', answer: 'Proposition', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"(A OR B) OR NOT (A OR B)"', answer: 'Tautology', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"Please calculate A AND B."', answer: 'Not a Proposition', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] }
-]);
-
-addClassifierQuestions('implication', [
-    { statement: '"If TRUE then FALSE"', answer: 'Proposition', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"If A then A"', answer: 'Tautology', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"If TRUE then FALSE AND if FALSE then TRUE"', answer: 'Contradiction', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"What does if-then mean?"', answer: 'Not a Proposition', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"If it rains, the ground gets wet."', answer: 'Proposition', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"If P then P, always."', answer: 'Tautology', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] }
-]);
-
-addClassifierQuestions('equivalence', [
-    { statement: '"NOT NOT A is the same as A"', answer: 'Tautology', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"NOT (A AND B) equals NOT A AND NOT B"', answer: 'Proposition', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"A is equivalent to NOT A"', answer: 'Contradiction', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"Explain De Morgan\'s rules."', answer: 'Not a Proposition', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"NOT (A OR B) means NOT A AND NOT B"', answer: 'Tautology', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] }
-]);
-
-addClassifierQuestions('valid-reasoning', [
-    { statement: '"If all dogs bark, and Rex is a dog, then Rex barks."', answer: 'Proposition', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"All X are Y AND X is Z, therefore Z is Y" - always valid?', answer: 'Proposition', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"If P then Q, and P, therefore Q."', answer: 'Tautology', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"Is this argument valid?"', answer: 'Not a Proposition', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] },
-    { statement: '"All cats are dogs AND all dogs are cats."', answer: 'Proposition', choices: ['Proposition', 'Not a Proposition', 'Tautology', 'Contradiction'] }
-]);
-
-// --- FALLACY QUESTIONS (Level 1) ---
-addFallacyQuestions('propositional-basics', [
-    { argument: '"The sky looks blue to me, so it must be blue for everyone everywhere."', answer: 'Hasty Generalization', choices: ['Hasty Generalization', 'False Dilemma', 'Appeal to Authority', 'Circular Reasoning'] },
-    { argument: '"You either love math or you hate it. There is no in between!"', answer: 'False Dilemma', choices: ['Hasty Generalization', 'False Dilemma', 'Ad Hominem', 'Circular Reasoning'] },
-    { argument: '"Logic is true because logic proves it is true."', answer: 'Circular Reasoning', choices: ['Hasty Generalization', 'False Dilemma', 'Appeal to Authority', 'Circular Reasoning'] },
-    { argument: '"My teacher said cats have 5 legs, so it must be true!"', answer: 'Appeal to Authority', choices: ['Hasty Generalization', 'False Dilemma', 'Appeal to Authority', 'Circular Reasoning'] },
-    { argument: '"Your argument is wrong because you are only 10 years old."', answer: 'Ad Hominem', choices: ['Ad Hominem', 'False Dilemma', 'Appeal to Authority', 'Straw Man'] },
-    { argument: '"I said we should eat less candy, and you say I want to ban ALL food!"', answer: 'Straw Man', choices: ['Ad Hominem', 'False Dilemma', 'Appeal to Authority', 'Straw Man'] },
-    { argument: '"Everyone in my class likes pizza, so everyone in the world likes pizza."', answer: 'Hasty Generalization', choices: ['Hasty Generalization', 'Circular Reasoning', 'Straw Man', 'False Dilemma'] },
-    { argument: '"This is right because it is correct, and it is correct because it is right."', answer: 'Circular Reasoning', choices: ['Appeal to Authority', 'Circular Reasoning', 'Ad Hominem', 'Straw Man'] }
-]);
-
-addFallacyQuestions('valid-reasoning', [
-    { argument: '"All birds fly. Penguins are birds. Therefore penguins fly." The clue is wrong but the reasoning pattern is valid.', answer: 'False Premise', choices: ['False Premise', 'Circular Reasoning', 'Hasty Generalization', 'No Fallacy'] },
-    { argument: '"It rained after I washed my car, so washing my car caused the rain."', answer: 'False Cause', choices: ['False Cause', 'Hasty Generalization', 'Ad Hominem', 'Straw Man'] },
-    { argument: '"If you let kids have phones, next they will want to drive cars!"', answer: 'Slippery Slope', choices: ['Slippery Slope', 'False Dilemma', 'Circular Reasoning', 'False Cause'] },
-    { argument: '"We have always done it this way, so it must be the right way."', answer: 'Appeal to Tradition', choices: ['Appeal to Tradition', 'Appeal to Authority', 'Circular Reasoning', 'Hasty Generalization'] },
-    { argument: '"All cats are animals. Buddy is an animal. So Buddy is a cat."', answer: 'Affirming the Consequent', choices: ['Affirming the Consequent', 'Circular Reasoning', 'False Premise', 'No Fallacy'] },
-    { argument: '"If A then B. A is true. Therefore B." This is actually...', answer: 'No Fallacy', choices: ['Circular Reasoning', 'No Fallacy', 'False Cause', 'Hasty Generalization'] },
-    { argument: '"Millions of people believe it, so it must be true!"', answer: 'Appeal to Popularity', choices: ['Appeal to Popularity', 'Appeal to Authority', 'Hasty Generalization', 'False Cause'] },
-    { argument: '"You cannot prove ghosts don\'t exist, so they must exist!"', answer: 'Appeal to Ignorance', choices: ['Appeal to Ignorance', 'Circular Reasoning', 'False Dilemma', 'Straw Man'] }
-]);
-
-addFallacyQuestions('implication', [
-    { argument: '"If it rains, the ground is wet. The ground is wet, so it rained."', answer: 'Affirming the Consequent', choices: ['Affirming the Consequent', 'Denying the Antecedent', 'No Fallacy', 'False Cause'] },
-    { argument: '"If you study, you pass. You did NOT study, so you did NOT pass."', answer: 'Denying the Antecedent', choices: ['Affirming the Consequent', 'Denying the Antecedent', 'No Fallacy', 'Circular Reasoning'] },
-    { argument: '"If it is a dog, it is an animal. Buddy is NOT an animal, so Buddy is NOT a dog."', answer: 'No Fallacy', choices: ['Affirming the Consequent', 'Denying the Antecedent', 'No Fallacy', 'False Cause'] },
-    { argument: '"If you eat candy you get cavities. You got cavities, so you ate candy."', answer: 'Affirming the Consequent', choices: ['Affirming the Consequent', 'Denying the Antecedent', 'No Fallacy', 'Straw Man'] },
-    { argument: '"If it is Tuesday the store is closed. It is NOT Tuesday so the store is NOT closed."', answer: 'Denying the Antecedent', choices: ['Affirming the Consequent', 'Denying the Antecedent', 'No Fallacy', 'False Dilemma'] },
-    { argument: '"If P then Q. P is true. Therefore Q."', answer: 'No Fallacy', choices: ['Affirming the Consequent', 'Denying the Antecedent', 'No Fallacy', 'Circular Reasoning'] }
-]);
-
-addFallacyQuestions('equivalence', [
-    { argument: '"NOT (A AND B) means the same as NOT A AND NOT B."', answer: 'Incorrect Equivalence', choices: ['Incorrect Equivalence', 'No Error', 'Circular Reasoning', 'False Dilemma'] },
-    { argument: '"NOT (A OR B) means NOT A AND NOT B."', answer: 'No Error', choices: ['Incorrect Equivalence', 'No Error', 'Circular Reasoning', 'Appeal to Authority'] },
-    { argument: '"A implies B is the same as B implies A."', answer: 'Incorrect Equivalence', choices: ['Incorrect Equivalence', 'No Error', 'Circular Reasoning', 'False Cause'] },
-    { argument: '"A implies B is the same as NOT B implies NOT A."', answer: 'No Error', choices: ['Incorrect Equivalence', 'No Error', 'False Dilemma', 'Straw Man'] },
-    { argument: '"Since A OR B is true, both A AND B must be true."', answer: 'Incorrect Equivalence', choices: ['Incorrect Equivalence', 'No Error', 'Hasty Generalization', 'False Cause'] }
-]);
-
-// --- TRUTH TABLE QUESTIONS (Level 2) ---
-// Each has: headers, rows (arrays), blanks (array of {row, col} positions), answers (parallel to blanks)
-addTruthTableQuestions('propositional-basics', [
-    {
-        prompt: 'Fill in the AND truth table:',
-        headers: ['A', 'B', 'A AND B'],
-        rows: [['T','T','?'], ['T','F','?'], ['F','T','?'], ['F','F','?']],
-        blanks: [{r:0,c:2},{r:1,c:2},{r:2,c:2},{r:3,c:2}],
-        answers: ['T','F','F','F']
-    },
-    {
-        prompt: 'Fill in the NOT column:',
-        headers: ['A', 'NOT A'],
-        rows: [['T','?'], ['F','?']],
-        blanks: [{r:0,c:1},{r:1,c:1}],
-        answers: ['F','T']
-    },
-    {
-        prompt: 'Complete this AND table (some values given):',
-        headers: ['P', 'Q', 'P AND Q'],
-        rows: [['T','T','T'], ['T','F','?'], ['F','?','F'], ['?','F','F']],
-        blanks: [{r:1,c:2},{r:2,c:1},{r:3,c:0}],
-        answers: ['F','T','F']
-    }
-]);
-
-addTruthTableQuestions('truth-tables', [
-    {
-        prompt: 'Fill in the OR truth table:',
-        headers: ['A', 'B', 'A OR B'],
-        rows: [['T','T','?'], ['T','F','?'], ['F','T','?'], ['F','F','?']],
-        blanks: [{r:0,c:2},{r:1,c:2},{r:2,c:2},{r:3,c:2}],
-        answers: ['T','T','T','F']
-    },
-    {
-        prompt: 'Fill in the missing values:',
-        headers: ['A', 'B', 'A AND B', 'A OR B'],
-        rows: [['T','T','?','?'], ['T','F','?','?'], ['F','T','?','?'], ['F','F','?','?']],
-        blanks: [{r:0,c:2},{r:0,c:3},{r:1,c:2},{r:1,c:3},{r:2,c:2},{r:2,c:3},{r:3,c:2},{r:3,c:3}],
-        answers: ['T','T','F','T','F','T','F','F']
-    },
-    {
-        prompt: 'Complete this mixed table:',
-        headers: ['P', 'Q', 'P OR Q'],
-        rows: [['T','T','T'], ['T','?','T'], ['?','T','T'], ['F','F','?']],
-        blanks: [{r:1,c:1},{r:2,c:0},{r:3,c:2}],
-        answers: ['F','F','F']
-    }
-]);
-
-addTruthTableQuestions('implication', [
-    {
-        prompt: 'Fill in the IF-THEN (implies) truth table:',
-        headers: ['P', 'Q', 'IF P THEN Q'],
-        rows: [['T','T','?'], ['T','F','?'], ['F','T','?'], ['F','F','?']],
-        blanks: [{r:0,c:2},{r:1,c:2},{r:2,c:2},{r:3,c:2}],
-        answers: ['T','F','T','T']
-    },
-    {
-        prompt: 'Complete the implication table:',
-        headers: ['A', 'B', 'A -> B'],
-        rows: [['T','T','T'], ['?','F','F'], ['F','?','T'], ['F','F','?']],
-        blanks: [{r:1,c:0},{r:2,c:1},{r:3,c:2}],
-        answers: ['T','T','T']
-    }
-]);
-
-addTruthTableQuestions('equivalence', [
-    {
-        prompt: 'De Morgan: NOT(A AND B) = NOT A OR NOT B',
-        headers: ['A', 'B', 'NOT(A AND B)', 'NOT A OR NOT B'],
-        rows: [['T','T','?','?'], ['T','F','?','?'], ['F','T','?','?'], ['F','F','?','?']],
-        blanks: [{r:0,c:2},{r:0,c:3},{r:1,c:2},{r:1,c:3},{r:2,c:2},{r:2,c:3},{r:3,c:2},{r:3,c:3}],
-        answers: ['F','F','T','T','T','T','T','T']
-    }
-]);
-
-addTruthTableQuestions('valid-reasoning', [
-    {
-        prompt: 'Modus Ponens: P, P->Q, therefore Q',
-        headers: ['P', 'P->Q', 'Q'],
-        rows: [['T','T','?'], ['T','F','?'], ['F','T','?'], ['F','T','?']],
-        blanks: [{r:0,c:2},{r:1,c:2},{r:2,c:2},{r:3,c:2}],
-        answers: ['T','F','T','T']
-    }
-]);
-
-// --- PATTERN MATCHING QUESTIONS (Level 2) ---
-// Each has: pairs [{left, right}] where left matches right
-addPatternQuestions('propositional-basics', [
-    { prompt: 'Match each statement with its truth value:', pairs: [
-        { left: '"2 + 2 = 4"', right: 'TRUE' },
-        { left: '"Fish can fly"', right: 'FALSE' },
-        { left: '"How are you?"', right: 'NOT A STATEMENT' },
-        { left: '"Close the door!"', right: 'COMMAND' }
-    ]},
-    { prompt: 'Match the operator with its meaning:', pairs: [
-        { left: 'AND', right: 'Both must be true' },
-        { left: 'OR', right: 'At least one true' },
-        { left: 'NOT', right: 'Flips the truth value' },
-        { left: 'IF-THEN', right: 'Promise/implication' }
-    ]}
-]);
-
-addPatternQuestions('truth-tables', [
-    { prompt: 'Match each expression with its result:', pairs: [
-        { left: 'TRUE AND TRUE', right: 'TRUE' },
-        { left: 'TRUE AND FALSE', right: 'FALSE' },
-        { left: 'FALSE OR TRUE', right: 'TRUE' },
-        { left: 'FALSE OR FALSE', right: 'FALSE' }
-    ]},
-    { prompt: 'Match equivalent expressions:', pairs: [
-        { left: 'A AND TRUE', right: 'A' },
-        { left: 'A OR FALSE', right: 'A' },
-        { left: 'A AND FALSE', right: 'FALSE' },
-        { left: 'A OR TRUE', right: 'TRUE' }
-    ]}
-]);
-
-addPatternQuestions('equivalence', [
-    { prompt: 'Match De Morgan equivalences:', pairs: [
-        { left: 'NOT (A AND B)', right: 'NOT A OR NOT B' },
-        { left: 'NOT (A OR B)', right: 'NOT A AND NOT B' },
-        { left: 'NOT NOT A', right: 'A' },
-        { left: 'A implies B', right: 'NOT A OR B' }
-    ]},
-    { prompt: 'Match the statement with its contrapositive:', pairs: [
-        { left: 'If dog then animal', right: 'If not animal then not dog' },
-        { left: 'If rain then wet', right: 'If not wet then not rain' },
-        { left: 'If study then pass', right: 'If not pass then not study' }
-    ]}
-]);
-
-addPatternQuestions('implication', [
-    { prompt: 'Match IF-THEN with TRUE or FALSE:', pairs: [
-        { left: 'If T then T', right: 'TRUE' },
-        { left: 'If T then F', right: 'FALSE' },
-        { left: 'If F then T', right: 'TRUE' },
-        { left: 'If F then F', right: 'TRUE' }
-    ]}
-]);
-
-addPatternQuestions('valid-reasoning', [
-    { prompt: 'Match reasoning pattern with its name:', pairs: [
-        { left: 'P, P->Q, so Q', right: 'Modus Ponens' },
-        { left: 'P->Q, NOT Q, so NOT P', right: 'Modus Tollens' },
-        { left: 'All A are B, x is A, so x is B', right: 'Syllogism' },
-        { left: 'P->Q, Q, so P', right: 'INVALID (affirming consequent)' }
-    ]}
-]);
-
-// --- LOGIC BUILDER QUESTIONS (Level 3) ---
-// Each has: prompt, target (the expression to build), elements available
-addBuilderQuestions('propositional-basics', [
-    { prompt: 'Build: "P AND Q"', target: ['P', 'AND', 'Q'], elements: ['P', 'Q', 'AND', 'OR', 'NOT'] },
-    { prompt: 'Build: "NOT P"', target: ['NOT', 'P'], elements: ['P', 'Q', 'AND', 'OR', 'NOT'] },
-    { prompt: 'Build: "P OR Q"', target: ['P', 'OR', 'Q'], elements: ['P', 'Q', 'AND', 'OR', 'NOT'] },
-    { prompt: 'Build: "NOT P AND Q"', target: ['NOT', 'P', 'AND', 'Q'], elements: ['P', 'Q', 'AND', 'OR', 'NOT'] },
-    { prompt: 'Build: "P AND NOT Q"', target: ['P', 'AND', 'NOT', 'Q'], elements: ['P', 'Q', 'AND', 'OR', 'NOT'] }
-]);
-
-addBuilderQuestions('truth-tables', [
-    { prompt: 'Build: "P AND Q OR R"', target: ['P', 'AND', 'Q', 'OR', 'R'], elements: ['P', 'Q', 'R', 'AND', 'OR', 'NOT'] },
-    { prompt: 'Build: "NOT P OR Q"', target: ['NOT', 'P', 'OR', 'Q'], elements: ['P', 'Q', 'AND', 'OR', 'NOT'] },
-    { prompt: 'Build: "NOT (P AND Q)" using elements', target: ['NOT', '(', 'P', 'AND', 'Q', ')'], elements: ['P', 'Q', 'AND', 'OR', 'NOT', '(', ')'] },
-    { prompt: 'Build: "P OR NOT Q"', target: ['P', 'OR', 'NOT', 'Q'], elements: ['P', 'Q', 'AND', 'OR', 'NOT'] }
-]);
-
-addBuilderQuestions('equivalence', [
-    { prompt: 'Build De Morgan: NOT A OR NOT B', target: ['NOT', 'A', 'OR', 'NOT', 'B'], elements: ['A', 'B', 'AND', 'OR', 'NOT'] },
-    { prompt: 'Build: NOT A AND NOT B', target: ['NOT', 'A', 'AND', 'NOT', 'B'], elements: ['A', 'B', 'AND', 'OR', 'NOT'] },
-    { prompt: 'Build the contrapositive: NOT Q implies NOT P', target: ['NOT', 'Q', 'IMPLIES', 'NOT', 'P'], elements: ['P', 'Q', 'NOT', 'IMPLIES', 'AND', 'OR'] }
-]);
-
-addBuilderQuestions('valid-reasoning', [
-    { prompt: 'Build modus ponens conclusion: Q', target: ['Q'], elements: ['P', 'Q', 'NOT', 'AND', 'OR'] },
-    { prompt: 'Build modus tollens conclusion: NOT P', target: ['NOT', 'P'], elements: ['P', 'Q', 'NOT', 'AND', 'OR'] }
-]);
-
-// --- CIRCUIT QUESTIONS (Level 3) ---
-// Each has: inputs, gates (array of slot objects), targetOutput
-addCircuitQuestions('propositional-basics', [
-    { prompt: 'Make the output TRUE', inputs: [true, true], gates: [{type: null, inputIndices: [0, 1]}], targetOutput: true, hint: 'Both inputs are TRUE...' },
-    { prompt: 'Make the output FALSE', inputs: [true, false], gates: [{type: null, inputIndices: [0, 1]}], targetOutput: false, hint: 'One input is TRUE, one is FALSE...' },
-    { prompt: 'Make the output TRUE', inputs: [false, true], gates: [{type: null, inputIndices: [0, 1]}], targetOutput: true, hint: 'Use an OR gate!' },
-    { prompt: 'Make the output FALSE', inputs: [true, true], gates: [{type: null, inputIndices: [0, 1]}], targetOutput: false, hint: 'What gate makes T,T become F?' },
-    { prompt: 'Make the output TRUE', inputs: [false, false], gates: [{type: null, inputIndices: [0, 1]}], targetOutput: true, hint: 'No standard 2-input gate does this easily... try NOR? (NOT OR gives... hmm)' }
-]);
-
-addCircuitQuestions('truth-tables', [
-    { prompt: 'Chain: make output TRUE', inputs: [true, false, true], gates: [{type: null, inputIndices: [0, 1]}, {type: null, inputIndices: ['g0', 2]}], targetOutput: true, hint: 'First combine inputs 1&2, then combine with input 3' },
-    { prompt: 'Chain: make output FALSE', inputs: [true, true, false], gates: [{type: null, inputIndices: [0, 1]}, {type: null, inputIndices: ['g0', 2]}], targetOutput: false, hint: 'T AND T = T, then T AND F = ?' },
-    { prompt: 'Make output TRUE with these inputs', inputs: [false, false], gates: [{type: null, inputIndices: [0, 1]}], targetOutput: true, hint: 'NOR: NOT(F OR F) = NOT F = T' }
-]);
-
-addCircuitQuestions('equivalence', [
-    { prompt: 'Verify De Morgan: NOT(A AND B) when A=T, B=F', inputs: [true, false], gates: [{type: null, inputIndices: [0, 1]}], targetOutput: true, hint: 'NOT(T AND F) = NOT(F) = T. Use NAND!' },
-    { prompt: 'Make output match NOT A OR NOT B when A=T, B=T', inputs: [true, true], gates: [{type: null, inputIndices: [0, 1]}], targetOutput: false, hint: 'NOT T OR NOT T = F OR F = F. Use NAND!' }
-]);
-
-// ============================================================
-// INTERACTIVE QUIZ RENDERERS
-// ============================================================
-
-// Get available interactive question types for a lesson at a given mastery level
 function getInteractiveTypes(lessonId, level) {
-    const types = [];
     const bank = INTERACTIVE_QUESTIONS[lessonId];
-    if (!bank) return types;
-    if (level >= 1 && bank.classifier && bank.classifier.length) types.push('classifier');
-    if (level >= 1 && bank.fallacy && bank.fallacy.length) types.push('fallacy');
-    if (level >= 2 && bank.truthTable && bank.truthTable.length) types.push('truthTable');
-    if (level >= 2 && bank.pattern && bank.pattern.length) types.push('pattern');
-    if (level >= 3 && bank.builder && bank.builder.length) types.push('builder');
-    if (level >= 3 && bank.circuit && bank.circuit.length) types.push('circuit');
-    return types;
+    if (!bank) return [];
+    return Object.keys(PUZZLE_LEVELS).filter(type =>
+        bank[type] && bank[type].length && (PUZZLE_LESSONS.includes(lessonId) || level >= PUZZLE_LEVELS[type]));
 }
 
 // Render an interactive question into #quiz-interactive, returns true if rendered
@@ -9852,24 +9700,27 @@ function renderInteractiveQuestion(lessonId, level, onComplete) {
     const types = getInteractiveTypes(lessonId, level);
     if (!types.length) return false;
 
-    const type = types[Math.floor(Math.random() * types.length)];
+    const fresh = types.filter(ty => INTERACTIVE_QUESTIONS[lessonId][ty].some(q => !recentPuzzles.includes(q)));
+    const pool = fresh.length ? fresh : types;
+    const type = pool[Math.floor(Math.random() * pool.length)];
     const bank = INTERACTIVE_QUESTIONS[lessonId][type];
-    const q = bank[Math.floor(Math.random() * bank.length)];
+    const unseen = bank.filter(q => !recentPuzzles.includes(q));
+    const choices = unseen.length ? unseen : bank;
+    const q = choices[Math.floor(Math.random() * choices.length)];
+    recentPuzzles = [...recentPuzzles.filter(x => x !== q), q].slice(-12);
 
     const container = document.getElementById('quiz-interactive');
-    const choicesEl = document.getElementById('quiz-choices');
     container.innerHTML = '';
     container.style.display = 'block';
-    choicesEl.style.display = 'none';
+    document.getElementById('quiz-choices').style.display = 'none';
 
-    switch (type) {
-        case 'classifier': renderClassifier(q, container, onComplete, lessonId); break;
-        case 'fallacy': renderFallacy(q, container, onComplete, lessonId); break;
-        case 'truthTable': renderTruthTable(q, container, onComplete, lessonId); break;
-        case 'pattern': renderPatternMatch(q, container, onComplete, lessonId); break;
-        case 'builder': renderLogicBuilder(q, container, onComplete, lessonId); break;
-        case 'circuit': renderCircuit(q, container, onComplete, lessonId); break;
-    }
+    const finish = (correct) => {
+        trackQuizAnswer(correct);
+        updateMasteryAfterAnswer(lessonId, correct);
+        playSound(correct ? 'victory' : 'hurt');
+        onComplete(correct);
+    };
+    PUZZLE_RENDERERS[type](q, container, finish);
     return true;
 }
 
@@ -9880,494 +9731,305 @@ function resetInteractiveDisplay() {
     if (choicesEl) choicesEl.style.display = 'flex';
 }
 
-// --- Type 1: Statement Classifier ---
-function renderClassifier(q, container, onComplete, lessonId) {
-    const label = document.createElement('div');
-    label.style.cssText = 'font-size:10px;color:var(--text);margin-bottom:12px;line-height:2;';
-    label.textContent = t('classify');
-    container.appendChild(label);
-
-    const stmt = document.createElement('div');
-    stmt.style.cssText = 'font-size:11px;color:var(--gold);margin-bottom:16px;padding:10px;background:var(--bg-dark);border:1px solid var(--border);line-height:2;';
-    stmt.textContent = q.statement;
-    container.appendChild(stmt);
-
-    const btns = document.createElement('div');
-    btns.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;';
-
-    q.choices.forEach(choice => {
-        const btn = document.createElement('button');
-        btn.className = 'btn btn-choice';
-        btn.style.width = 'auto';
-        btn.textContent = choice;
-        btn.addEventListener('click', () => {
-            btns.querySelectorAll('.btn-choice').forEach(b => b.style.pointerEvents = 'none');
-            const correct = choice === q.answer;
-            btn.classList.add(correct ? 'correct' : 'incorrect');
-            if (!correct) {
-                btns.querySelectorAll('.btn-choice').forEach(b => { if (b.textContent === q.answer) b.classList.add('correct'); });
-            }
-            trackQuizAnswer(correct);
-            updateMasteryAfterAnswer(lessonId, correct);
-            onComplete(correct);
-        });
-        btns.appendChild(btn);
-    });
-    container.appendChild(btns);
+// Small helper: make an element with a class and text, and add it to a parent
+function addEl(parent, tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    parent.appendChild(el);
+    return el;
 }
 
-// --- Type 2: Spot the Fallacy ---
-function renderFallacy(q, container, onComplete, lessonId) {
-    const label = document.createElement('div');
-    label.style.cssText = 'font-size:10px;color:var(--text);margin-bottom:8px;';
-    label.textContent = t('spotFallacy');
-    container.appendChild(label);
-
-    const quote = document.createElement('blockquote');
-    quote.style.cssText = 'font-size:10px;color:var(--gold);margin:0 0 16px 0;padding:10px 14px;background:var(--bg-dark);border-left:3px solid var(--gold);line-height:2.2;font-style:italic;';
-    quote.textContent = q.argument;
-    container.appendChild(quote);
-
-    const btns = document.createElement('div');
-    btns.style.cssText = 'display:flex;flex-direction:column;gap:6px;';
-
-    // Shuffle choices
-    const shuffled = [...q.choices].sort(() => Math.random() - 0.5);
-
-    shuffled.forEach(choice => {
-        const btn = document.createElement('button');
-        btn.className = 'btn btn-choice';
-        btn.textContent = choice;
-        btn.addEventListener('click', () => {
-            btns.querySelectorAll('.btn-choice').forEach(b => b.style.pointerEvents = 'none');
-            const correct = choice === q.answer;
-            btn.classList.add(correct ? 'correct' : 'incorrect');
-            if (!correct) {
-                btns.querySelectorAll('.btn-choice').forEach(b => { if (b.textContent === q.answer) b.classList.add('correct'); });
-            }
-            trackQuizAnswer(correct);
-            updateMasteryAfterAnswer(lessonId, correct);
-            onComplete(correct);
-        });
-        btns.appendChild(btn);
-    });
-    container.appendChild(btns);
+function shuffled(list) {
+    const out = [...list];
+    for (let i = out.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
 }
 
-// --- Type 3: Truth Table Fill-in ---
-function renderTruthTable(q, container, onComplete, lessonId) {
-    const label = document.createElement('div');
-    label.style.cssText = 'font-size:10px;color:var(--text);margin-bottom:10px;line-height:2;';
-    label.textContent = q.prompt;
-    container.appendChild(label);
+function addPuzzleButton(parent, label, onClick, secondary) {
+    const btn = addEl(parent, 'button', 'btn puzzle-btn ' + (secondary ? 'btn-secondary' : 'btn-primary'), label);
+    btn.addEventListener('click', onClick);
+    return btn;
+}
 
-    const table = document.createElement('table');
-    table.className = 'truth-table';
-
-    // Header
-    const thead = document.createElement('tr');
-    q.headers.forEach(h => {
-        const th = document.createElement('th');
-        th.textContent = h;
-        thead.appendChild(th);
+// Shared by "classify" and "spot the fallacy": pick one of several answers
+function addChoiceButtons(q, container, finish, choices, hints) {
+    const btns = addEl(container, 'div', 'puzzle-choices');
+    const byChoice = {};
+    choices.forEach(choice => {
+        const btn = addEl(btns, 'button', 'btn btn-choice', tx(choice));
+        if (hints && hints[choice]) addEl(btn, 'span', 'choice-hint', tx(hints[choice]));
+        byChoice[choice] = btn;
+        btn.addEventListener('click', () => {
+            btns.style.pointerEvents = 'none';
+            const correct = choice === q.answer;
+            if (!correct) btn.classList.add('incorrect');
+            byChoice[q.answer].classList.add('correct');
+            finish(correct);
+        });
     });
-    table.appendChild(thead);
+}
 
-    // Track user answers
-    const userAnswers = new Array(q.blanks.length).fill(null);
-    const blankCells = [];
+const PUZZLE_RENDERERS = {
+    classifier(q, container, finish) {
+        addEl(container, 'div', 'puzzle-prompt', q.prompt ? tx(q.prompt) : t('classify'));
+        addEl(container, 'div', 'puzzle-statement', tx(q.statement));
+        addChoiceButtons(q, container, finish, q.choices);
+    },
 
-    // Rows
-    q.rows.forEach((row, ri) => {
-        const tr = document.createElement('tr');
-        row.forEach((cell, ci) => {
-            const td = document.createElement('td');
-            // Check if this cell is a blank
-            const blankIdx = q.blanks.findIndex(b => b.r === ri && b.c === ci);
-            if (blankIdx >= 0) {
-                td.className = 'truth-cell-input';
-                td.textContent = '?';
-                td.dataset.blankIdx = blankIdx;
-                td.addEventListener('click', () => {
-                    // Toggle: ? -> T -> F -> ?
-                    if (td.textContent === '?') td.textContent = 'T';
-                    else if (td.textContent === 'T') td.textContent = 'F';
-                    else td.textContent = '?';
-                    userAnswers[blankIdx] = td.textContent === '?' ? null : td.textContent;
+    fallacy(q, container, finish) {
+        addEl(container, 'div', 'puzzle-prompt', t('spotFallacy'));
+        addEl(container, 'div', 'puzzle-statement', tx(q.argument));
+        addChoiceButtons(q, container, finish, shuffled(q.choices), FALLACY_HINTS);
+    },
+
+    truthTable(q, container, finish) {
+        addEl(container, 'div', 'puzzle-prompt', tx(q.prompt));
+        addEl(container, 'div', 'puzzle-help', tx('Tap a ? to change it. T means true and F means false.'));
+        const wrap = addEl(container, 'div', 'table-scroll');
+        const table = addEl(wrap, 'table', 'truth-table');
+        const head = addEl(table, 'tr');
+        q.headers.forEach(h => addEl(head, 'th', '', tx(h)));
+
+        const user = q.blanks.map(() => null);
+        const cells = [];
+        q.rows.forEach((row, r) => {
+            const tr = addEl(table, 'tr');
+            row.forEach((cell, c) => {
+                const b = q.blanks.findIndex(x => x.r === r && x.c === c);
+                const el = addEl(tr, 'td', b < 0 ? '' : 'truth-cell-input', b < 0 ? tx(cell) : '?');
+                if (b < 0) return;
+                cells[b] = el;
+                el.addEventListener('click', () => {
+                    user[b] = user[b] === 'T' ? 'F' : 'T';
+                    el.textContent = tx(user[b]);
+                    check.disabled = user.includes(null);
                 });
-                blankCells.push(td);
-            } else {
-                td.textContent = cell;
-            }
-            tr.appendChild(td);
+            });
         });
-        table.appendChild(tr);
-    });
-    container.appendChild(table);
-
-    // Submit button
-    const submitBtn = document.createElement('button');
-    submitBtn.className = 'btn btn-primary';
-    submitBtn.style.marginTop = '12px';
-    submitBtn.textContent = t('checkAnswers');
-    submitBtn.addEventListener('click', () => {
-        submitBtn.style.pointerEvents = 'none';
-        let allCorrect = true;
-        blankCells.forEach(td => {
-            const idx = parseInt(td.dataset.blankIdx);
-            td.style.pointerEvents = 'none';
-            if (userAnswers[idx] === q.answers[idx]) {
-                td.classList.add('correct-cell');
-            } else {
-                td.classList.add('incorrect-cell');
-                td.textContent = q.answers[idx];
-                allCorrect = false;
-            }
+        const check = addPuzzleButton(container, t('checkAnswers'), () => {
+            check.remove();
+            table.style.pointerEvents = 'none';
+            cells.forEach((el, b) => {
+                el.classList.add(user[b] === q.answers[b] ? 'correct-cell' : 'incorrect-cell');
+                el.textContent = tx(q.answers[b]);
+            });
+            finish(user.every((u, b) => u === q.answers[b]));
         });
-        trackQuizAnswer(allCorrect);
-        updateMasteryAfterAnswer(lessonId, allCorrect);
-        onComplete(allCorrect);
-    });
-    container.appendChild(submitBtn);
-}
+        check.disabled = true;
+    },
 
-// --- Type 4: Pattern Matching ---
-function renderPatternMatch(q, container, onComplete, lessonId) {
-    const label = document.createElement('div');
-    label.style.cssText = 'font-size:10px;color:var(--text);margin-bottom:10px;line-height:2;';
-    label.textContent = q.prompt;
-    container.appendChild(label);
+    pattern(q, container, finish) {
+        addEl(container, 'div', 'puzzle-prompt', tx(q.prompt));
+        addEl(container, 'div', 'puzzle-help', tx('Tap one on the first side, then its match on the other side.'));
+        const cols = addEl(container, 'div', 'pattern-columns');
+        const left = addEl(cols, 'div', 'pattern-col');
+        const right = addEl(cols, 'div', 'pattern-col');
+        addEl(left, 'div', 'pattern-col-label', t('matchFrom'));
+        addEl(right, 'div', 'pattern-col-label', t('matchTo'));
 
-    const cols = document.createElement('div');
-    cols.className = 'pattern-columns';
-
-    const leftCol = document.createElement('div');
-    leftCol.className = 'pattern-col';
-    const leftLabel = document.createElement('div');
-    leftLabel.className = 'pattern-col-label';
-    leftLabel.textContent = t('matchFrom');
-    leftCol.appendChild(leftLabel);
-
-    const rightCol = document.createElement('div');
-    rightCol.className = 'pattern-col';
-    const rightLabel = document.createElement('div');
-    rightLabel.className = 'pattern-col-label';
-    rightLabel.textContent = t('matchTo');
-    rightCol.appendChild(rightLabel);
-
-    // Shuffle right side
-    const shuffledRight = [...q.pairs].sort(() => Math.random() - 0.5);
-
-    let selectedLeft = null;
-    let matchedCount = 0;
-    let correctCount = 0;
-    const totalPairs = q.pairs.length;
-
-    q.pairs.forEach((pair, i) => {
-        const item = document.createElement('div');
-        item.className = 'pattern-item';
-        item.textContent = pair.left;
-        item.dataset.pairIndex = i;
-        item.addEventListener('click', () => {
-            if (item.classList.contains('matched')) return;
-            leftCol.querySelectorAll('.pattern-item').forEach(el => el.classList.remove('selected'));
-            item.classList.add('selected');
-            selectedLeft = i;
+        let picked = null, matched = 0, mistakes = 0;
+        const leftEls = q.pairs.map((pair, i) => {
+            const el = addEl(left, 'div', 'pattern-item', tx(pair.left));
+            el.addEventListener('click', () => {
+                if (el.classList.contains('matched')) return;
+                leftEls.forEach(x => x.classList.remove('selected'));
+                el.classList.add('selected');
+                picked = i;
+            });
+            return el;
         });
-        leftCol.appendChild(item);
-    });
+        shuffled(q.pairs).forEach(pair => {
+            const el = addEl(right, 'div', 'pattern-item', tx(pair.right));
+            el.addEventListener('click', () => {
+                if (picked === null || el.classList.contains('matched')) return;
+                const from = leftEls[picked];
+                from.classList.remove('selected');
+                // Compare the text: two answers can read the same (e.g. TRUE twice)
+                if (q.pairs[picked].right === pair.right) {
+                    el.classList.add('matched');
+                    from.classList.add('matched');
+                    matched++;
+                    playSound('gem');
+                } else {
+                    mistakes++;
+                    [el, from].forEach(x => x.classList.add('incorrect-match'));
+                    setTimeout(() => [el, from].forEach(x => x.classList.remove('incorrect-match')), 800);
+                    playSound('hurt');
+                }
+                picked = null;
+                // One slip is fine; everything still has to be matched to finish
+                if (matched === q.pairs.length) setTimeout(() => finish(mistakes <= 1), 400);
+            });
+        });
+    },
 
-    shuffledRight.forEach((pair, si) => {
-        const item = document.createElement('div');
-        item.className = 'pattern-item';
-        item.textContent = pair.right;
-        item.addEventListener('click', () => {
-            if (matchedCount >= totalPairs || item.classList.contains('matched') || selectedLeft === null) return;
-            matchedCount++;
-            const leftItem = leftCol.querySelectorAll('.pattern-item')[selectedLeft];
-            // Compare the text: two answers can read the same (e.g. TRUE twice)
-            if (q.pairs[selectedLeft].right === pair.right) {
-                // Correct match
-                item.classList.add('matched');
-                leftItem.classList.remove('selected');
-                leftItem.classList.add('matched');
-                correctCount++;
-                playSound('gem');
-            } else {
-                // Wrong match
-                item.classList.add('incorrect-match');
-                leftItem.classList.remove('selected');
-                leftItem.classList.add('incorrect-match');
-                setTimeout(() => {
-                    item.classList.remove('incorrect-match');
-                    leftItem.classList.remove('incorrect-match');
-                }, 800);
+    builder(q, container, finish) {
+        addEl(container, 'div', 'puzzle-prompt', tx(q.prompt));
+        const bar = addEl(container, 'div', 'logic-bar');
+        const built = [];
+        const update = () => {
+            bar.innerHTML = '';
+            if (!built.length) addEl(bar, 'span', 'logic-bar-empty', t('clickToBuild'));
+            built.forEach(tok => addEl(bar, 'span', '', tx(tok)));
+        };
+        const elements = addEl(container, 'div', 'logic-elements');
+        q.elements.forEach(tok => {
+            const el = addEl(elements, 'div', 'logic-element' + (/^[A-Z]$/.test(tok) ? '' : ' operator'), tx(tok));
+            el.addEventListener('click', () => { if (built.length < 12) { built.push(tok); update(); } });
+        });
+        const actions = addEl(container, 'div', 'logic-actions');
+        addPuzzleButton(actions, t('undo'), () => { built.pop(); update(); }, true);
+        addPuzzleButton(actions, t('clear'), () => { built.length = 0; update(); }, true);
+        addPuzzleButton(actions, t('submit'), () => {
+            if (!built.length) return;
+            actions.remove();
+            elements.style.pointerEvents = 'none';
+            const correct = isBuilderCorrect(q, built);
+            bar.style.borderColor = correct ? 'var(--success)' : 'var(--accent)';
+            if (!correct) addEl(container, 'div', 'puzzle-help', tx('One right answer: {answer}', { answer: q.target.map(x => tx(x)).join(' ') }));
+            finish(correct);
+        });
+        update();
+    },
+
+    circuit(q, container, finish) {
+        addEl(container, 'div', 'puzzle-prompt', tx(q.prompt));
+        addEl(container, 'div', 'puzzle-help', tx('Tap a gate to change it. Every row of the table must match the goal.'));
+        const names = Object.keys(CIRCUIT_GATES);
+        const isSolved = (g) => runCircuit(q, g).every(r => r.want === r.got);
+        const wrongStarts = allGateChoices(q).filter(g => !isSolved(g));
+        let gates = [...wrongStarts[Math.floor(Math.random() * wrongStarts.length)]];
+        const inputNames = ['A', 'B', 'C'].slice(0, q.inputs);
+
+        const circuit = addEl(container, 'div', 'circuit-container');
+        const slots = q.gates.map((from, g) => {
+            const row = addEl(circuit, 'div', 'circuit-row');
+            const label = x => typeof x === 'string' ? tx('Gate {n}', { n: +x.slice(1) + 1 }) : inputNames[x];
+            addEl(row, 'div', 'circuit-input', label(from[0]));
+            const slot = addEl(row, 'div', 'circuit-slot', tx(gates[g]));
+            addEl(row, 'div', 'circuit-input', label(from[1]));
+            if (q.gates.length > 1) row.insertBefore(addEl(row, 'div', 'circuit-name', tx('Gate {n}', { n: g + 1 }) + ':'), row.firstChild);
+            slot.addEventListener('click', () => {
+                gates[g] = names[(names.indexOf(gates[g]) + 1) % names.length];
+                slot.textContent = tx(gates[g]);
+                draw(false);
+            });
+            return slot;
+        });
+        const wrap = addEl(container, 'div', 'table-scroll');
+        const table = addEl(wrap, 'table', 'truth-table circuit-table');
+        function draw(showResult) {
+            table.innerHTML = '';
+            const head = addEl(table, 'tr');
+            [...inputNames, tx('Goal'), tx('Yours')].forEach(h => addEl(head, 'th', '', h));
+            runCircuit(q, gates).forEach(r => {
+                const tr = addEl(table, 'tr');
+                [...r.inputs, r.want].forEach(v => addEl(tr, 'td', '', tx(v ? 'T' : 'F')));
+                addEl(tr, 'td', showResult ? (r.want === r.got ? 'correct-cell' : 'incorrect-cell') : '', showResult ? tx(r.got ? 'T' : 'F') : '?');
+            });
+        }
+        draw(false);
+
+        let triesLeft = 3;
+        const note = addEl(container, 'div', 'puzzle-help', '');
+        const test = addPuzzleButton(container, t('testCircuit'), () => {
+            draw(true);
+            const solved = isSolved(gates);
+            if (!solved && --triesLeft > 0) {
+                note.textContent = tx('Not yet! Tries left: {n}', { n: triesLeft });
                 playSound('hurt');
+                return;
             }
-            selectedLeft = null;
-            if (matchedCount >= totalPairs || correctCount >= totalPairs) {
-                const allCorrect = correctCount >= totalPairs;
-                trackQuizAnswer(allCorrect);
-                updateMasteryAfterAnswer(lessonId, allCorrect);
-                setTimeout(() => onComplete(allCorrect), 600);
+            test.remove();
+            slots.forEach(s => { s.style.pointerEvents = 'none'; });
+            note.textContent = '';
+            if (!solved) {
+                gates = allGateChoices(q).find(isSolved);
+                slots.forEach((s, g) => { s.textContent = tx(gates[g]); });
+                note.textContent = tx('Here is a circuit that works.');
+                draw(true);
             }
+            finish(solved);
         });
-        rightCol.appendChild(item);
-    });
+    },
 
-    cols.appendChild(leftCol);
-    cols.appendChild(rightCol);
-    container.appendChild(cols);
-}
-
-// --- Type 5: Logic Builder ---
-function renderLogicBuilder(q, container, onComplete, lessonId) {
-    const label = document.createElement('div');
-    label.style.cssText = 'font-size:10px;color:var(--text);margin-bottom:10px;line-height:2;';
-    label.textContent = q.prompt;
-    container.appendChild(label);
-
-    const bar = document.createElement('div');
-    bar.className = 'logic-bar';
-    const emptyHint = document.createElement('span');
-    emptyHint.className = 'logic-bar-empty';
-    emptyHint.textContent = t('clickToBuild');
-    bar.appendChild(emptyHint);
-    container.appendChild(bar);
-
-    const built = [];
-
-    function updateBar() {
-        bar.innerHTML = '';
-        if (built.length === 0) {
-            const hint = document.createElement('span');
-            hint.className = 'logic-bar-empty';
-            hint.textContent = t('clickToBuild');
-            bar.appendChild(hint);
-        } else {
-            built.forEach(token => {
-                const span = document.createElement('span');
-                span.textContent = token;
-                span.style.marginRight = '4px';
-                bar.appendChild(span);
+    liars(q, container, finish) {
+        addEl(container, 'div', 'puzzle-prompt', tx('Truth-tellers always tell the truth. Liars always lie. Who is who?'));
+        q.says.forEach(([who, text]) => {
+            const line = addEl(container, 'div', 'puzzle-statement');
+            addEl(line, 'strong', '', tx(q.people[who]) + ': ');
+            addEl(line, 'span', '', tx(text));
+        });
+        addEl(container, 'div', 'puzzle-help', tx('Tap each name to choose.'));
+        const answer = solveLiars(q)[0];
+        const user = q.people.map(() => null);
+        const label = v => v === null ? '?' : tx(v ? 'Truth-teller' : 'Liar');
+        const list = addEl(container, 'div', 'liar-list');
+        const buttons = q.people.map((name, i) => {
+            const btn = addEl(list, 'button', 'btn btn-choice', `${tx(name)}: ?`);
+            btn.addEventListener('click', () => {
+                user[i] = user[i] !== true;
+                btn.textContent = `${tx(name)}: ${label(user[i])}`;
+                check.disabled = user.includes(null);
             });
-        }
-    }
-
-    const elements = document.createElement('div');
-    elements.className = 'logic-elements';
-
-    q.elements.forEach(el => {
-        const btn = document.createElement('div');
-        btn.className = 'logic-element' + (['AND','OR','NOT','IMPLIES','XOR','(', ')'].includes(el) ? ' operator' : '');
-        btn.textContent = el;
-        btn.addEventListener('click', () => {
-            built.push(el);
-            updateBar();
+            return btn;
         });
-        elements.appendChild(btn);
-    });
-    container.appendChild(elements);
-
-    const actions = document.createElement('div');
-    actions.className = 'logic-actions';
-
-    const backBtn = document.createElement('button');
-    backBtn.className = 'btn btn-secondary';
-    backBtn.textContent = t('undo');
-    backBtn.style.fontSize = '9px';
-    backBtn.addEventListener('click', () => {
-        built.pop();
-        updateBar();
-    });
-    actions.appendChild(backBtn);
-
-    const clearBtn = document.createElement('button');
-    clearBtn.className = 'btn btn-secondary';
-    clearBtn.textContent = t('clear');
-    clearBtn.style.fontSize = '9px';
-    clearBtn.addEventListener('click', () => {
-        built.length = 0;
-        updateBar();
-    });
-    actions.appendChild(clearBtn);
-
-    const submitBtn = document.createElement('button');
-    submitBtn.className = 'btn btn-primary';
-    submitBtn.textContent = t('submit');
-    submitBtn.style.fontSize = '9px';
-    submitBtn.addEventListener('click', () => {
-        submitBtn.style.pointerEvents = 'none';
-        const correct = built.length === q.target.length && built.every((t, i) => t === q.target[i]);
-        bar.style.borderColor = correct ? 'var(--success)' : 'var(--accent)';
-        if (!correct) {
-            // Show correct answer
-            const hint = document.createElement('div');
-            hint.style.cssText = 'font-size:9px;color:var(--text-dim);margin-top:6px;';
-            hint.textContent = 'Answer: ' + q.target.join(' ');
-            container.appendChild(hint);
-        }
-        trackQuizAnswer(correct);
-        updateMasteryAfterAnswer(lessonId, correct);
-        onComplete(correct);
-    });
-    actions.appendChild(submitBtn);
-    container.appendChild(actions);
-}
-
-// --- Type 6: Logic Circuit ---
-function renderCircuit(q, container, onComplete, lessonId) {
-    const label = document.createElement('div');
-    label.style.cssText = 'font-size:10px;color:var(--text);margin-bottom:6px;line-height:2;';
-    label.textContent = q.prompt;
-    container.appendChild(label);
-
-    if (q.hint) {
-        const hint = document.createElement('div');
-        hint.style.cssText = 'font-size:8px;color:var(--text-dim);margin-bottom:10px;';
-        hint.textContent = q.hint;
-        container.appendChild(hint);
-    }
-
-    const gateTypes = ['AND', 'OR', 'NOT', 'XOR', 'NAND', 'NOR'];
-    const gateState = q.gates.map(() => 0); // index into gateTypes
-
-    const circuitDiv = document.createElement('div');
-    circuitDiv.className = 'circuit-container';
-
-    // Input display
-    const inputRow = document.createElement('div');
-    inputRow.className = 'circuit-row';
-    q.inputs.forEach((val, i) => {
-        const inp = document.createElement('div');
-        inp.className = 'circuit-input';
-        inp.textContent = val ? 'T' : 'F';
-        inp.style.color = val ? 'var(--success)' : 'var(--accent)';
-        inputRow.appendChild(inp);
-        if (i < q.inputs.length - 1) {
-            const wire = document.createElement('div');
-            wire.className = 'circuit-wire';
-            inputRow.appendChild(wire);
-        }
-    });
-    circuitDiv.appendChild(inputRow);
-
-    // Gate slots
-    const gateSlots = [];
-    q.gates.forEach((gate, gi) => {
-        const gateRow = document.createElement('div');
-        gateRow.className = 'circuit-row';
-
-        const wire1 = document.createElement('div');
-        wire1.className = 'circuit-wire';
-        wire1.style.height = '16px';
-        wire1.style.width = '2px';
-        gateRow.appendChild(wire1);
-
-        const slot = document.createElement('div');
-        slot.className = 'circuit-slot';
-        slot.textContent = gateTypes[0];
-        slot.addEventListener('click', () => {
-            gateState[gi] = (gateState[gi] + 1) % gateTypes.length;
-            slot.textContent = gateTypes[gateState[gi]];
-        });
-        gateSlots.push(slot);
-        gateRow.appendChild(slot);
-
-        circuitDiv.appendChild(gateRow);
-    });
-
-    // Output display
-    const outputRow = document.createElement('div');
-    outputRow.className = 'circuit-row';
-    const wireOut = document.createElement('div');
-    wireOut.className = 'circuit-wire';
-    wireOut.style.height = '16px';
-    wireOut.style.width = '2px';
-    outputRow.appendChild(wireOut);
-    const outputEl = document.createElement('div');
-    outputEl.className = 'circuit-output';
-    outputEl.textContent = '?';
-    outputRow.appendChild(outputEl);
-    circuitDiv.appendChild(outputRow);
-
-    const targetDiv = document.createElement('div');
-    targetDiv.className = 'circuit-target';
-    targetDiv.textContent = `Target output: ${q.targetOutput ? 'TRUE' : 'FALSE'}`;
-    circuitDiv.appendChild(targetDiv);
-
-    container.appendChild(circuitDiv);
-
-    // Evaluate circuit
-    function evalGate(type, a, b) {
-        switch (type) {
-            case 'AND': return a && b;
-            case 'OR': return a || b;
-            case 'NOT': return !a;
-            case 'XOR': return a !== b;
-            case 'NAND': return !(a && b);
-            case 'NOR': return !(a || b);
-            default: return false;
-        }
-    }
-
-    function evalCircuit() {
-        const values = [...q.inputs];
-        const gateOutputs = [];
-        for (let gi = 0; gi < q.gates.length; gi++) {
-            const gate = q.gates[gi];
-            const type = gateTypes[gateState[gi]];
-            const inputs = gate.inputIndices.map(idx => {
-                if (typeof idx === 'string' && idx.startsWith('g')) return gateOutputs[parseInt(idx.slice(1))];
-                return values[idx];
+        const check = addPuzzleButton(container, t('checkAnswers'), () => {
+            check.remove();
+            list.style.pointerEvents = 'none';
+            buttons.forEach((btn, i) => {
+                btn.classList.add(user[i] === answer[i] ? 'correct' : 'incorrect');
+                btn.textContent = `${tx(q.people[i])}: ${label(answer[i])}`;
             });
-            gateOutputs.push(evalGate(type, inputs[0], inputs.length > 1 ? inputs[1] : inputs[0]));
-        }
-        return gateOutputs[gateOutputs.length - 1];
+            finish(user.every((u, i) => u === answer[i]));
+        });
+        check.disabled = true;
+    },
+
+    grid(q, container, finish) {
+        addEl(container, 'div', 'puzzle-prompt', tx(q.prompt));
+        const clues = addEl(container, 'ol', 'clue-list');
+        q.clues.forEach(([text]) => addEl(clues, 'li', '', tx(text)));
+        addEl(container, 'div', 'puzzle-help', tx('Everyone has a different one. Tap once for yes, twice for no.'));
+        const answer = solveGrid(q)[0];
+        const marks = q.rows.map(() => q.cols.map(() => 0)); // 0 empty, 1 yes, 2 no
+        const symbols = ['', '\u2714', '\u2718'];
+        const wrap = addEl(container, 'div', 'table-scroll');
+        const table = addEl(wrap, 'table', 'truth-table clue-grid');
+        const head = addEl(table, 'tr');
+        addEl(head, 'th', '', '');
+        q.cols.forEach(col => addEl(head, 'th', '', tx(col)));
+        const cells = q.rows.map((name, r) => {
+            const tr = addEl(table, 'tr');
+            addEl(tr, 'th', '', tx(name));
+            return q.cols.map((_, c) => {
+                const el = addEl(tr, 'td', 'truth-cell-input', '');
+                el.addEventListener('click', () => {
+                    marks[r][c] = (marks[r][c] + 1) % 3;
+                    el.textContent = symbols[marks[r][c]];
+                    check.disabled = !marks.every(row => row.filter(m => m === 1).length === 1);
+                });
+                return el;
+            });
+        });
+        const check = addPuzzleButton(container, t('checkAnswers'), () => {
+            check.remove();
+            table.style.pointerEvents = 'none';
+            const correct = marks.every((row, r) => row.indexOf(1) === answer[r]);
+            marks.forEach((row, r) => row.forEach((m, c) => {
+                cells[r][c].textContent = c === answer[r] ? symbols[1] : '';
+                if (c === answer[r]) cells[r][c].classList.add('correct-cell');
+                else if (m === 1) cells[r][c].classList.add('incorrect-cell');
+            }));
+            finish(correct);
+        });
+        check.disabled = true;
     }
-
-    // Test button
-    const testBtn = document.createElement('button');
-    testBtn.className = 'btn btn-primary';
-    testBtn.textContent = t('testCircuit');
-    testBtn.style.marginTop = '10px';
-    testBtn.addEventListener('click', () => {
-        const result = evalCircuit();
-        outputEl.textContent = result ? 'TRUE' : 'FALSE';
-        const correct = result === q.targetOutput;
-        outputEl.className = 'circuit-output ' + (correct ? 'pass' : 'fail');
-
-        if (correct) {
-            testBtn.style.pointerEvents = 'none';
-            gateSlots.forEach(s => s.style.pointerEvents = 'none');
-            playSound('victory');
-            trackQuizAnswer(true);
-            updateMasteryAfterAnswer(lessonId, true);
-            onComplete(true);
-        } else {
-            playSound('hurt');
-            // Allow retry — don't finalize yet
-            outputEl.textContent += ' (try again)';
-        }
-    });
-    container.appendChild(testBtn);
-
-    // Give up after 3 tries
-    let tries = 0;
-    const origTestClick = testBtn.onclick;
-    testBtn.onclick = null;
-    testBtn.addEventListener('click', () => {
-        tries++;
-        if (tries >= 4 && !evalCircuit() === q.targetOutput) {
-            // After 4 failed attempts, mark as incorrect and move on
-            testBtn.style.pointerEvents = 'none';
-            gateSlots.forEach(s => s.style.pointerEvents = 'none');
-            trackQuizAnswer(false);
-            updateMasteryAfterAnswer(lessonId, false);
-            onComplete(false);
-        }
-    });
-}
+};
 
 // ============================================================
 // QUIZ SYSTEM INTEGRATION — mix interactive + MC questions
@@ -10378,7 +10040,7 @@ function buildQuizQuestionSet(lesson, masteryLevel) {
     const mcQuestions = [...lesson.questions].sort(() => Math.random() - 0.5);
     const numQ = Math.min(lesson.questions.length, 3 + Math.floor(Math.random() * 3));
 
-    if (masteryLevel <= 0) {
+    if (masteryLevel <= 0 && !PUZZLE_LESSONS.includes(lesson.id)) {
         // Basic: all MC
         return mcQuestions.slice(0, numQ).map(q => ({ type: 'mc', data: q }));
     }

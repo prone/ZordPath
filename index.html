@@ -153,7 +153,7 @@
                         <h3>Quiz Progress</h3>
                         <span class="close-btn" id="close-quizprogress">[X]</span>
                     </div>
-                    <div id="quizprogress-items"></div>
+                    <div id="quizprogress-items" class="rtl-text"></div>
                     <button class="btn btn-primary" style="margin-top:12px;font-size:9px;" id="btn-report-card">View Report Card</button>
                 </div>
             </div>
@@ -243,7 +243,7 @@
 
     <!-- Quiz Screen (pre-battle) -->
     <div id="screen-quiz" class="screen">
-        <div class="quiz-container">
+        <div class="quiz-container rtl-text">
             <div class="quiz-question" id="quiz-question"></div>
             <div class="quiz-choices" id="quiz-choices"></div>
             <div class="quiz-interactive" id="quiz-interactive" style="display:none;"></div>
@@ -297,7 +297,7 @@
                 </div>
                 <div class="challenge-lives" id="challenge-lives"></div>
             </div>
-            <div class="challenge-body">
+            <div class="challenge-body rtl-text">
                 <div class="challenge-question" id="challenge-question"></div>
                 <div class="challenge-choices" id="challenge-choices"></div>
                 <div class="challenge-feedback" id="challenge-feedback"></div>
@@ -405,17 +405,23 @@
         </div>
     </div>
 
+    <script src="puzzles.js"></script>
     <script src="game.js"></script>
     <script src="cloud-backup.js"></script>
     <script src="lang-es.js"></script>
+    <script src="lang-es-text.js"></script>
     <script src="lang-ur.js"></script>
     <script src="lang-ur-lessons1.js"></script>
     <script src="lang-ur-lessons2.js"></script>
+    <script src="lang-ur-text.js"></script>
     <script src="lang-zh.js"></script>
+    <script src="lang-zh-text.js"></script>
     <script src="lang-ja.js"></script>
     <script src="lang-ja-lessons1.js"></script>
     <script src="lang-ja-lessons2.js"></script>
+    <script src="lang-ja-text.js"></script>
     <script src="lang-fr.js"></script>
+    <script src="lang-fr-text.js"></script>
     <script>
         // Render language selectors after all scripts loaded
         (function() {
