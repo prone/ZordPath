@@ -14,7 +14,7 @@ Primary: Education
 Secondary: Games > Role Playing
 
 ## Age Rating
-4+
+13+ (Apple's result for frequent cartoon violence and cartoon weapons)
 
 ## Price
 Free
@@ -48,16 +48,16 @@ FEATURES
 - Full touch controls for iPhone and iPad
 - No ads, no in-app purchases
 
-Perfect for ages 6-14. Makes logic fun!
+Makes logic fun!
 
 ## What's New (Version 1.0)
 Initial release! Explore Logic Land, catch Zilds, learn logic, and become the ultimate ZildPath champion.
 
 ## Privacy Policy URL
-https://sakedo.co/zordpath/privacy
+https://sakedo.co/zildpath/privacy
 
 ## Privacy Answers (App Store Connect)
 Data Not Collected
 
 ## Support URL
-https://sakedo.co/zordpath/
+https://sakedo.co/zildpath/
