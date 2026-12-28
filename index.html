@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ZildPath - Logic Land RPG</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231a1a2e'/><rect x='8' y='4' width='16' height='4' fill='%23888'/><rect x='6' y='8' width='4' height='18' fill='%23888'/><rect x='22' y='8' width='4' height='18' fill='%23888'/><rect x='8' y='24' width='16' height='4' fill='%23888'/><rect x='14' y='4' width='4' height='24' fill='%23666'/><rect x='8' y='4' width='4' height='24' fill='%23666'/><rect x='20' y='4' width='4' height='24' fill='%23666'/><rect x='10' y='12' width='12' height='8' fill='%23e94560'/><rect x='12' y='10' width='8' height='6' fill='%23e94560'/><rect x='12' y='12' width='3' height='3' fill='%23fff'/><rect x='17' y='12' width='3' height='3' fill='%23fff'/><rect x='13' y='13' width='2' height='2' fill='%23222'/><rect x='18' y='13' width='2' height='2' fill='%23222'/></svg>">
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
     <!-- Title Screen (Canvas-rendered pixel art) -->
@@ -292,7 +292,7 @@
                 <div class="challenge-score" id="challenge-score">0</div>
                 <div class="challenge-info">
                     <span id="challenge-multiplier">x1</span>
-                    <span id="challenge-streak">Streak: 0</span>
+                    <span id="challenge-streak"></span>
                     <span id="challenge-answered">Q: 0</span>
                 </div>
                 <div class="challenge-lives" id="challenge-lives"></div>
@@ -405,23 +405,23 @@
         </div>
     </div>
 
-    <script src="puzzles.js?v=2"></script>
-    <script src="game.js?v=2"></script>
-    <script src="cloud-backup.js?v=2"></script>
-    <script src="lang-es.js?v=2"></script>
-    <script src="lang-es-text.js?v=2"></script>
-    <script src="lang-ur.js?v=2"></script>
-    <script src="lang-ur-lessons1.js?v=2"></script>
-    <script src="lang-ur-lessons2.js?v=2"></script>
-    <script src="lang-ur-text.js?v=2"></script>
-    <script src="lang-zh.js?v=2"></script>
-    <script src="lang-zh-text.js?v=2"></script>
-    <script src="lang-ja.js?v=2"></script>
-    <script src="lang-ja-lessons1.js?v=2"></script>
-    <script src="lang-ja-lessons2.js?v=2"></script>
-    <script src="lang-ja-text.js?v=2"></script>
-    <script src="lang-fr.js?v=2"></script>
-    <script src="lang-fr-text.js?v=2"></script>
+    <script src="puzzles.js?v=3"></script>
+    <script src="game.js?v=3"></script>
+    <script src="cloud-backup.js?v=3"></script>
+    <script src="lang-es.js?v=3"></script>
+    <script src="lang-es-text.js?v=3"></script>
+    <script src="lang-ur.js?v=3"></script>
+    <script src="lang-ur-lessons1.js?v=3"></script>
+    <script src="lang-ur-lessons2.js?v=3"></script>
+    <script src="lang-ur-text.js?v=3"></script>
+    <script src="lang-zh.js?v=3"></script>
+    <script src="lang-zh-text.js?v=3"></script>
+    <script src="lang-ja.js?v=3"></script>
+    <script src="lang-ja-lessons1.js?v=3"></script>
+    <script src="lang-ja-lessons2.js?v=3"></script>
+    <script src="lang-ja-text.js?v=3"></script>
+    <script src="lang-fr.js?v=3"></script>
+    <script src="lang-fr-text.js?v=3"></script>
     <script>
         // Render language selectors after all scripts loaded
         (function() {
@@ -478,6 +478,7 @@
                 renderLangButtons(document.getElementById('help-lang-selector'));
             }
             window.renderAllLangSelectors = renderAllLangSelectors;
+            applyLanguageToPage(); // again, now that the languages are loaded
             renderAllLangSelectors();
             document.getElementById('btn-new-game').textContent = t('pushStart');
                         document.getElementById('btn-switch-player').textContent = t('switchPlayer');

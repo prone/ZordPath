@@ -213,30 +213,49 @@ function getNpcDialogue(npcName, index) {
 function getNpcName(npcName) {
     const lang = LANGUAGES[currentLang];
     if (lang && lang.npcNames && lang.npcNames[npcName]) return lang.npcNames[npcName];
-    return npcName;
+    return tx(npcName);
 }
 
 // Get translated store item name/desc
 function getItemName(itemId) {
-    const lang = LANGUAGES[currentLang];
-    if (lang && lang.storeItems && lang.storeItems[itemId]) return lang.storeItems[itemId].name;
+    if (itemId === 'zordcage') return tx('ZildCage');
     const item = STORE_ITEMS.find(i => i.id === itemId);
-    return item ? item.name : itemId;
+    return item ? tx(item.name) : itemId.charAt(0).toUpperCase() + itemId.slice(1);
 }
 function getItemDesc(itemId) {
     const lang = LANGUAGES[currentLang];
-    if (lang && lang.storeItems && lang.storeItems[itemId]) return lang.storeItems[itemId].desc;
     const item = STORE_ITEMS.find(i => i.id === itemId);
-    return item ? item.desc : '';
+    if (!item) return '';
+    // Translations are filed under the item's English name
+    const own = lang && lang.storeItems && lang.storeItems[item.name];
+    return own ? own.desc : item.desc;
 }
 
 // Translate a piece of text. The English text itself is the key, so anything
 // without a translation shows in English. {name} parts are filled in from vars.
 function tx(text, vars) {
     const lang = LANGUAGES[currentLang];
-    let out = (lang && lang.text && lang.text[text]) || text;
+    let out = lang ? findText(lang, text) || text : text;
     if (vars) Object.keys(vars).forEach(k => { out = out.replace(`{${k}}`, () => vars[k]); });
     return out;
+}
+
+// Look for a text in the main list, then the short menu words, then the shop
+function findText(lang, text) {
+    if (lang.text && lang.text[text]) return lang.text[text];
+    if (!findText.keys) {
+        findText.keys = {};
+        Object.keys(LANG_EN).forEach(k => { findText.keys[LANG_EN[k]] = findText.keys[LANG_EN[k]] || k; });
+    }
+    const key = findText.keys[text];
+    if (key && lang.strings && lang.strings[key]) return lang.strings[key];
+    const item = lang.storeItems && lang.storeItems[text];
+    return item ? item.name : null;
+}
+
+// A Zild's name to show. Players' own nicknames are never translated.
+function zildName(z) {
+    return z.fromTrainer || !z.species || z.nickname === z.species ? tx(z.nickname) : z.nickname;
 }
 
 // Languages written right to left
@@ -246,6 +265,27 @@ function isRtl() { return currentLang === 'ur'; }
 function applyLanguageToPage() {
     document.documentElement.lang = { zh: 'zh-Hant' }[currentLang] || currentLang;
     document.body.classList.toggle('rtl', isRtl());
+    translatePage();
+}
+
+// Translate the words written straight into index.html. The first call notes the
+// English; text the game has replaced since then is no longer on the page, so it is left alone.
+function translatePage() {
+    if (!translatePage.nodes) {
+        translatePage.nodes = [];
+        const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (walk.nextNode()) {
+            const node = walk.currentNode;
+            if (/[A-Za-z]/.test(node.data) && !node.parentNode.closest('script, style')) translatePage.nodes.push([node, node.data.trim(), node.data]);
+        }
+    }
+    translatePage.nodes.forEach(([node, english, whole]) => {
+        const row = english.match(/^(.+?) (\.+) (.+)$/); // help list: "Key ..... What it does"
+        const out = row ? `${tx(row[1])} ${row[2]} ${tx(row[3])}` : tx(english);
+        node.data = whole.replace(english, () => out); // keeps the spaces around it
+    });
+    const toggle = document.getElementById('touch-toggle');
+    if (toggle) toggle.textContent = window._touchHidden === false ? tx('CTRL') : tx('SHOW');
 }
 
 // Get translated character name
@@ -424,7 +464,7 @@ function showPlayerLevelUp() {
         el.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9998;font-family:"Press Start 2P",monospace;font-size:14px;color:#f5c842;background:rgba(0,0,0,0.85);border:3px solid #f5c842;padding:18px 28px;text-align:center;pointer-events:none;line-height:2.5;';
         document.body.appendChild(el);
     }
-    el.innerHTML = `${t('levelUp')}<br><span style="font-size:10px;color:#4ecca3">Level ${state.playerLevel}</span><br><span style="font-size:8px;color:#8888aa">+2 HP  +1 ATK</span>`;
+    el.innerHTML = `${t('levelUp')}<br><span style="font-size:10px;color:#4ecca3">${tx('Level {n}', { n: state.playerLevel })}</span><br><span style="font-size:8px;color:#8888aa">+2 HP  +1 ATK</span>`;
     el.style.display = 'block';
     playSound('victory');
     setTimeout(() => { el.style.display = 'none'; }, 2000);
@@ -4733,7 +4773,7 @@ function renderSaveSlots() {
             el.innerHTML = `<span class="slot-name">${sprite} ${escapeHtml(preview.name)} <span style="font-size:7px;color:var(--success)">Lv.${preview.playerLevel}</span></span>` +
                 `<span class="slot-info">` +
                 `${escapeHtml(getLocationName(preview.location))} | ${formatPlayTime(preview.playTime)}<br>` +
-                `HP: ${preview.hp}/${preview.maxHp} | Rubies: ${preview.rubies} | Zilds: ${preview.zordCount}` +
+                `HP: ${preview.hp}/${preview.maxHp} | ${tx('Rubies')}: ${preview.rubies} | ${tx('Zilds')}: ${preview.zordCount}` +
                 `</span>` +
                 `<span class="slot-delete" data-slot="${i}" title="Delete save">[X]</span>`;
         }
@@ -5253,19 +5293,19 @@ function renderInventory() {
     const container = document.getElementById('inventory-items');
     const items = Object.entries(state.inventory).filter(([, qty]) => qty > 0);
     if (items.length === 0) {
-        container.innerHTML = '<div class="inv-item"><span class="inv-item-name">Empty</span></div>';
+        container.innerHTML = `<div class="inv-item"><span class="inv-item-name">${tx('Empty')}</span></div>`;
     } else {
         container.innerHTML = '';
         items.forEach(([name, qty]) => {
             const storeItem = STORE_ITEMS.find(i => i.id === name);
-            const displayName = storeItem ? `${storeItem.icon} ${storeItem.name}` : name.charAt(0).toUpperCase() + name.slice(1);
+            const displayName = (storeItem ? storeItem.icon + ' ' : '') + getItemName(name);
             const div = document.createElement('div');
             div.className = 'inv-item';
             div.style.flexWrap = 'wrap';
             if (name === 'potion') {
                 div.innerHTML = `
                     <span class="inv-item-name">${displayName} x${qty}</span>
-                    <button class="btn btn-primary" style="font-size:7px;padding:4px 8px;" onclick="usePotion()">Use +30HP</button>`;
+                    <button class="btn btn-primary" style="font-size:7px;padding:4px 8px;" onclick="usePotion()">${tx('Use (+{n} HP)', { n: 30 })}</button>`;
             } else {
                 div.innerHTML = `
                     <span class="inv-item-name">${displayName}</span>
@@ -5277,7 +5317,7 @@ function renderInventory() {
     // Fish section
     const fishEntries = Object.entries(state.fish).filter(([, qty]) => qty > 0);
     if (fishEntries.length > 0) {
-        container.innerHTML += '<div class="inv-item" style="border-top:2px solid var(--border);margin-top:8px;padding-top:8px;"><span class="inv-item-name" style="color:var(--gold)">-- Fish --</span></div>';
+        container.innerHTML += `<div class="inv-item" style="border-top:2px solid var(--border);margin-top:8px;padding-top:8px;"><span class="inv-item-name" style="color:var(--gold)">-- ${tx('Fish')} --</span></div>`;
         fishEntries.forEach(([fishId, qty]) => {
             const ft = FISH_TYPES.find(f => f.id === fishId);
             if (!ft) return;
@@ -5285,14 +5325,14 @@ function renderInventory() {
             div.className = 'inv-item';
             div.style.flexWrap = 'wrap';
             const isJunk = ft.hp < 0;
-            const eatLabel = isJunk ? `Eat ${ft.hp}HP` : `Eat +${ft.hp}HP`;
+            const eatLabel = tx('Eat ({n} HP)', { n: isJunk ? ft.hp : '+' + ft.hp });
             const eatColor = isJunk ? 'var(--accent)' : '';
             div.innerHTML = `
-                <span class="inv-item-name">${ft.icon} ${ft.name} x${qty}</span>
-                <span style="font-size:7px;color:var(--text-dim)">${ft.desc || ''}</span>
+                <span class="inv-item-name">${ft.icon} ${tx(ft.name)} x${qty}</span>
+                <span style="font-size:7px;color:var(--text-dim)">${tx(ft.desc || '')}</span>
                 <span style="display:flex;gap:4px;">
                     <button class="btn ${isJunk ? 'btn-secondary' : 'btn-primary'}" style="font-size:7px;padding:4px 8px;${eatColor ? 'color:'+eatColor : ''}" onclick="eatFish('${fishId}')">${eatLabel}</button>
-                    ${ft.sellPrice > 0 ? `<button class="btn btn-secondary" style="font-size:7px;padding:4px 8px;" onclick="sellFish('${fishId}')">Sell ${ft.sellPrice}r</button>` : '<span style="font-size:7px;color:var(--text-dim)">No value</span>'}
+                    ${ft.sellPrice > 0 ? `<button class="btn btn-secondary" style="font-size:7px;padding:4px 8px;" onclick="sellFish('${fishId}')">${tx('Sell ({n} rubies)', { n: ft.sellPrice })}</button>` : `<span style="font-size:7px;color:var(--text-dim)">${tx('No value')}</span>`}
                 </span>`;
             container.appendChild(div);
         });
@@ -5301,7 +5341,7 @@ function renderInventory() {
     const buildsEl = document.getElementById('inventory-builds');
     if (state.builtItems.length > 0) {
         const built = BUILD_RECIPES.filter(r => state.builtItems.includes(r.id));
-        buildsEl.innerHTML = t('built') + ': ' + built.map(r => r.sprite + ' ' + r.name).join(' | ');
+        buildsEl.innerHTML = t('built') + ': ' + built.map(r => r.sprite + ' ' + tx(r.name)).join(' | ');
     } else {
         buildsEl.innerHTML = '';
     }
@@ -5400,14 +5440,14 @@ function grantBenchXp(amount) {
 function renderZordList() {
     const container = document.getElementById('zordlist-items');
     if (state.zordList.length === 0) {
-        container.innerHTML = '<div class="inv-item"><span class="inv-item-name" style="color:var(--text-dim)">No Zilds caught yet. Buy ZildCages from Kira in town!</span></div>';
+        container.innerHTML = `<div class="inv-item"><span class="inv-item-name" style="color:var(--text-dim)">${tx('No Zilds caught yet. Buy ZildCages from Kira in town!')}</span></div>`;
         return;
     }
 
     // Bench section
     const benchMax = 3;
     let html = `<div style="margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid var(--border);">
-        <span style="color:var(--gold);font-size:10px;">Zild Bench (${state.zordBench.length}/${benchMax}) - Bench Zilds gain XP!</span></div>`;
+        <span style="color:var(--gold);font-size:10px;">${tx('Zild Bench')} (${state.zordBench.length}/${benchMax}) - ${tx('Bench Zilds gain XP!')}</span></div>`;
 
     if (state.zordBench.length > 0) {
         state.zordBench.forEach(idx => {
@@ -5415,18 +5455,18 @@ function renderZordList() {
             if (!z) return;
             const el = ELEMENTS[z.element];
             html += `<div class="inv-item" style="flex-wrap:wrap;gap:4px;background:rgba(245,200,66,0.05);border-left:3px solid ${el ? el.color : '#888'};">
-                <span>${zordSpriteHTML(z.species || z.nickname, z.element)} <strong style="color:var(--gold)">${escapeHtml(z.nickname)}</strong> <span style="font-size:8px;color:var(--text-dim)">Lv.${z.level}</span></span>
-                <span style="font-size:8px;color:${el ? el.color : '#888'}">${el ? el.icon + ' ' + el.name : ''}</span>
-                <span style="font-size:7px;color:var(--text-dim)">HP:${z.currentHp}/${z.maxHp} ATK:${z.attack} | ${z.power.name} (${z.power.damage}dmg)</span>
+                <span>${zordSpriteHTML(z.species || z.nickname, z.element)} <strong style="color:var(--gold)">${escapeHtml(zildName(z))}</strong> <span style="font-size:8px;color:var(--text-dim)">Lv.${z.level}</span></span>
+                <span style="font-size:8px;color:${el ? el.color : '#888'}">${el ? el.icon + ' ' + tx(el.name) : ''}</span>
+                <span style="font-size:7px;color:var(--text-dim)">HP:${z.currentHp}/${z.maxHp} ATK:${z.attack} | ${tx(z.power.name)} (${tx('{n} damage', { n: z.power.damage })})</span>
                 <span style="font-size:7px;color:var(--text-dim)">XP: ${z.xp}/${getZordXpNeeded(z)}</span>
-                <button class="btn btn-secondary" style="font-size:7px;padding:3px 6px;" onclick="removeFromBench(${idx})">Remove</button>
+                <button class="btn btn-secondary" style="font-size:7px;padding:3px 6px;" onclick="removeFromBench(${idx})">${tx('Remove')}</button>
             </div>`;
         });
     } else {
-        html += '<div class="inv-item"><span style="color:var(--text-dim);font-size:8px">Bench is empty. Add Zilds below!</span></div>';
+        html += `<div class="inv-item"><span style="color:var(--text-dim);font-size:8px">${tx('Bench is empty. Add Zilds below!')}</span></div>`;
     }
 
-    html += `<div style="margin:10px 0 6px;border-bottom:1px solid var(--border);padding-bottom:4px;"><span style="color:var(--text-dim);font-size:9px;">All Zilds (${state.zordList.length})</span></div>`;
+    html += `<div style="margin:10px 0 6px;border-bottom:1px solid var(--border);padding-bottom:4px;"><span style="color:var(--text-dim);font-size:9px;">${tx('All Zilds')} (${state.zordList.length})</span></div>`;
     container.innerHTML = html;
 
     // All Zilds
@@ -5437,14 +5477,14 @@ function renderZordList() {
         div.className = 'inv-item';
         div.style.cssText = 'flex-wrap:wrap;gap:4px;' + (onBench ? 'opacity:0.5;' : '');
         div.innerHTML = `
-            <span>${zordSpriteHTML(zord.species || zord.nickname, zord.element)} <strong style="color:var(--gold)">${escapeHtml(zord.nickname)}</strong> <span style="font-size:8px;color:var(--text-dim)">Lv.${zord.level}</span></span>
-            <span style="font-size:8px;color:${el ? el.color : '#888'}">${el ? el.icon + ' ' + el.name : ''}</span>
-            <span style="font-size:7px;color:var(--text-dim)">${zord.species} | HP:${zord.currentHp}/${zord.maxHp} ATK:${zord.attack}</span>
-            <span style="font-size:7px;color:var(--text-dim)">${zord.power.name} (${zord.power.damage} ${el ? el.name : ''} dmg)</span>
+            <span>${zordSpriteHTML(zord.species || zord.nickname, zord.element)} <strong style="color:var(--gold)">${escapeHtml(zildName(zord))}</strong> <span style="font-size:8px;color:var(--text-dim)">Lv.${zord.level}</span></span>
+            <span style="font-size:8px;color:${el ? el.color : '#888'}">${el ? el.icon + ' ' + tx(el.name) : ''}</span>
+            <span style="font-size:7px;color:var(--text-dim)">${tx(zord.species)} | HP:${zord.currentHp}/${zord.maxHp} ATK:${zord.attack}</span>
+            <span style="font-size:7px;color:var(--text-dim)">${tx(zord.power.name)} (${el ? tx(el.name) + ', ' : ''}${tx('{n} damage', { n: zord.power.damage })})</span>
             <span style="display:flex;gap:3px;">
-                ${!onBench && state.zordBench.length < benchMax ? `<button class="btn btn-primary" style="font-size:7px;padding:3px 6px;" onclick="addToBench(${i})">Bench</button>` : ''}
-                ${onBench ? '<span style="font-size:7px;color:var(--gold);">ON BENCH</span>' : ''}
-                <button class="btn btn-secondary" style="font-size:7px;padding:3px 6px;" onclick="renameZord(${i})">Rename</button>
+                ${!onBench && state.zordBench.length < benchMax ? `<button class="btn btn-primary" style="font-size:7px;padding:3px 6px;" onclick="addToBench(${i})">${tx('Bench')}</button>` : ''}
+                ${onBench ? `<span style="font-size:7px;color:var(--gold);">${tx('ON BENCH')}</span>` : ''}
+                <button class="btn btn-secondary" style="font-size:7px;padding:3px 6px;" onclick="renameZord(${i})">${tx('Rename')}</button>
             </span>`;
         container.appendChild(div);
     });
@@ -5476,18 +5516,19 @@ function renameZord(index) {
     const rCtx = rCanvas.getContext('2d');
     rCtx.clearRect(0, 0, rCanvas.width, rCanvas.height);
     drawBattleEnemy(rCtx, 60, 65, { name: zord.species || zord.nickname, element: zord.element }, 0);
-    document.getElementById('zordname-species').textContent = t('confirm') + zord.species;
+    document.getElementById('zordname-species').textContent = tx(zord.species);
     const nameInput = document.getElementById('zordname-input');
-    nameInput.value = zord.nickname;
+    nameInput.value = zildName(zord);
     document.getElementById('zordname-overlay').style.display = 'flex';
     setTimeout(() => { nameInput.focus(); nameInput.select(); }, 100);
 
     const confirmBtn = document.getElementById('zordname-confirm');
+    confirmBtn.textContent = t('confirm');
     const onConfirm = () => {
         confirmBtn.removeEventListener('click', onConfirm);
         nameInput.removeEventListener('keydown', onEnter);
         const newName = nameInput.value.trim();
-        if (newName) zord.nickname = newName.slice(0, 16);
+        if (newName && newName !== zildName(zord)) zord.nickname = newName.slice(0, 16);
         document.getElementById('zordname-overlay').style.display = 'none';
         renderZordList();
     };
@@ -6087,6 +6128,7 @@ function renderWorldMap() {
     });
 
     // Draw regions
+    const labels = [];
     regions.forEach(a => {
         const discovered = discoveredAreas.has(a.id);
         const isCurrent = state.location === a.id;
@@ -6118,16 +6160,18 @@ function renderWorldMap() {
             c.strokeRect(a.x - 2, a.y - 2, a.w + 4, a.h + 4);
         }
 
-        // Name label
-        if (discovered) {
+        // Name label, drawn after all the areas so nothing covers it
+        if (discovered) labels.push(() => {
             c.font = `${a.w > 60 ? '6' : '5'}px "Press Start 2P", monospace`;
             c.textAlign = 'center'; c.textBaseline = 'top';
+            // The arena sits between two others, so its name goes above it
+            const labelY = a.id === 'zordarena' ? a.y - 9 : a.y + a.h + 2;
             // Shadow
             c.fillStyle = '#000';
-            c.fillText(a.name, a.x + a.w / 2 + 1, a.y + a.h + 3);
+            c.fillText(tx(a.name), a.x + a.w / 2 + 1, labelY + 1);
             c.fillStyle = isCurrent ? '#f5c842' : '#aaa';
-            c.fillText(a.name, a.x + a.w / 2, a.y + a.h + 2);
-        }
+            c.fillText(tx(a.name), a.x + a.w / 2, labelY);
+        });
 
         // Player marker (blinking)
         if (isCurrent && Math.floor(Date.now() / 400) % 2 === 0) {
@@ -6141,18 +6185,20 @@ function renderWorldMap() {
         }
     });
 
+    labels.forEach(draw => draw());
+
     // Title banner
     c.fillStyle = 'rgba(0,0,0,0.7)';
     c.fillRect(0, 0, W, 18);
     c.fillStyle = '#f5c842';
     c.font = '8px "Press Start 2P", monospace';
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText('LOGIC  LAND  -  WORLD  MAP', W / 2, 9);
+    c.fillText(tx('LOGIC LAND - WORLD MAP'), W / 2, 9);
 
     // Legend
     const legendEl = document.getElementById('worldmap-legend');
     const disc = regions.filter(a => discoveredAreas.has(a.id)).length;
-    legendEl.textContent = `Areas: ${disc}/${regions.length} | [M] Close`;
+    legendEl.textContent = `${tx('Areas')}: ${disc}/${regions.length} | [M] ${t('close')}`;
 }
 
 // ============================================================
@@ -6301,7 +6347,7 @@ document.addEventListener('keydown', (e) => {
     if ((e.key.toLowerCase() === 'k' && keys['b']) || (e.key.toLowerCase() === 'b' && keys['k'])) {
         window._touchHidden = !window._touchHidden;
         const toggleEl = document.getElementById('touch-toggle');
-        if (toggleEl) toggleEl.textContent = window._touchHidden ? 'SHOW' : 'CTRL';
+        if (toggleEl) toggleEl.textContent = window._touchHidden ? tx('SHOW') : tx('CTRL');
         e.preventDefault();
         return;
     }
@@ -6589,7 +6635,7 @@ function tryInteract() {
 }
 
 function readSign(row, col) {
-    let text = 'A weathered sign.';
+    let text = tx('A weathered sign.');
     if (state.location === 'cave') text = SIGN_TEXTS.cave;
     else if (state.location === 'forest') {
         if (col < COLS / 2) text = SIGN_TEXTS.forest_left;
@@ -6606,7 +6652,7 @@ function readSign(row, col) {
         else text = SIGN_TEXTS.mtn_deep;
     } else if (state.location.startsWith('peak_')) {
         const floorNum = parseInt(state.location.split('_')[1]);
-        text = PEAK_FLOORS[floorNum - 1].name;
+        text = tx(PEAK_FLOORS[floorNum - 1].name);
     } else if (state.location === 'beach') {
         if (col <= 4 && row >= 6) text = SIGN_TEXTS.beach_ferry;
         else if (col > 15 && row < 8) text = SIGN_TEXTS.beach_dock;
@@ -6623,7 +6669,7 @@ function readSign(row, col) {
         else text = SIGN_TEXTS.arena_exit;
     } else if (state.location.startsWith('temple_')) {
         const floorNum = parseInt(state.location.split('_')[1]);
-        text = TEMPLE_FLOORS[floorNum - 1].name;
+        text = tx(TEMPLE_FLOORS[floorNum - 1].name);
     }
     showDialogue('\u{1FAA7}', t('readSign'), t(text));
 }
@@ -6661,21 +6707,21 @@ function checkTransition() {
 function doTransition(t) {
     // Check forest lock
     if (t.target === 'forest' && (state.zonesCleared || 0) < 3) {
-        showDialogue('\u{1F6AB}', 'Blocked', `The forest is too dangerous! Defeat at least 3 enemies first. (${state.zonesCleared || 0}/3)`);
+        showDialogue('\u{1F6AB}', tx('Blocked'), `${tx('The forest is too dangerous! Defeat at least 3 enemies first.')} (${state.zonesCleared || 0}/3)`);
         state.playerCol -= (state.facing === 'right' ? 1 : state.facing === 'left' ? -1 : 0);
         state.playerRow -= (state.facing === 'down' ? 1 : state.facing === 'up' ? -1 : 0);
         return;
     }
     // Check temple lock - must defeat Logic Lord
     if (t.target === 'temple_1' && !state.defeatedEnemies.includes('Logic Lord')) {
-        showDialogue('\u{1F3DB}\uFE0F', 'Temple Sealed', 'The ancient doors are sealed. Only one who has defeated the Logic Lord may enter.');
+        showDialogue('\u{1F3DB}\uFE0F', tx('Temple Sealed'), tx('The ancient doors are sealed. Only one who has defeated the Logic Lord may enter.'));
         state.playerCol -= (state.facing === 'right' ? 1 : state.facing === 'left' ? -1 : 0);
         state.playerRow -= (state.facing === 'down' ? 1 : state.facing === 'up' ? -1 : 0);
         return;
     }
     // Check peak climb lock - must defeat Crystal Yeti
     if (t.target === 'peak_1' && !state.defeatedEnemies.includes('Crystal Yeti')) {
-        showDialogue('\u{26F0}\uFE0F', 'Path Blocked', 'The mountain pass is sealed by ice. Only one who has defeated the Crystal Yeti may ascend.');
+        showDialogue('\u{26F0}\uFE0F', tx('Path Blocked'), tx('The mountain pass is sealed by ice. Only one who has defeated the Crystal Yeti may ascend.'));
         state.playerCol -= (state.facing === 'right' ? 1 : state.facing === 'left' ? -1 : 0);
         state.playerRow -= (state.facing === 'down' ? 1 : state.facing === 'up' ? -1 : 0);
         return;
@@ -6812,7 +6858,7 @@ function showZordTamerMenu(npc) {
     const cages = state.inventory.zordcage || 0;
     const buyBtn = document.createElement('button');
     buyBtn.className = 'btn btn-choice';
-    buyBtn.textContent = `Buy ZildCage (20 rubies) [You have: ${cages}]`;
+    buyBtn.textContent = `${tx('Buy ZildCage (20 rubies)')} [${tx('You have')}: ${cages}]`;
     buyBtn.addEventListener('click', () => {
         if (state.rubies >= 20) {
             state.rubies -= 20;
@@ -6828,7 +6874,7 @@ function showZordTamerMenu(npc) {
     // Heal player
     const healBtn = document.createElement('button');
     healBtn.className = 'btn btn-choice';
-    healBtn.textContent = `Heal me to full HP (free)`;
+    healBtn.textContent = tx('Heal me to full HP (free)');
     healBtn.addEventListener('click', () => {
         state.hp = state.maxHp;
         updateHUD();
@@ -6849,15 +6895,15 @@ function showZordTamerMenu(npc) {
         const hasMore = ((idx + 1) % npc.dialogue.length) !== 0;
         document.getElementById('dialogue-text').textContent = line;
         choicesEl.innerHTML = hasMore
-            ? '<span style="color:var(--text-dim);font-size:9px">[Space] ...</span>'
-            : `<span style="color:var(--text-dim);font-size:9px">[Space] ${t('close')}</span>`;
+            ? `<span style="color:var(--text-dim);font-size:9px">[${tx('Space')}] ...</span>`
+            : `<span style="color:var(--text-dim);font-size:9px">[${tx('Space')}] ${t('close')}</span>`;
     });
     choicesEl.appendChild(chatBtn);
 
     // View ZildList
     const listBtn = document.createElement('button');
     listBtn.className = 'btn btn-choice';
-    listBtn.textContent = `View ZildList (${state.zordList.length} caught)`;
+    listBtn.textContent = `${tx('View ZildList')} (${state.zordList.length})`;
     listBtn.addEventListener('click', () => {
         hideDialogue();
         showZordList();
@@ -6885,8 +6931,8 @@ function advanceDialogue() {
             const hasMore = ((idx + 1) % npc.dialogue.length) !== 0;
             document.getElementById('dialogue-text').textContent = line;
             document.getElementById('dialogue-choices').innerHTML = hasMore
-                ? '<span style="color:var(--text-dim);font-size:9px;animation:fadeIn 0.5s ease infinite alternate">[Space] ...</span>'
-                : `<span style="color:var(--text-dim);font-size:9px">[Space] ${t('close')}</span>`;
+                ? `<span style="color:var(--text-dim);font-size:9px;animation:fadeIn 0.5s ease infinite alternate">[${tx('Space')}] ...</span>`
+                : `<span style="color:var(--text-dim);font-size:9px">[${tx('Space')}] ${t('close')}</span>`;
         }
     } else {
         hideDialogue();
@@ -6905,9 +6951,9 @@ function showDialogue(portrait, speaker, text, hasMore) {
 
     const choicesEl = document.getElementById('dialogue-choices');
     if (hasMore) {
-        choicesEl.innerHTML = '<span style="color:var(--text-dim);font-size:9px;animation:fadeIn 0.5s ease infinite alternate">[Space] ...</span>';
+        choicesEl.innerHTML = `<span style="color:var(--text-dim);font-size:9px;animation:fadeIn 0.5s ease infinite alternate">[${tx('Space')}] ...</span>`;
     } else {
-        choicesEl.innerHTML = `<span style="color:var(--text-dim);font-size:9px">[Space] ${t('close')}</span>`;
+        choicesEl.innerHTML = `<span style="color:var(--text-dim);font-size:9px">[${tx('Space')}] ${t('close')}</span>`;
     }
 }
 
@@ -6923,7 +6969,7 @@ function hideDialogue() {
 // ============================================================
 function openStore() {
     state.paused = true;
-    document.getElementById('store-title').textContent = state.location === 'island' ? 'Frugalway' : 'Logic Land General Store';
+    document.getElementById('store-title').textContent = tx(state.location === 'island' ? 'Frugalway' : 'Logic Land General Store');
     showScreen('store');
     renderStore();
 }
@@ -6948,9 +6994,9 @@ function renderStore() {
                 <span class="store-item-name">${item.icon} ${getItemName(item.id)}</span>
                 <span class="store-item-desc">${getItemDesc(item.id)}</span>
             </div>
-            <span class="store-item-price">${item.price}r</span>
+            <span class="store-item-price">${tx('{n}r', { n: item.price })}</span>
             <span style="font-size:8px;color:${remaining > 0 ? 'var(--text-dim)' : 'var(--accent)'};margin-right:8px;">
-                ${remaining > 0 ? 'x' + remaining : 'SOLD OUT'}
+                ${remaining > 0 ? 'x' + remaining : tx('SOLD OUT')}
             </span>
         `;
         const btn = document.createElement('button');
@@ -7007,12 +7053,12 @@ function renderBuild() {
         const reqText = Object.entries(recipe.requires).map(([item, qty]) => {
             const have = state.inventory[item] || 0;
             const color = have >= qty ? 'var(--success)' : 'var(--accent)';
-            return `<span style="color:${color}">${item}: ${have}/${qty}</span>`;
+            return `<span style="color:${color}">${getItemName(item)}: ${have}/${qty}</span>`;
         }).join(', ');
 
         div.innerHTML = `<div>
-            <span class="build-option-name">${recipe.sprite} ${recipe.name}</span><br>
-            <span style="font-size:8px;color:var(--text-dim)">${recipe.desc}</span><br>
+            <span class="build-option-name">${recipe.sprite} ${tx(recipe.name)}</span><br>
+            <span style="font-size:8px;color:var(--text-dim)">${tx(recipe.desc)}</span><br>
             <span class="build-option-req">${reqText}</span>
         </div>`;
 
@@ -7036,7 +7082,7 @@ function renderBuild() {
     const preview = document.getElementById('build-preview');
     if (state.builtItems.length > 0) {
         const built = BUILD_RECIPES.filter(r => state.builtItems.includes(r.id));
-        preview.innerHTML = '<br>Your builds: ' + built.map(r => r.sprite + ' ' + r.name).join(' | ');
+        preview.innerHTML = `<br>${tx('Your builds:')} ` + built.map(r => r.sprite + ' ' + tx(r.name)).join(' | ');
     } else {
         preview.innerHTML = t('buildingMaterials');
     }
@@ -7073,13 +7119,13 @@ function openArenaBattle() {
     content.innerHTML = '';
 
     if (state.zordList.length === 0) {
-        content.innerHTML = '<div style="font-size:9px;color:var(--text-dim);padding:16px;text-align:center;line-height:2.2;">You need at least 1 Zild to battle in the Arena!<br>Catch Zilds in the wild using ZildCages.</div>';
+        content.innerHTML = '<div style="font-size:9px;color:var(--text-dim);padding:16px;text-align:center;line-height:2.2;">' + tx('You need at least 1 Zild to battle in the Arena!') + '<br>' + tx('Catch Zilds in the wild using ZildCages.') + '</div>';
         return;
     }
 
     const benchInfo = document.createElement('div');
     benchInfo.style.cssText = 'font-size:8px;color:var(--text-dim);margin-bottom:12px;';
-    benchInfo.textContent = `Your bench: ${state.zordBench.length} Zild(s) ready`;
+    benchInfo.textContent = tx('Zilds ready on your bench: {n}', { n: state.zordBench.length });
     content.appendChild(benchInfo);
 
     ARENA_TRAINERS.forEach((trainer, ti) => {
@@ -7089,13 +7135,13 @@ function openArenaBattle() {
         const hasEnoughZords = state.zordBench.filter(i => state.zordList[i] && state.zordList[i].currentHp > 0).length >= trainer.minZords;
 
         div.innerHTML = `<div class="arena-trainer-info">
-            <span class="arena-trainer-name">${trainer.sprite} ${escapeHtml(trainer.name)} ${defeated ? '<span style="color:var(--success)">[DEFEATED]</span>' : ''}</span>
-            <span class="arena-trainer-desc">Zilds: ${trainer.zords.length} | Reward: ${trainer.reward} rubies | Need ${trainer.minZords}+ bench Zilds</span>
+            <span class="arena-trainer-name">${trainer.sprite} ${escapeHtml(tx(trainer.name))} ${defeated ? `<span style="color:var(--success)">[${tx('DEFEATED')}]</span>` : ''}</span>
+            <span class="arena-trainer-desc">${tx('Zilds')}: ${trainer.zords.length} | ${tx('Reward: {n} rubies', { n: trainer.reward })} | ${tx('Need {n}+ bench Zilds', { n: trainer.minZords })}</span>
         </div>`;
 
         const btn = document.createElement('button');
         btn.className = 'btn btn-primary';
-        btn.textContent = defeated ? 'Rematch' : 'Challenge';
+        btn.textContent = defeated ? tx('Rematch') : tx('Challenge');
         btn.disabled = !hasEnoughZords;
         btn.style.opacity = hasEnoughZords ? '1' : '0.4';
         btn.addEventListener('click', () => startArenaMatch(ti));
@@ -7111,6 +7157,7 @@ function startArenaMatch(trainerIndex) {
         ...z,
         currentHp: z.maxHp,
         power: { ...z.power },
+        fromTrainer: true, // its nickname is ours, so it gets translated
         xp: 0
     }));
 
@@ -7144,7 +7191,7 @@ function continueArenaAfterQuiz() {
     // Show trainer dialogue then Zild picker
     showScreen('zordbattle');
     const logEl = document.getElementById('zb-log');
-    logEl.innerHTML = `<div class="zb-log-line">${trainer.sprite} ${escapeHtml(trainer.name)}: "${escapeHtml(trainer.dialogue)}"</div>`;
+    logEl.innerHTML = `<div class="zb-log-line">${trainer.sprite} ${escapeHtml(tx(trainer.name))}: "${escapeHtml(tx(trainer.dialogue))}"</div>`;
     const pCanvasArena = document.getElementById('zb-player-sprite');
     if (pCanvasArena) { const pc = pCanvasArena.getContext('2d'); pc.clearRect(0, 0, pCanvasArena.width, pCanvasArena.height); }
     document.getElementById('zb-player-name-tag').textContent = '...';
@@ -7164,7 +7211,7 @@ function continueArenaAfterQuiz() {
         drawBattleEnemy(ec, 60, 65, { name: ez.species || ez.nickname, element: ez.element }, 0);
         ec.restore();
     }
-    document.getElementById('zb-enemy-name-tag').textContent = ez.nickname;
+    document.getElementById('zb-enemy-name-tag').textContent = zildName(ez);
     document.getElementById('zb-enemy-level-tag').textContent = `:L${ez.level}`;
     document.getElementById('zb-enemy-hp-bar').style.width = '100%';
     document.getElementById('zb-enemy-hp-bar').className = 'zb-hp-fill';
@@ -7180,7 +7227,7 @@ function continueArenaAfterQuiz() {
         const el = ELEMENTS[z.element];
         const btn = document.createElement('button');
         btn.className = 'btn btn-choice';
-        btn.innerHTML = `${zordSpriteHTML(z.species||z.nickname, z.element, 24)} ${escapeHtml(z.nickname)} Lv.${z.level} <span style="color:${el.color}">${el.icon}${el.name}</span> HP:${z.currentHp}/${z.maxHp}`;
+        btn.innerHTML = `${zordSpriteHTML(z.species||z.nickname, z.element, 24)} ${escapeHtml(zildName(z))} Lv.${z.level} <span style="color:${el.color}">${el.icon}${tx(el.name)}</span> HP:${z.currentHp}/${z.maxHp}`;
         btn.addEventListener('click', () => startArenaZordBattle(idx));
         actionsEl.appendChild(btn);
     });
@@ -7202,7 +7249,7 @@ function startArenaZordBattle(playerZordIdx) {
         playerZordIdx: playerZordIdx,
         enemyZord: ez,
         turn: 'player',
-        log: [`${escapeHtml(playerZord.nickname)} vs ${escapeHtml(ez.nickname)}!`],
+        log: [`${escapeHtml(zildName(playerZord))} ${tx('vs')} ${escapeHtml(zildName(ez))}!`],
         over: false,
         isArena: true,
         _frame: 0
@@ -7233,7 +7280,7 @@ function arenaZordBattleEnd(victory) {
         if (state._arenaEnemyIdx < enemyZords.length) {
             // Next enemy Zild
             const nextEz = enemyZords[state._arenaEnemyIdx];
-            zordBattle.log.push(`${trainer.sprite} ${escapeHtml(trainer.name)} sends out ${escapeHtml(nextEz.nickname)}!`);
+            zordBattle.log.push(`${trainer.sprite} ${tx('{trainer} sends out {name}!', { trainer: escapeHtml(tx(trainer.name)), name: escapeHtml(zildName(nextEz)) })}`);
 
             const continueBtn = document.createElement('button');
             continueBtn.className = 'btn btn-primary';
@@ -7242,7 +7289,7 @@ function arenaZordBattleEnd(victory) {
                 zordBattle.enemyZord = nextEz;
                 zordBattle.turn = 'player';
                 zordBattle.over = false;
-                zordBattle.log.push(`${escapeHtml(zordBattle.playerZord.nickname)} vs ${escapeHtml(nextEz.nickname)}!`);
+                zordBattle.log.push(`${escapeHtml(zildName(zordBattle.playerZord))} ${tx('vs')} ${escapeHtml(zildName(nextEz))}!`);
                 renderZordBattle();
             });
             actionsEl.appendChild(continueBtn);
@@ -7260,7 +7307,7 @@ function arenaZordBattleEnd(victory) {
                         const el = ELEMENTS[z.element];
                         const btn = document.createElement('button');
                         btn.className = 'btn btn-choice';
-                        btn.innerHTML = `${zordSpriteHTML(z.species||z.nickname, z.element, 24)} ${escapeHtml(z.nickname)} Lv.${z.level} HP:${z.currentHp}/${z.maxHp}`;
+                        btn.innerHTML = `${zordSpriteHTML(z.species||z.nickname, z.element, 24)} ${escapeHtml(zildName(z))} Lv.${z.level} HP:${z.currentHp}/${z.maxHp}`;
                         btn.addEventListener('click', () => startArenaZordBattle(idx));
                         actionsEl.appendChild(btn);
                     });
@@ -7281,7 +7328,7 @@ function arenaZordBattleEnd(victory) {
         const xpGain = 10 + trainer.zords.length * 5;
         grantBenchXp(xpGain);
 
-        zordBattle.log.push(`You defeated ${escapeHtml(trainer.name)}! +${trainer.reward} rubies! +${xpGain} XP!`);
+        zordBattle.log.push(`${tx('You defeated {name}!', { name: escapeHtml(tx(trainer.name)) })} +${trainer.reward} ${t('rubies')}! +${xpGain} XP!`);
         renderZordBattle();
         playSound('victory');
         autoSave();
@@ -7298,7 +7345,7 @@ function arenaZordBattleEnd(victory) {
         actionsEl.appendChild(btn);
     } else {
         // Player lost
-        zordBattle.log.push(`${escapeHtml(trainer.name)} wins... Better luck next time!`);
+        zordBattle.log.push(tx('{name} wins... Better luck next time!', { name: escapeHtml(tx(trainer.name)) }));
         renderZordBattle();
         playSound('defeat');
 
@@ -7326,7 +7373,7 @@ function openZordHospital() {
     content.innerHTML = '';
 
     if (state.zordList.length === 0) {
-        content.innerHTML = '<div style="font-size:9px;color:var(--text-dim);padding:16px;text-align:center;line-height:2.2;">You have no Zilds yet!<br>Catch Zilds in the wild using ZildCages.</div>';
+        content.innerHTML = '<div style="font-size:9px;color:var(--text-dim);padding:16px;text-align:center;line-height:2.2;">' + tx('You have no Zilds yet!') + '<br>' + tx('Catch Zilds in the wild using ZildCages.') + '</div>';
         return;
     }
 
@@ -7335,7 +7382,7 @@ function openZordHospital() {
     healAllBtn.className = 'btn btn-primary';
     healAllBtn.style.marginBottom = '12px';
     const injured = state.zordList.filter(z => z.currentHp < z.maxHp).length;
-    healAllBtn.textContent = `Heal All Zilds (${injured} injured) - FREE`;
+    healAllBtn.textContent = tx('Heal All Zilds ({n} injured) - FREE', { n: injured });
     healAllBtn.disabled = injured === 0;
     healAllBtn.style.opacity = injured > 0 ? '1' : '0.4';
     healAllBtn.addEventListener('click', () => {
@@ -7358,8 +7405,8 @@ function openZordHospital() {
         const div = document.createElement('div');
         div.className = 'arena-zord-card';
         div.innerHTML = `<div>
-            ${zordSpriteHTML(z.species||z.nickname, z.element, 24)} <strong style="color:var(--gold)">${escapeHtml(z.nickname)}</strong>
-            <span style="font-size:8px;color:var(--text-dim)">Lv.${z.level} ${escapeHtml(z.species)}</span>
+            ${zordSpriteHTML(z.species||z.nickname, z.element, 24)} <strong style="color:var(--gold)">${escapeHtml(zildName(z))}</strong>
+            <span style="font-size:8px;color:var(--text-dim)">Lv.${z.level} ${escapeHtml(tx(z.species))}</span>
             <span style="font-size:8px;color:${el.color}">${el.icon}</span>
         </div>
         <div>
@@ -7371,7 +7418,7 @@ function openZordHospital() {
             const healBtn = document.createElement('button');
             healBtn.className = 'btn btn-primary';
             healBtn.style.cssText = 'font-size:7px;padding:5px 10px;';
-            healBtn.textContent = t('healAll').split(' ')[0];
+            healBtn.textContent = tx('Heal');
             healBtn.addEventListener('click', () => {
                 z.currentHp = z.maxHp;
                 playSound('gem');
@@ -7394,7 +7441,7 @@ function openZordSpa() {
     content.innerHTML = '';
 
     if (state.zordList.length === 0) {
-        content.innerHTML = '<div style="font-size:9px;color:var(--text-dim);padding:16px;text-align:center;line-height:2.2;">You have no Zilds yet!<br>Catch Zilds in the wild using ZildCages.</div>';
+        content.innerHTML = '<div style="font-size:9px;color:var(--text-dim);padding:16px;text-align:center;line-height:2.2;">' + tx('You have no Zilds yet!') + '<br>' + tx('Catch Zilds in the wild using ZildCages.') + '</div>';
         return;
     }
 
@@ -7412,7 +7459,7 @@ function openZordSpa() {
     const benchCount = state.zordBench.filter(i => state.zordList[i] && state.zordList[i].currentHp > 0).length;
     const trainBtn = document.createElement('button');
     trainBtn.className = 'btn btn-primary';
-    trainBtn.textContent = `Start Training (5 rubies, ${benchCount} bench Zilds)`;
+    trainBtn.textContent = tx('Start Training (5 rubies, {n} bench Zilds)', { n: benchCount });
     trainBtn.disabled = state.rubies < 5 || benchCount === 0;
     trainBtn.style.opacity = (state.rubies >= 5 && benchCount > 0) ? '1' : '0.4';
     trainBtn.addEventListener('click', () => {
@@ -7426,7 +7473,7 @@ function openZordSpa() {
     const viewTitle = document.createElement('div');
     viewTitle.className = 'arena-section-title';
     viewTitle.style.marginTop = '16px';
-    viewTitle.textContent = `All Zilds (${state.zordList.length})`;
+    viewTitle.textContent = `${tx('All Zilds')} (${state.zordList.length})`;
     content.appendChild(viewTitle);
 
     state.zordList.forEach((z, i) => {
@@ -7436,11 +7483,11 @@ function openZordSpa() {
         const div = document.createElement('div');
         div.className = 'arena-zord-card';
         div.innerHTML = `<div style="flex:1;">
-            ${zordSpriteHTML(z.species||z.nickname, z.element, 24)} <strong style="color:var(--gold)">${escapeHtml(z.nickname)}</strong>
-            <span style="font-size:8px;color:var(--text-dim)">Lv.${z.level} ${escapeHtml(z.species)}</span>
-            <span style="font-size:8px;color:${el.color}">${el.icon}${el.name}</span>
+            ${zordSpriteHTML(z.species||z.nickname, z.element, 24)} <strong style="color:var(--gold)">${escapeHtml(zildName(z))}</strong>
+            <span style="font-size:8px;color:var(--text-dim)">Lv.${z.level} ${escapeHtml(tx(z.species))}</span>
+            <span style="font-size:8px;color:${el.color}">${el.icon}${tx(el.name)}</span>
             <span style="font-size:7px;color:var(--text-dim)">ATK:${z.attack} | XP:${z.xp}/${getZordXpNeeded(z)}</span>
-            ${onBench ? '<span style="font-size:7px;color:var(--success);margin-left:6px;">[BENCH]</span>' : ''}
+            ${onBench ? `<span style="font-size:7px;color:var(--success);margin-left:6px;">[${tx('ON BENCH')}]</span>` : ''}
         </div>
         <div>
             <span style="font-size:8px;">HP:${z.currentHp}/${z.maxHp}</span>
@@ -7458,7 +7505,7 @@ function openZordSpa() {
                 openZordSpa();
             });
         } else {
-            benchBtn.textContent = state.zordBench.length < 3 ? 'Add to Bench' : 'Bench Full';
+            benchBtn.textContent = state.zordBench.length < 3 ? tx('Add to Bench') : tx('Bench Full');
             benchBtn.disabled = state.zordBench.length >= 3;
             benchBtn.style.opacity = state.zordBench.length < 3 ? '1' : '0.4';
             benchBtn.addEventListener('click', () => {
@@ -7797,16 +7844,16 @@ function drawHouseInterior() {
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     ctx.fillStyle = '#f5c842';
-    ctx.fillText(interior.name, 8, 12);
+    ctx.fillText(tx(interior.name), 8, 12);
     ctx.textAlign = 'right';
     ctx.fillStyle = '#8888aa';
-    ctx.fillText('Space: Search | Esc: Exit', CANVAS_W - 8, 12);
+    ctx.fillText(tx('Space: Search | Esc: Exit'), CANVAS_W - 8, 12);
 
     // Runes found counter
     const found = (state.collectedRunes || []).length;
     ctx.textAlign = 'center';
     ctx.fillStyle = '#4ecca3';
-    ctx.fillText(`Runes: ${found}/${LOGIC_RUNES.length}`, CANVAS_W / 2, 12);
+    ctx.fillText(`${tx('Runes')}: ${found}/${LOGIC_RUNES.length}`, CANVAS_W / 2, 12);
 }
 
 let _lastHouseMove = 0;
@@ -7857,7 +7904,7 @@ function searchHouseSpot() {
             const spot = interior.searchSpots.find(s => s.row === r && s.col === c && !s.searched);
             if (spot) {
                 if (state.collectedRunes && state.collectedRunes.includes(spot.runeId)) {
-                    showDialogue('\u{1F50D}', 'Search', 'You already collected this rune.');
+                    showDialogue('\u{1F50D}', tx('Search'), tx('You already collected this rune.'));
                     return;
                 }
                 // Show a quiz question before granting the rune
@@ -7867,7 +7914,7 @@ function searchHouseSpot() {
             }
         }
     }
-    showDialogue('\u{1F50D}', 'Search', 'Nothing to find here.');
+    showDialogue('\u{1F50D}', tx('Search'), tx('Nothing to find here.'));
 }
 
 // Rune-specific quiz questions
@@ -8036,8 +8083,8 @@ function showFerryMenu(npc) {
 
     const isOnIsland = state.location === 'island';
     document.getElementById('dialogue-text').textContent = isOnIsland
-        ? 'Ready to head back to Coral Cove Beach?'
-        : 'Ahoy! Want to take the ferry to the mysterious island?';
+        ? tx('Ready to head back to Coral Cove Beach?')
+        : tx('Ahoy! Want to take the ferry to the mysterious island?');
 
     const choicesEl = document.getElementById('dialogue-choices');
     choicesEl.innerHTML = '';
@@ -8045,7 +8092,7 @@ function showFerryMenu(npc) {
     const goBtn = document.createElement('button');
     goBtn.className = 'btn btn-choice';
     goBtn.style.borderColor = 'var(--gold)';
-    goBtn.textContent = isOnIsland ? 'Sail to Beach' : 'Sail to the Island!';
+    goBtn.textContent = isOnIsland ? tx('Sail to Beach') : tx('Sail to the Island!');
     goBtn.addEventListener('click', () => {
         hideDialogue();
         const destination = isOnIsland ? 'beach' : 'island';
@@ -8065,8 +8112,8 @@ function showFerryMenu(npc) {
         const hasMore = ((idx + 1) % npc.dialogue.length) !== 0;
         document.getElementById('dialogue-text').textContent = line;
         choicesEl.innerHTML = hasMore
-            ? '<span style="color:var(--text-dim);font-size:9px">[Space] ...</span>'
-            : `<span style="color:var(--text-dim);font-size:9px">[Space] ${t('close')}</span>`;
+            ? `<span style="color:var(--text-dim);font-size:9px">[${tx('Space')}] ...</span>`
+            : `<span style="color:var(--text-dim);font-size:9px">[${tx('Space')}] ${t('close')}</span>`;
     });
     choicesEl.appendChild(chatBtn);
 
@@ -8085,7 +8132,7 @@ function startFerryRide(destination) {
     canvas.width = W; canvas.height = H;
 
     const textEl = document.getElementById('ferry-text');
-    textEl.textContent = destination === 'island' ? 'Sailing to Mystery Island...' : 'Sailing back to Coral Cove...';
+    textEl.textContent = destination === 'island' ? tx('Sailing to Mystery Island...') : tx('Sailing back to Coral Cove...');
 
     let frame = 0;
     const duration = 600; // 10 seconds at 60fps
@@ -8364,8 +8411,8 @@ function showChallengeMasterMenu(npc) {
         const hasMore = ((idx + 1) % npc.dialogue.length) !== 0;
         document.getElementById('dialogue-text').textContent = line;
         choicesEl.innerHTML = hasMore
-            ? '<span style="color:var(--text-dim);font-size:9px">[Space] ...</span>'
-            : `<span style="color:var(--text-dim);font-size:9px">[Space] ${t('close')}</span>`;
+            ? `<span style="color:var(--text-dim);font-size:9px">[${tx('Space')}] ...</span>`
+            : `<span style="color:var(--text-dim);font-size:9px">[${tx('Space')}] ${t('close')}</span>`;
     });
     choicesEl.appendChild(chatBtn);
 
@@ -9478,7 +9525,7 @@ function showCatchQuiz(enemy, b) {
 
     const header = document.createElement('div');
     header.style.cssText = 'color:var(--gold);font-size:10px;margin-bottom:12px;text-align:center;';
-    header.textContent = tx('Answer correctly to catch {name}!', { name: enemy.name });
+    header.textContent = tx('Answer correctly to catch {name}!', { name: tx(enemy.name) });
     box.appendChild(header);
 
     const qText = document.createElement('div');
@@ -9580,7 +9627,7 @@ function showCatchQuiz(enemy, b) {
                                 btn2.classList.add('incorrect');
                                 const fb2 = document.createElement('div');
                                 fb2.style.cssText = 'color:var(--accent);font-size:10px;margin-top:10px;text-align:center;';
-                                fb2.textContent = tx('{name} broke free!', { name: enemy.name });
+                                fb2.textContent = tx('{name} broke free!', { name: tx(enemy.name) });
                                 box.appendChild(fb2);
                                 playSound('hurt');
                                 setTimeout(() => {
@@ -9588,7 +9635,7 @@ function showCatchQuiz(enemy, b) {
                                     b.over = false;
                                     b.cageThrown = false;
                                     b.pendingCatch = null;
-                                    b.damageNums.push({ x: b.ex, y: b.ey - 40, text: 'BROKE FREE!', color: '#e94560', life: 50 });
+                                    b.damageNums.push({ x: b.ex, y: b.ey - 40, text: tx('BROKE FREE!'), color: '#e94560', life: 50 });
                                     if (battle && !battle.running) { battle.running = true; battleLoop(); }
                                 }, 1500);
                             }
@@ -9617,9 +9664,9 @@ function completeCatch(enemy, b) {
     const spriteCtx = spriteCanvas.getContext('2d');
     spriteCtx.clearRect(0, 0, spriteCanvas.width, spriteCanvas.height);
     drawBattleEnemy(spriteCtx, 60, 65, { name: enemy.name, element: enemy.element }, 0);
-    document.getElementById('zordname-species').textContent = enemy.name;
+    document.getElementById('zordname-species').textContent = tx(enemy.name);
     const nameInput = document.getElementById('zordname-input');
-    nameInput.value = enemy.name;
+    nameInput.value = tx(enemy.name);
     document.getElementById('zordname-overlay').style.display = 'flex';
     console.log('[CATCH] Naming overlay shown');
     setTimeout(() => { nameInput.focus(); nameInput.select(); }, 100);
@@ -9627,13 +9674,15 @@ function completeCatch(enemy, b) {
     // Remove any stale listeners before adding new ones
     const confirmBtn = document.getElementById('zordname-confirm');
     const newConfirmBtn = confirmBtn.cloneNode(true);
+    newConfirmBtn.textContent = t('confirm');
     confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
 
     const onConfirm = () => {
         console.log('[CATCH] Confirm clicked');
         newConfirmBtn.removeEventListener('click', onConfirm);
         nameInput.removeEventListener('keydown', onEnter);
-        const nickname = (nameInput.value.trim() || enemy.name).slice(0, 16);
+        const typed = nameInput.value.trim();
+        const nickname = !typed || typed === tx(enemy.name) ? enemy.name : typed.slice(0, 16); // unchanged name: keep it translatable
         document.getElementById('zordname-overlay').style.display = 'none';
 
         state.zordList.push({
@@ -9664,7 +9713,7 @@ function completeCatch(enemy, b) {
         const resultEl = document.getElementById('battle-result');
         const textEl = document.getElementById('battle-result-text');
         resultEl.style.display = 'flex';
-        textEl.innerHTML = `${escapeHtml(b.pendingCatch.species)} caught!<br><br>Named: <span style="color:var(--gold)">${escapeHtml(nickname)}</span><br>+${b.pendingCatch.rubies} rubies`;
+        textEl.innerHTML = `${escapeHtml(tx('{name} caught!', { name: tx(b.pendingCatch.species) }))}<br><br>${tx('Named:')} <span style="color:var(--gold)">${escapeHtml(zildName({ nickname, species: b.pendingCatch.species }))}</span><br>+${b.pendingCatch.rubies} ${t('rubies')}`;
         document.getElementById('battle-result-btn').textContent = t('continue');
         document.getElementById('battle-result-btn').onclick = () => {
             console.log('[CATCH] Continue clicked, returning to game');
@@ -10136,17 +10185,17 @@ function startBattle() {
 
     // Controls hint with highlighted Deploy/Catch actions
     const ctrls = document.getElementById('battle-controls-text');
-    let hint = '<span class="kbd" style="color:#8888aa">WASD: Move | Space: Attack</span>';
-    if (hasShield()) hint += ' <span class="kbd" style="color:#8888aa">| Shift: Block</span>';
-    if ((state.inventory.potion || 0) > 0) hint += ` <span style="color:#4ecca3"><span class="kbd">| [P] </span>Potion x${state.inventory.potion}</span>`;
-    if ((state.inventory.zordcage || 0) > 0) hint += ` <span style="color:#f5c842;font-size:10px"><span class="kbd">| [C] </span>Catch Zild (x${state.inventory.zordcage})</span>`;
-    if (state.zordBench.length > 0) hint += ` <span class="kbd" style="color:#e94560;font-size:10px">| [D] Deploy Zild</span>`;
+    let hint = `<span class="kbd" style="color:#8888aa">${tx('WASD: Move | Space: Attack')}</span>`;
+    if (hasShield()) hint += ` <span class="kbd" style="color:#8888aa">| ${tx('Shift: Block')}</span>`;
+    if ((state.inventory.potion || 0) > 0) hint += ` <span style="color:#4ecca3"><span class="kbd">| [P] </span>${tx('Potion')} x${state.inventory.potion}</span>`;
+    if ((state.inventory.zordcage || 0) > 0) hint += ` <span style="color:#f5c842;font-size:10px"><span class="kbd">| [C] </span>${tx('Catch Zild')} (x${state.inventory.zordcage})</span>`;
+    if (state.zordBench.length > 0) hint += ` <span class="kbd" style="color:#e94560;font-size:10px">| [D] ${tx('Deploy Zild')}</span>`;
     ctrls.innerHTML = hint;
 
     // HUD
     document.getElementById('battle-hud-name').textContent = state.name;
-    document.getElementById('battle-enemy-name').textContent = enemy.name;
-    document.getElementById('battle-hud-info').textContent = `${weapon.name} | Quiz Bonus: +${state.quizCorrect}`;
+    document.getElementById('battle-enemy-name').textContent = tx(enemy.name);
+    document.getElementById('battle-hud-info').textContent = `${tx(weapon.name)} | ${tx('Quiz Bonus')}: +${state.quizCorrect}`;
     document.getElementById('battle-result').style.display = 'none';
 
     updateBattleHUD();
@@ -10198,7 +10247,7 @@ function attemptEscape(b) {
     } else {
         // Failed - door is now blocked
         b.escapeDoorBlocked = true;
-        b.damageNums.push({ x: b.escapeDoorX, y: b.escapeDoorY - 20, text: 'BLOCKED!', color: '#e94560', life: 60 });
+        b.damageNums.push({ x: b.escapeDoorX, y: b.escapeDoorY - 20, text: tx('BLOCKED!'), color: '#e94560', life: 60 });
         playSound('hurt');
     }
 }
@@ -10302,7 +10351,7 @@ function battleUpdate() {
         keys['c'] = false;
         const enemy = state.currentEnemy;
         if (enemy.catchRate <= 0) {
-            b.damageNums.push({ x: b.ex, y: b.ey - 40, text: 'UNCATCHABLE!', color: '#e94560', life: 50 });
+            b.damageNums.push({ x: b.ex, y: b.ey - 40, text: tx('UNCATCHABLE!'), color: '#e94560', life: 50 });
         } else {
             state.inventory.zordcage--;
             b.cageThrown = true;
@@ -10345,7 +10394,7 @@ function battleUpdate() {
                 return; // control passes to catch quiz flow
             } else {
                 b.cageThrown = false;
-                b.damageNums.push({ x: b.ex, y: b.ey - 40, text: 'Broke free!', color: '#e94560', life: 50 });
+                b.damageNums.push({ x: b.ex, y: b.ey - 40, text: tx('BROKE FREE!'), color: '#e94560', life: 50 });
                 playSound('hurt');
             }
         } else {
@@ -11688,7 +11737,7 @@ function battleRender() {
             c.fillStyle = '#4ecca3';
             c.font = '6px "Press Start 2P", monospace';
             c.textAlign = 'center';
-            c.fillText('EXIT', dx, dy - archH - 6);
+            c.fillText(tx('EXIT'), dx, dy - archH - 6);
             // Hold-to-escape progress
             if (b.escapeHold > 0) {
                 c.fillStyle = '#1a1a2e';
@@ -11928,7 +11977,7 @@ function endBattle(victory) {
         trackRubiesEarned(rubiesEarned);
         if (enemy.name === 'Arch-Logician Zephyr') stats.bossDefeated = true;
 
-        textEl.innerHTML = `${enemy.name} ${t('defeated')}<br><br>+${rubiesEarned} ${t('rubies')}<br><span style="font-size:9px;color:var(--text-dim)">(${enemy.rubies} + ${quizBonus} quiz)</span>`;
+        textEl.innerHTML = `${tx(enemy.name)} ${t('defeated')}<br><br>+${rubiesEarned} ${t('rubies')}<br><span style="font-size:9px;color:var(--text-dim)">(${enemy.rubies} + ${quizBonus} ${tx('quiz')})</span>`;
         btnEl.textContent = t('continue');
         playSound('victory');
         autoSave();
@@ -12820,7 +12869,7 @@ function drawNPCs() {
 
         // Name tag
         ctx.font = '7px "Press Start 2P", monospace';
-        const measured = ctx.measureText(npc.name);
+        const measured = ctx.measureText(getNpcName(npc.name));
         const nameWidth = measured.width + 12;
         const nx = cx - nameWidth / 2;
         const ny = npcPlacement.row * TILE - 12;
@@ -12832,7 +12881,7 @@ function drawNPCs() {
         ctx.fillStyle = '#f5c842';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(npc.name, cx, ny + 7);
+        ctx.fillText(getNpcName(npc.name), cx, ny + 7);
     });
 }
 
@@ -12976,7 +13025,7 @@ function drawCanvasHUD() {
     ctx.textAlign = 'right';
     ctx.fillStyle = '#e94560';
     ctx.font = '9px "Press Start 2P", monospace';
-    ctx.fillText(`${state.rubies} Rubies`, CANVAS_W - 8, y);
+    ctx.fillText(`${state.rubies} ${tx('Rubies')}`, CANVAS_W - 8, y);
 }
 
 function drawInteractPrompt() {
@@ -13037,7 +13086,7 @@ function showZordPicker() {
     document.getElementById('zb-log').innerHTML = `<div class="zb-log-line">${currentFainted ? t('yourZordFainted') : t('chooseZord')}</div>`;
     const pCanvas = document.getElementById('zb-player-sprite');
     if (pCanvas) { const pc = pCanvas.getContext('2d'); pc.clearRect(0, 0, pCanvas.width, pCanvas.height); }
-    if (!isArena && !(zordBattle && currentFainted) && state.currentEnemy) document.getElementById('zb-enemy-name-tag').textContent = state.currentEnemy.name;
+    if (!isArena && !(zordBattle && currentFainted) && state.currentEnemy) document.getElementById('zb-enemy-name-tag').textContent = tx(state.currentEnemy.name);
     document.getElementById('zb-player-name-tag').textContent = '???';
     document.getElementById('zb-player-level-tag').textContent = '';
     document.getElementById('zb-player-hp-bar').style.width = '0%';
@@ -13053,7 +13102,7 @@ function showZordPicker() {
         const el = ELEMENTS[z.element];
         const btn = document.createElement('button');
         btn.className = 'btn btn-choice';
-        btn.innerHTML = `${zordSpriteHTML(z.species||z.nickname, z.element, 24)} ${escapeHtml(z.nickname)} Lv.${z.level} <span style="color:${el.color}">${el.icon}${el.name}</span> HP:${z.currentHp}/${z.maxHp}`;
+        btn.innerHTML = `${zordSpriteHTML(z.species||z.nickname, z.element, 24)} ${escapeHtml(zildName(z))} Lv.${z.level} <span style="color:${el.color}">${el.icon}${tx(el.name)}</span> HP:${z.currentHp}/${z.maxHp}`;
         btn.addEventListener('click', () => {
             if (isArena) {
                 startArenaZordBattle(idx);
@@ -13101,7 +13150,7 @@ function deployZord(zordIdx) {
         playerZordIdx: zordIdx,
         enemyZord: enemyZord,
         turn: 'player',
-        log: [`${playerZord.nickname} was deployed against ${enemy.name}!`],
+        log: [tx('{name} was deployed against {enemy}!', { name: escapeHtml(zildName(playerZord)), enemy: tx(enemy.name) })],
         over: false,
         _frame: 0
     };
@@ -13179,7 +13228,7 @@ function renderZordBattle() {
     document.querySelector('.zb-scene').style.background = getZordBattleBackground(state.location);
 
     // Enemy info (top-left box)
-    document.getElementById('zb-enemy-name-tag').textContent = ez.nickname;
+    document.getElementById('zb-enemy-name-tag').textContent = zildName(ez);
     document.getElementById('zb-enemy-level-tag').textContent = `:L${ez.level}`;
     const eHpPct = Math.max(0, (ez.currentHp / ez.maxHp) * 100);
     const eBar = document.getElementById('zb-enemy-hp-bar');
@@ -13196,7 +13245,7 @@ function renderZordBattle() {
     eCtx.restore();
 
     // Player info (bottom-right box)
-    document.getElementById('zb-player-name-tag').textContent = escapeHtml(pz.nickname);
+    document.getElementById('zb-player-name-tag').textContent = zildName(pz);
     document.getElementById('zb-player-level-tag').textContent = `:L${pz.level}`;
     const pHpPct = Math.max(0, (pz.currentHp / pz.maxHp) * 100);
     const pBar = document.getElementById('zb-player-hp-bar');
@@ -13233,13 +13282,13 @@ function renderZordBattle() {
         actionsEl.innerHTML = '';
         const basicBtn = document.createElement('button');
         basicBtn.className = 'btn btn-choice';
-        basicBtn.textContent = `${t('attack')} (${pz.attack} dmg)`;
+        basicBtn.textContent = `${t('attack')} (${tx('{n} damage', { n: pz.attack })})`;
         basicBtn.addEventListener('click', () => zordDoTurn('attack'));
         actionsEl.appendChild(basicBtn);
 
         const pwrBtn2 = document.createElement('button');
         pwrBtn2.className = 'btn btn-choice';
-        pwrBtn2.innerHTML = `${pEl.icon} ${escapeHtml(pz.power.name)} (${pz.power.damage})`;
+        pwrBtn2.innerHTML = `${pEl.icon} ${escapeHtml(tx(pz.power.name))} (${pz.power.damage})`;
         pwrBtn2.addEventListener('click', () => zordDoTurn('power'));
         actionsEl.appendChild(pwrBtn2);
 
@@ -13273,12 +13322,12 @@ function renderZordBattle() {
         if (potions > 0 && pz.currentHp < pz.maxHp) {
             const potBtn = document.createElement('button');
             potBtn.className = 'btn btn-choice';
-            potBtn.textContent = `Potion x${potions} (Heal 30 HP)`;
+            potBtn.textContent = `${tx('Potion')} x${potions} (${tx('Heal 30 HP')})`;
             potBtn.addEventListener('click', () => {
                 state.inventory.potion--;
                 const healed = Math.min(30, pz.maxHp - pz.currentHp);
                 pz.currentHp += healed;
-                zb.log.push(`Used Potion! ${escapeHtml(pz.nickname)} healed ${healed} HP!`);
+                zb.log.push(tx('Used Potion! {name} healed {n} HP!', { name: escapeHtml(zildName(pz)), n: healed }));
                 playSound('gem');
                 // Enemy turn after using item
                 zb.turn = 'enemy';
@@ -13289,7 +13338,7 @@ function renderZordBattle() {
         } else {
             const emptyBtn = document.createElement('button');
             emptyBtn.className = 'btn btn-choice';
-            emptyBtn.textContent = potions > 0 ? 'HP is full' : 'No items';
+            emptyBtn.textContent = potions > 0 ? tx('HP is full') : tx('No items');
             emptyBtn.disabled = true;
             emptyBtn.style.opacity = '0.4';
             actionsEl.appendChild(emptyBtn);
@@ -13308,7 +13357,7 @@ function renderZordBattle() {
     runBtn.textContent = t('run');
     runBtn.addEventListener('click', () => {
         if (zb.isArena) {
-            zb.log.push('Can\'t run from an Arena battle!');
+            zb.log.push(tx('Can\'t run from an Arena battle!'));
             renderZordBattle();
         } else if (battle) {
             battle.enemyHp = zb.enemyZord.currentHp;
@@ -13336,14 +13385,14 @@ function zordDoTurn(action) {
     let playerDmg = 0;
     if (action === 'attack') {
         playerDmg = Math.max(1, pz.attack + Math.floor(Math.random() * 3) - 1);
-        zb.log.push(`${escapeHtml(pz.nickname)} attacks for ${playerDmg} damage!`);
+        zb.log.push(tx('{name} attacks for {n} damage!', { name: escapeHtml(zildName(pz)), n: playerDmg }));
     } else if (action === 'power') {
         const mult = getElementMultiplier(pz.power.element, ez.element);
         playerDmg = Math.max(1, Math.floor(pz.power.damage * mult + Math.random() * 3));
         let effText = '';
-        if (mult > 1) effText = ' Super effective!';
-        else if (mult < 1) effText = ' Not very effective...';
-        zb.log.push(`${escapeHtml(pz.nickname)} uses ${pz.power.name}! ${playerDmg} damage!${effText}`);
+        if (mult > 1) effText = ' ' + tx('Super effective!');
+        else if (mult < 1) effText = ' ' + tx('Not very effective...');
+        zb.log.push(tx('{name} uses {move}! {n} damage!', { name: escapeHtml(zildName(pz)), move: tx(pz.power.name), n: playerDmg }) + effText);
         if (mult > 1) playSound('hit');
     }
 
@@ -13351,7 +13400,7 @@ function zordDoTurn(action) {
     playSound('hit');
 
     if (ez.currentHp <= 0) {
-        zb.log.push(`${ez.nickname} was defeated!`);
+        zb.log.push(tx('{name} was defeated!', { name: zildName(ez) }));
         zb.over = true;
         zordBattleEnd(true);
         return;
@@ -13372,33 +13421,33 @@ function zordDoEnemyTurn() {
     let enemyDmg = 0;
     if (Math.random() < 0.5) {
         enemyDmg = Math.max(1, ez.attack + Math.floor(Math.random() * 3) - 1);
-        zb.log.push(`${ez.nickname} attacks for ${enemyDmg} damage!`);
+        zb.log.push(tx('{name} attacks for {n} damage!', { name: zildName(ez), n: enemyDmg }));
     } else {
         const mult = getElementMultiplier(ez.power.element, pz.element);
         enemyDmg = Math.max(1, Math.floor(ez.power.damage * mult + Math.random() * 3));
         let effText = '';
-        if (mult > 1) effText = ' Super effective!';
-        else if (mult < 1) effText = ' Not very effective...';
-        zb.log.push(`${ez.nickname} uses ${ez.power.name}! ${enemyDmg} damage!${effText}`);
+        if (mult > 1) effText = ' ' + tx('Super effective!');
+        else if (mult < 1) effText = ' ' + tx('Not very effective...');
+        zb.log.push(tx('{name} uses {move}! {n} damage!', { name: zildName(ez), move: tx(ez.power.name), n: enemyDmg }) + effText);
     }
 
     pz.currentHp = Math.max(0, pz.currentHp - enemyDmg);
     playSound('hurt');
 
     if (pz.currentHp <= 0) {
-        zb.log.push(`${escapeHtml(pz.nickname)} fainted!`);
+        zb.log.push(tx('{name} fainted!', { name: escapeHtml(zildName(pz)) }));
         console.log('[ZILD] Fainted! Bench:', state.zordBench, 'Alive:', state.zordBench.filter(i => state.zordList[i] && state.zordList[i].currentHp > 0));
         const alive = state.zordBench.filter(i => {
             const z = state.zordList[i];
             return z && z.currentHp > 0 && i !== zb.playerZordIdx;
         });
         if (alive.length > 0) {
-            zb.log.push('Choose another Zild!');
+            zb.log.push(tx('Choose another Zild!'));
             zb.turn = 'switching'; // prevent normal menu from showing
             renderZordBattle();
             setTimeout(() => showZordPicker(), 500);
         } else {
-            zb.log.push('All your Zilds fainted!');
+            zb.log.push(tx('All your Zilds fainted!'));
             zb.over = true;
             zordBattleEnd(false);
         }
@@ -13433,7 +13482,7 @@ function zordBattleEnd(victory) {
         const xpGain = 5 + Math.floor(enemy.hp / 10);
         grantBenchXp(xpGain);
 
-        zb.log.push(`Victory! +${rubiesEarned} rubies! Bench Zilds gained ${xpGain} XP!`);
+        zb.log.push(tx('Victory! +{n} rubies! Bench Zilds gained {xp} XP!', { n: rubiesEarned, xp: xpGain }));
         renderZordBattle();
 
         playSound('victory');
@@ -13450,7 +13499,7 @@ function zordBattleEnd(victory) {
         actionsEl.appendChild(btn);
     } else {
         state._pendingZoneKey = null;
-        zb.log.push('Your Zilds were defeated...');
+        zb.log.push(tx('Your Zilds were defeated...'));
         renderZordBattle();
 
         playSound('defeat');
@@ -13537,7 +13586,7 @@ function startFishing() {
 
     document.getElementById('fishing-status').textContent = t('aimCast');
     document.getElementById('fishing-result').style.display = 'none';
-    document.getElementById('fishing-fish-count').textContent = `Fish: ${Object.values(state.fish).reduce((a, b) => a + b, 0)}`;
+    document.getElementById('fishing-fish-count').textContent = `${tx('Fish')}: ${Object.values(state.fish).reduce((a, b) => a + b, 0)}`;
     fishingLoop();
 }
 
@@ -13598,8 +13647,8 @@ function fishingUpdate() {
                 f.reelPerTap = 8; // normal
             }
             playSound('step');
-            const castMsg = f.castAccuracy === 'perfect' ? 'Perfect cast! ' : f.castAccuracy === 'good' ? 'Good cast! ' : '';
-            document.getElementById('fishing-status').textContent = castMsg + 'Waiting for a bite...';
+            const castMsg = f.castAccuracy === 'perfect' ? tx('Perfect cast!') + ' ' : f.castAccuracy === 'good' ? tx('Good cast!') + ' ' : '';
+            document.getElementById('fishing-status').textContent = castMsg + tx('Waiting for a bite...');
         } else {
             f.bobberX += (dx / dist) * 10;
             f.bobberY += (dy / dist) * 10;
@@ -13615,7 +13664,7 @@ function fishingUpdate() {
                 f.phase = 'hooked';
                 f.reelProgress = f.castAccuracy === 'perfect' ? 50 : f.castAccuracy === 'good' ? 30 : 20;
                 f.frame = 0; // reset frame for timeout
-                const reelMsg = f.castAccuracy === 'perfect' ? 'FISH ON! Perfect cast - easy reel!' : f.castAccuracy === 'good' ? 'FISH ON! Good cast - reel in!' : 'FISH ON! Mash Space to reel in!';
+                const reelMsg = f.castAccuracy === 'perfect' ? tx('FISH ON! Perfect cast - easy reel!') : f.castAccuracy === 'good' ? tx('FISH ON! Good cast - reel in!') : tx('FISH ON! Mash Space to reel in!');
                 document.getElementById('fishing-status').textContent = reelMsg;
                 playSound('hit');
             } else {
@@ -13692,7 +13741,7 @@ function showFishingResult(caught, fish) {
     resultEl.style.display = 'flex';
 
     const isJunk = fish.hp < 0;
-    textEl.innerHTML = `You caught a ${fish.icon} <span style="color:${isJunk ? 'var(--accent)' : 'var(--gold)'}">${fish.name}</span>!<br><span style="font-size:9px;color:var(--text-dim)">${fish.desc || ''}</span>`;
+    textEl.innerHTML = `${tx('You caught: {name}!', { name: `${fish.icon} <span style="color:${isJunk ? 'var(--accent)' : 'var(--gold)'}">${tx(fish.name)}</span>` })}<br><span style="font-size:9px;color:var(--text-dim)">${tx(fish.desc || '')}</span>`;
     actionsEl.innerHTML = '';
 
     const keepBtn = document.createElement('button');
@@ -13706,7 +13755,7 @@ function showFishingResult(caught, fish) {
 
     const eatBtn = document.createElement('button');
     eatBtn.className = 'btn btn-secondary';
-    eatBtn.textContent = fish.hp < 0 ? `Eat (${fish.hp} HP!)` : `Eat (+${fish.hp} HP)`;
+    eatBtn.textContent = tx('Eat ({n} HP)', { n: fish.hp < 0 ? fish.hp : '+' + fish.hp });
     if (fish.hp < 0) eatBtn.style.color = '#e94560';
     eatBtn.addEventListener('click', () => {
         state.fish[fish.id]--;
@@ -13725,7 +13774,7 @@ function showFishingResult(caught, fish) {
     if (fish.sellPrice > 0) {
     const sellBtn = document.createElement('button');
     sellBtn.className = 'btn btn-secondary';
-    sellBtn.textContent = `Sell (${fish.sellPrice} rubies)`;
+    sellBtn.textContent = tx('Sell ({n} rubies)', { n: fish.sellPrice });
     sellBtn.addEventListener('click', () => {
         state.fish[fish.id]--;
         state.rubies += fish.sellPrice;
@@ -13760,7 +13809,7 @@ function resetFishingCast() {
     fishing.rippleVx = (Math.random() < 0.5 ? 1 : -1) * (0.2 + Math.random() * 0.3);
     fishing.rippleVy = (Math.random() < 0.5 ? 1 : -1) * (0.15 + Math.random() * 0.2);
     document.getElementById('fishing-status').textContent = t('aimCast');
-    document.getElementById('fishing-fish-count').textContent = `Fish: ${Object.values(state.fish).reduce((a, b) => a + b, 0)}`;
+    document.getElementById('fishing-fish-count').textContent = `${tx('Fish')}: ${Object.values(state.fish).reduce((a, b) => a + b, 0)}`;
 }
 
 // Fishing key input
@@ -14110,7 +14159,7 @@ function fishingRender() {
         c.font = '8px "Press Start 2P", monospace';
         c.textAlign = 'center';
         c.textBaseline = 'middle';
-        c.fillText('REEL IT IN!', FW / 2, 8);
+        c.fillText(tx('REEL IT IN!'), FW / 2, 8);
         // Exclamation at bobber
         c.fillStyle = '#f5c842';
         c.font = '16px "Press Start 2P", monospace';
@@ -14135,7 +14184,7 @@ function fishingRender() {
     // === DISTANCE INDICATOR (when aiming) ===
     if (f.phase === 'aiming') {
         const dist = Math.sqrt((f.aimX - f.rippleX) ** 2 + (f.aimY - f.rippleY) ** 2);
-        const accuracy = dist < 30 ? 'PERFECT' : dist < 60 ? 'GOOD' : dist < 100 ? 'OK' : 'FAR';
+        const accuracy = dist < 30 ? tx('PERFECT') : dist < 60 ? tx('GOOD') : dist < 100 ? tx('OK') : tx('FAR');
         const accColor = dist < 30 ? '#4ecca3' : dist < 60 ? '#f5c842' : dist < 100 ? '#e0a030' : '#e94560';
         c.fillStyle = accColor;
         c.font = '7px "Press Start 2P", monospace';
@@ -14334,7 +14383,7 @@ doTransition = function(t) {
         if (helpTouch) helpTouch.style.display = 'block';
         if (toggleEl) {
             toggleEl.style.display = 'block';
-            toggleEl.textContent = 'CTRL'; // controls start visible
+            toggleEl.textContent = tx('CTRL'); // controls start visible
         }
         window._touchHidden = false;
         // Prevent default touch behaviors (scrolling, zooming)
@@ -14436,17 +14485,17 @@ doTransition = function(t) {
         if (!aBtn || !bBtn) return;
 
         if (state.screen === 'battle') {
-            aBtn.textContent = 'ATK';
+            aBtn.textContent = tx('ATK');
             bBtn.dataset.key = 'p';
-            bBtn.textContent = 'POT';
+            bBtn.textContent = tx('POT');
         } else if (state.screen === 'fishing') {
-            aBtn.textContent = 'CAST';
+            aBtn.textContent = tx('CAST');
             bBtn.dataset.key = 'escape';
-            bBtn.textContent = 'ESC';
+            bBtn.textContent = tx('ESC');
         } else if (state.screen === 'game') {
-            aBtn.textContent = 'ACTION';
+            aBtn.textContent = tx('ACTION');
             bBtn.dataset.key = 'e';
-            bBtn.textContent = 'TALK';
+            bBtn.textContent = tx('TALK');
         } else {
             aBtn.textContent = 'A';
             bBtn.dataset.key = 'e';
@@ -14460,7 +14509,7 @@ doTransition = function(t) {
             e.preventDefault();
             e.stopPropagation();
             window._touchHidden = !window._touchHidden;
-            toggleEl.textContent = window._touchHidden ? 'SHOW' : 'CTRL';
+            toggleEl.textContent = window._touchHidden ? tx('SHOW') : tx('CTRL');
         }, { passive: false });
     }
 

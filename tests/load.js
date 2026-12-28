@@ -15,9 +15,12 @@ const code = [
     'function registerLanguage(code, name, flag, strings) { LANGUAGES[code] = { name, flag, strings }; }',
     block(/^const LOGIC_LESSONS/), block(/^const NPCS = /), block(/^const LOGIC_RUNES/), block(/^const RUNE_QUESTIONS/),
     block(/^const LESSON_EXPLANATIONS/), read('puzzles.js'),
+    block(/^const ELEMENTS = /), block(/^const ENEMIES = /), block(/^const STORE_ITEMS = /), block(/^const FISH_TYPES = /),
+    block(/^const WEAPONS = /), block(/^const BUILD_RECIPES = /), block(/^const ARENA_TRAINERS = /),
     ...langFiles.map(read),
     `globalThis.out = { LANG_EN, LANGUAGES, LOGIC_LESSONS, NPCS, LOGIC_RUNES, RUNE_QUESTIONS, LESSON_EXPLANATIONS,
-        INTERACTIVE_QUESTIONS, FALLACY_HINTS, CIRCUIT_GATES, parseLogic, logicTokens, sameLogic, isBuilderCorrect, runCircuit, allGateChoices, solveLiars, solveGrid };`
+        INTERACTIVE_QUESTIONS, FALLACY_HINTS, CIRCUIT_GATES,
+        ELEMENTS, ENEMIES, STORE_ITEMS, FISH_TYPES, WEAPONS, BUILD_RECIPES, ARENA_TRAINERS, parseLogic, logicTokens, sameLogic, isBuilderCorrect, runCircuit, allGateChoices, solveLiars, solveGrid };`
 ].join('\n;\n');
 const ctx = { console };
 ctx.globalThis = ctx;
@@ -45,7 +48,25 @@ function allTexts() {
         if (q.clues) q.clues.forEach(c => add(c[0]));
     }));
     diagramTexts().forEach(add);
-    return [...set].filter(x => !/^([A-Z]|\{[^a-z]*\}|\d+)$/.test(x) || x === 'T' || x === 'F');
+    // Names of creatures, moves, things and places
+    const named = x => { add(x.name); add(x.desc); if (x.power) add(x.power.name); };
+    [X.ENEMIES, Object.values(X.ELEMENTS), X.STORE_ITEMS.map(i => ({ name: i.name })), X.FISH_TYPES, Object.values(X.WEAPONS), X.BUILD_RECIPES, X.NPCS].forEach(l => l.forEach(named));
+    X.ARENA_TRAINERS.forEach(tr => { add(tr.name); add(tr.dialogue); tr.zords.forEach(z => { add(z.nickname); add(z.species); named(z); }); });
+    const src = lines.join('\n');
+    for (const m of src.matchAll(/\bname: '((?:Floor|Peak) \d+: [^']+)'/g)) add(m[1]);
+    for (const m of src.matchAll(/\{ id: '\w+', name: '([^']+)', x: \d+/g)) add(m[1]);
+    for (const m of block(/^const HOUSE_INTERIORS/).matchAll(/^ {8}name: '((?:[^'\\]|\\.)*)'/gm)) add(m[1].replace(/\\'/g, "'"));
+    add('Frugalway'); add('Logic Land General Store');
+    pageTexts().forEach(add);
+    return [...set].filter(x => !/^([A-Z]|\{[^a-z]*\}|\d+)$/.test(x) || x === 'T' || x === 'F')
+        .filter(x => !/^([PF]\d|HP:|KB? ?[X+]B?|LB \/ RB)$/.test(x)); // the same in every language
+}
+
+// Words written straight into index.html, split the same way translatePage() does
+function pageTexts() {
+    const body = read('index.html').split('<body')[1].replace(/<(script|style)[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, '');
+    return [...body.matchAll(/>([^<>]+)</g)].map(m => m[1].replace(/&amp;/g, '&').trim()).filter(x => /[A-Za-z]{2}/.test(x) && !/^&#/.test(x))
+        .flatMap(x => { const row = x.match(/^(.+?) (\.+) (.+)$/); return row ? [row[1], row[3]] : [x]; });
 }
 
 // Draw every lesson picture on a pretend canvas and note the text it writes
@@ -64,4 +85,11 @@ function diagramTexts() {
     return seen;
 }
 
-module.exports = { ...ctx.out, langFiles, lines, allTexts };
+// Same order as findText() in game.js: main list, menu words, shop
+function translated(lang, text) {
+    if (lang.text && lang.text[text]) return lang.text[text];
+    const key = Object.keys(ctx.out.LANG_EN).find(k => ctx.out.LANG_EN[k] === text);
+    return (key && lang.strings[key]) || ((lang.storeItems || {})[text] || {}).name;
+}
+
+module.exports = { ...ctx.out, langFiles, lines, allTexts, translated };

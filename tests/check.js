@@ -55,15 +55,16 @@ for (const [id, bank] of Object.entries(X.INTERACTIVE_QUESTIONS)) {
 
 // --- Translations ---
 const texts = X.allTexts();
-const holes = s => (String(s).match(/\{(n|name|answer|rune|badge|xp)\}/g) || []).sort();
+const holes = s => (String(s).match(/\{(n|name|answer|rune|badge|xp|move|trainer|enemy)\}/g) || []).sort();
 for (const [code, lang] of Object.entries(X.LANGUAGES)) {
     if (code === 'en' || (only && code !== only)) continue;
     Object.keys(X.LANG_EN).forEach(k => { if (!lang.strings[k]) bad(code, `menu text missing: ${k}`); });
     const text = lang.text || {};
     texts.forEach(s => {
-        if (!text[s]) bad(code, `text missing: ${JSON.stringify(s)}`);
-        else if (!same(holes(s), holes(text[s]))) bad(code, `{...} parts differ: ${s}`);
+        if (!X.translated(lang, s)) bad(code, `text missing: ${JSON.stringify(s)}`);
+        else if (!same(holes(s), holes(X.translated(lang, s)))) bad(code, `{...} parts differ: ${s}`);
     });
+    X.STORE_ITEMS.forEach(i => { if (!((lang.storeItems || {})[i.name] || {}).desc) bad(code, `shop item missing: ${i.name}`); });
     Object.keys(text).forEach(s => { if (!texts.includes(s)) bad(code, `text not used by the game: ${JSON.stringify(s)}`); });
     X.LOGIC_LESSONS.forEach(l => {
         const tr = lang.lessons && lang.lessons[l.id];

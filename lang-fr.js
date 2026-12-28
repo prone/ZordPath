@@ -82,7 +82,7 @@ registerLanguage('fr', 'Français', '\u{1F1EB}\u{1F1F7}', {
     interactSpa: '[E/Espace] Spa Zild',
     interactTalk: '[E/Espace] Parler à',
     interactBuild: '[E/Espace] Ouvrir le Menu de Construction',
-    hpFull: 'PV au maximum', noItems: 'Aucun objet',
+    hpFull: 'HP au maximum', noItems: 'Aucun objet',
     equipment: 'Équipement', buildingMaterials: 'Matériaux de Construction',
     why: 'Pourquoi ?',
     buyZordCage: 'Acheter une CageZild (20 rubis)', youHave: 'Tu as',
@@ -94,7 +94,7 @@ registerLanguage('fr', 'Français', '\u{1F1EB}\u{1F1F7}', {
     areas: 'Zones', controls: 'Commandes', movement: 'Déplacement', actions: 'Actions',
     battle: 'Combat', fishing: 'Pêche', controller: 'Manette', language: 'Langue',
     subjectBreakdown: 'Résultats par Sujet', caught2: 'capturé(s)',
-    potionHeal: 'Potion', heal30hp: 'Rend 30 PV', sell: 'Vendre', fish: 'Poisson',
+    potionHeal: 'Potion', heal30hp: 'Rend 30 HP', sell: 'Vendre', fish: 'Poisson',
     loc_cave: 'Les Cavernes', loc_town: 'Village Verdant', loc_forest: 'Bois Murmurant',
     loc_beach: 'Crique Corail', loc_mountains: 'Massif du Pic de Fer', loc_zordarena: 'Colisée Zild',
     loc_island: 'Île Mystérieuse', loc_peak_1: 'Contreforts Rocheux', loc_peak_2: 'Crête des Pins',
@@ -912,7 +912,7 @@ LANGUAGES.fr.npcDialogue = {
 
 // Store item translations
 LANGUAGES.fr.storeItems = {
-    'Health Potion':   { name: 'Potion de Santé',        desc: 'Rend 30 PV' },
+    'Health Potion':   { name: 'Potion de Santé',        desc: 'Rend 30 HP' },
     'Wooden Shield':   { name: 'Bouclier en Bois',       desc: '+3 Déf, bloque en combat (Shift)' },
     'Iron Sword':      { name: 'Épée en Fer',            desc: '+5 Atk, frappe plus rapide en combat' },
     'Magic Staff':     { name: 'Bâton Magique',          desc: 'Lance des boules de feu en combat !' },
@@ -922,8 +922,8 @@ LANGUAGES.fr.storeItems = {
     'Iron Nails':      { name: 'Clous en Fer',           desc: 'Maintient tout ensemble' },
     'Glass Panes':     { name: 'Vitres',                 desc: 'Pour les fenêtres' },
     'Rope':            { name: 'Corde',                  desc: 'Utile pour construire' },
-    'Island Bar':      { name: 'Barre Insulaire',        desc: 'En-cas sucré, rend 25 PV' },
-    'Coconut Water':   { name: 'Eau de Coco',            desc: 'Rafraîchissant ! Rend 15 PV' },
+    'Island Bar':      { name: 'Barre Insulaire',        desc: 'En-cas sucré, rend 25 HP' },
+    'Coconut Water':   { name: 'Eau de Coco',            desc: 'Rafraîchissant ! Rend 15 HP' },
     'Tropic Charm':    { name: 'Charme Tropical',        desc: '+10% de chance d\'attraper des Zilds insulaires' },
     'Palm Wood':       { name: 'Bois de Palmier',        desc: 'Bois insulaire léger' }
 };

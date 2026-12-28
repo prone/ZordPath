@@ -1851,6 +1851,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 
 .arena-zord-card .zord-hp-fill {
+    display: block;
     height: 100%;
     background: var(--success);
 }
@@ -2004,4 +2005,19 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     border-bottom: 2px solid var(--border);
     margin-bottom: 8px;
     line-height: 2.2;
+}
+
+/* Urdu windows, shops and lists run right to left as a whole, so every row lines up */
+.rtl .inventory-window, .rtl .worldmap-window, .rtl .store-container, .rtl .build-container { direction: rtl; }
+.rtl .inventory-window :is(div, span, h3), .rtl .store-container :is(div, span, p, h2), .rtl .build-container :is(div, span, h2) { unicode-bidi: isolate; }
+.rtl :is(.inventory-window, .store-container, .build-container) :is(.inv-item, .store-item, .arena-trainer, .arena-zord-card, .build-option) { text-align: start; }
+/* Longer words in other languages must not touch the price or the button */
+.store-item, .arena-trainer, .build-option { gap: 10px; }
+/* Keep the catch choices clear of the touch buttons on both sides */
+.touch .fishing-result-actions { max-width: 62vw; margin-left: auto; margin-right: auto; }
+.store-item-price { white-space: nowrap; }
+@media (max-width: 950px) {
+    .store-item { gap: 6px; padding: 10px 8px; }
+    .store-item-price { font-size: 8px; margin: 0; }
+    .store-item .btn { padding-left: 8px; padding-right: 8px; }
 }
