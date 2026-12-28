@@ -1,5 +1,5 @@
 // ============================================================
-// ZordPath - Logic Land RPG (Stardew Valley-style top-down)
+// ZildPath - Logic Land RPG (Stardew Valley-style top-down)
 // ============================================================
 
 // ============================================================
@@ -8,16 +8,16 @@
 const LANG_EN = {
     pushStart: 'NEW PLAYER', continue: 'Continue', correct: 'Correct!', incorrect: 'Incorrect!',
     tryAgain: 'Try Again', next: 'Next', back: 'Back', viewDiagram: 'View Diagram',
-    startQuiz: 'Start Quiz!', fight: 'FIGHT', zord: 'ZORD', item: 'ITEM', run: 'RUN',
-    attack: 'Attack', switchZord: 'Switch Zord', retreat: 'Retreat', potion: 'Potion',
+    startQuiz: 'Start Quiz!', fight: 'FIGHT', zord: 'ZILD', item: 'ITEM', run: 'RUN',
+    attack: 'Attack', switchZord: 'Switch Zild', retreat: 'Retreat', potion: 'Potion',
     deploy: 'Deploy', catch: 'Catch', block: 'Block', action: 'ACTION', talk: 'TALK',
     inventory: 'INV', map: 'MAP', help: 'HELP', quiz: 'QUIZ',
     leaveStore: 'Leave Store', buy: 'Buy', soldOut: 'SOLD OUT', rubies: 'Rubies',
-    healAll: 'Heal All Zords', free: 'FREE', confirm: 'Confirm', cancel: 'Cancel',
+    healAll: 'Heal All Zilds', free: 'FREE', confirm: 'Confirm', cancel: 'Cancel',
     close: 'Close', save: 'Save', delete: 'Delete', emptySlot: 'Empty Slot',
     enterHouse: 'Enter House', enterStore: 'Enter Store', enterArena: 'Enter Arena',
     readSign: 'Read Sign', fishHere: 'Fish here', enter: 'Enter', search: 'Search',
-    exit: 'Exit', zordHospital: 'Zord Hospital', zordSpa: 'Zord Spa',
+    exit: 'Exit', zordHospital: 'Zild Hospital', zordSpa: 'Zild Spa',
     testing: 'TESTING', levelUp: 'LEVEL UP!', reportCard: 'REPORT CARD',
     strengths: 'Strengths', needsPractice: 'Needs Practice',
     mostMissed: 'Most Missed Questions', downloadPdf: 'Download PDF',
@@ -26,7 +26,7 @@ const LANG_EN = {
     slide: 'Slide', of: 'of', question: 'Question', score: 'Score',
     streak: 'Streak', lives: 'Lives', bankQuit: 'Bank Points & Quit',
     challengeComplete: 'Challenge Complete!', gameOver: 'Game Over!',
-    runesCollected: 'Logic Runes', zordsCaught: 'Zords Caught',
+    runesCollected: 'Logic Runes', zordsCaught: 'Zilds Caught',
     sailToIsland: 'Sail to the Island!', sailToBeach: 'Sail to Beach',
     sailingToIsland: 'Sailing to Mystery Island...', sailingToBeach: 'Sailing back to Coral Cove...',
     perfectCast: 'Perfect cast!', goodCast: 'Good cast!',
@@ -38,11 +38,11 @@ const LANG_EN = {
     brokeFree: 'broke free!', escaped: 'Escaped!', escapeConfirm: 'Try to escape?', defeated: 'defeated!',
     victory: 'Victory!', youWereDefeated: 'You were defeated...',
     caught: 'CAUGHT!', giveNickname: 'Give it a nickname:',
-    chooseZord: 'Choose a Zord to deploy!',
-    yourZordFainted: 'Your Zord fainted! Choose another!',
-    allZordsFainted: 'All your Zords fainted!',
+    chooseZord: 'Choose a Zild to deploy!',
+    yourZordFainted: 'Your Zild fainted! Choose another!',
+    allZordsFainted: 'All your Zilds fainted!',
     cantRunArena: "Can't run from an Arena battle!",
-    noZords: 'You have no Zords yet!', startChallenge: 'Start Challenge!',
+    noZords: 'You have no Zilds yet!', startChallenge: 'Start Challenge!',
     tellMeMore: 'Tell me more', notNow: 'Not now',
     returnToTown: 'Return to Town', returnToArena: 'Return to Arena',
     startTraining: 'Start Training', backToSpa: 'Back to Spa',
@@ -50,19 +50,18 @@ const LANG_EN = {
     removeFromBench: 'Remove', benchFull: 'Bench Full',
     challenge: 'Challenge', rematch: 'Rematch',
     selectLanguage: 'Language',
-    theLegendOf: 'THE  LEGEND  OF',
     worldsOfKnowledge: 'WORLDS OF KNOWLEDGE',
     emptySlotN: 'Empty Slot',
     // Additional UI
     built: 'BUILT', build: 'Build', theArena: 'The Arena',
-    continueBattle: 'Continue Battle', switchZord: 'Switch Zord',
-    yourZords: 'Your Zords', goodbye: 'Goodbye',
-    trainZords: 'Train Your Zords (Answer Questions for XP!)',
-    trainDesc: 'Answer 5 quiz questions correctly to earn XP for all bench Zords. Costs 5 rubies per session.',
+    continueBattle: 'Continue Battle', switchZord: 'Switch Zild',
+    yourZords: 'Your Zilds', goodbye: 'Goodbye',
+    trainZords: 'Train Your Zilds (Answer Questions for XP!)',
+    trainDesc: 'Answer 5 quiz questions correctly to earn XP for all bench Zilds. Costs 5 rubies per session.',
     remove: 'Remove', collect: 'Collect!',
     runeYours: 'Correct! The rune is yours!',
     readyChallenge: 'Ready to test your logic skills? Enter Challenge Mode!',
-    spaComplete: 'Zord Spa - Training Complete!',
+    spaComplete: 'Zild Spa - Training Complete!',
     notQuiteRight: 'Not quite right.',
     gotIt: 'Got it! Moving on.',
     studyAnswer: 'Study the answer, then try again for a second chance to catch!',
@@ -72,7 +71,7 @@ const LANG_EN = {
     undo: 'Undo', clear: 'Clear', submit: 'Submit', testCircuit: 'Test Circuit',
     fightYourself: 'Fight yourself', runAway: 'Run away',
     allHealedUp: 'There you go! All healed up!',
-    tellAboutZords: 'Tell me about Zords',
+    tellAboutZords: 'Tell me about Zilds',
     tellAboutIsland: 'Tell me about the island',
     aimCast: 'Aim with arrows/WASD, Space to cast!',
     noBite: 'No bite... too far from the ripple. Press Space to try again.',
@@ -87,8 +86,8 @@ const LANG_EN = {
     interactEnter: '[E/Space] Enter',
     interactFish: '[E/Space] Fish here',
     interactArena: '[E/Space] Enter Arena',
-    interactHospital: '[E/Space] Zord Hospital',
-    interactSpa: '[E/Space] Zord Spa',
+    interactHospital: '[E/Space] Zild Hospital',
+    interactSpa: '[E/Space] Zild Spa',
     interactTalk: '[E/Space] Talk to',
     interactBuild: '[E/Space] Open Build Menu',
     downloadPdf: 'Download PDF',
@@ -97,7 +96,7 @@ const LANG_EN = {
     why: 'Why?', leaveStore: 'Leave Store',
     // Location names
     loc_cave: 'The Caverns', loc_town: 'Verdant Village', loc_forest: 'Whispering Woods',
-    loc_beach: 'Coral Cove', loc_mountains: 'Iron Peak Range', loc_zordarena: 'Zord Colosseum',
+    loc_beach: 'Coral Cove', loc_mountains: 'Iron Peak Range', loc_zordarena: 'Zild Colosseum',
     loc_island: 'Mystery Island', loc_peak_1: 'Rocky Foothills', loc_peak_2: 'Pine Ridge',
     loc_peak_3: 'Frozen Pass', loc_peak_4: 'Windswept Crag', loc_peak_5: 'The Summit',
     loc_temple_1: 'Hall of Truth', loc_temple_2: 'Chamber of Negation',
@@ -120,23 +119,23 @@ const LANG_EN = {
     sign_peak: 'The air grows thinner... keep climbing!',
     sign_beach_ferry: 'Ferry to Mystery Island! Talk to Captain Finn.',
     sign_island_ferry: 'Ferry back to Coral Cove. Talk to Captain Finn.',
-    sign_island: 'Welcome to Mystery Island! Rare Zords roam here.',
-    sign_town_arena: 'Zord Colosseum v (Battle, Heal & Train!)',
+    sign_island: 'Welcome to Mystery Island! Rare Zilds roam here.',
+    sign_town_arena: 'Zild Colosseum v (Battle, Heal & Train!)',
     sign_arena_battle: 'The Arena - Battle Town Trainers!',
-    sign_arena_hospital: 'Zord Hospital - Heal your Zords!',
-    sign_arena_spa: 'Zord Spa - Train & Level Up!',
+    sign_arena_hospital: 'Zild Hospital - Heal your Zilds!',
+    sign_arena_spa: 'Zild Spa - Train & Level Up!',
     sign_arena_exit: 'Back to Village v',
     sign_island_store: 'Frugalway - Island Grocery Store',
     // NPC / Menus
-    buyZordCage: 'Buy ZordCage (20 rubies)',
+    buyZordCage: 'Buy ZildCage (20 rubies)',
     youHave: 'You have',
     healToFull: 'Heal me to full HP (free)',
-    viewZordList: 'View ZordList',
+    viewZordList: 'View ZildList',
     yourBench: 'Your bench',
-    zordsReady: 'Zord(s) ready',
-    allZords: 'All Zords',
+    zordsReady: 'Zild(s) ready',
+    allZords: 'All Zilds',
     startTrainingCost: 'Start Training (5 rubies,',
-    benchZords: 'bench Zords)',
+    benchZords: 'bench Zilds)',
     healAllInjured: 'injured',
     answerToClaimRune: 'To claim the',
     answerThis: 'answer this:',
@@ -914,7 +913,7 @@ function buildTownMap() {
     for (let c = townMidC - 1; c <= townMidC + 1; c++) { m[ROWS - 1][c] = T.PATH; m[ROWS - 2][c] = T.PATH; }
     m[ROWS - 1][townMidC] = T.DOOR;
     m[ROWS - 2][townMidC + 2] = T.SIGN;
-    // Zord Arena entrance (bottom-right area)
+    // Zild Arena entrance (bottom-right area)
     m[10][17] = T.PILLAR; m[10][21] = T.PILLAR;
     m[11][18] = T.PATH; m[11][19] = T.PATH; m[11][20] = T.PATH;
     m[11][19] = T.DOOR;
@@ -1337,7 +1336,7 @@ function buildPeakFloor(floorNum) {
     return m;
 }
 
-// Zord Arena map
+// Zild Arena map
 function buildZordArenaMap() {
     const m = createMap(ROWS, COLS, T.CARPET);
     // Walls around edges
@@ -1377,11 +1376,11 @@ function buildZordArenaMap() {
     return m;
 }
 
-// --- ARENA NPC TRAINERS (for Zord battles) ---
+// --- ARENA NPC TRAINERS (for Zild battles) ---
 const ARENA_TRAINERS = [
     {
         name: 'Trainer Kai', sprite: '\u{1F9D1}\u200D\u{1F393}',
-        dialogue: 'I am Trainer Kai! My Zords are ready! Think you can beat them?',
+        dialogue: 'I am Trainer Kai! My Zilds are ready! Think you can beat them?',
         zords: [
             { nickname: 'Blaze', species: 'Ember Wisp', sprite: '\u{1FA94}', maxHp: 50, attack: 9, element: 'fire', power: { name: 'Spark Burst', damage: 16, element: 'fire' }, level: 3 }
         ],
@@ -1389,7 +1388,7 @@ const ARENA_TRAINERS = [
     },
     {
         name: 'Trainer Luna', sprite: '\u{1F9D9}\u200D\u2640\uFE0F',
-        dialogue: 'The moon powers my Zords! Let us battle under its light!',
+        dialogue: 'The moon powers my Zilds! Let us battle under its light!',
         zords: [
             { nickname: 'Shade', species: 'Paradox Bat', sprite: '\u{1F987}', maxHp: 60, attack: 10, element: 'shadow', power: { name: 'Echo Screech', damage: 18, element: 'shadow' }, level: 4 },
             { nickname: 'Glimmer', species: 'Crystal Spider', sprite: '\u{1F577}\uFE0F', maxHp: 45, attack: 8, element: 'light', power: { name: 'Prism Web', damage: 16, element: 'light' }, level: 3 }
@@ -1547,7 +1546,7 @@ const MAP_NPCS = {
         { npcIndex: 1, col: 11, row: 6 },   // Merchant Mira (near store)
         { npcIndex: 2, col: 20, row: 8 },   // Scout Axiom
         { npcIndex: 3, col: 19, row: 6 },   // Al-Muṣawwir (near build site)
-        { npcIndex: 4, col: 12, row: 11 },  // ZordTamer Kira (south of town)
+        { npcIndex: 4, col: 12, row: 11 },  // ZildTamer Kira (south of town)
         { npcIndex: 5, col: 15, row: 8 }    // Challenge Master Rho
     ],
     beach: [
@@ -1873,9 +1872,9 @@ function updateEnemyMovement() {
 const CHARACTER_CLASSES = [
     {
         id: 'scholar', name: 'Scholar', sprite: '\u{1F9D9}',
-        desc: '2x rubies from quizzes. Zords gain 2x XP.',
+        desc: '2x rubies from quizzes. Zilds gain 2x XP.',
         hp: 90, attack: 9, defense: 7,
-        perk: 'scholar', // double quiz ruby bonus + double Zord XP
+        perk: 'scholar', // double quiz ruby bonus + double Zild XP
         color: '#9b59b6', hair: '#1a1a2e', skin: '#c4956a', pants: '#3a2860', eyes: '#222'
     },
     {
@@ -1896,7 +1895,7 @@ const CHARACTER_CLASSES = [
         id: 'tamer', name: 'Tamer', sprite: '\u{1F9DA}',
         desc: 'Fast. Moves faster. 2x catch rate.',
         hp: 85, attack: 10, defense: 6,
-        perk: 'tamer', // faster movement + double ZordCage catch rate
+        perk: 'tamer', // faster movement + double ZildCage catch rate
         color: '#e67e22', hair: '#2c1810', cape: '#c03050', skin: '#c09060', pants: '#5a3018', eyes: '#222'
     }
 ];
@@ -3190,17 +3189,17 @@ function getElementMultiplier(attackEl, defendEl) {
     return 1;
 }
 
-// --- ZORDS (enemies / tameable creatures) ---
+// --- ZILDS (enemies / tameable creatures) ---
 // moveType: vertical, fly, roam, slow | attackType: fireball, icebeam, electric, shadow, spread, bomb, laser | speed: movement multiplier
 const ENEMIES = [
-    // === CAVE ZORDS (0-5) ===
+    // === CAVE ZILDS (0-5) ===
     { name: 'Glitch Goblin',  sprite: '\u{1F47A}', hp: 40, attack: 6,  rubies: 3,  lessonId: 'propositional-basics', catchRate: 0.6,  element: 'arcane',  power: { name: 'Glitch Pulse', damage: 12, element: 'arcane' },   moveType: 'vertical', attackType: 'fireball', speed: 0.8 },
     { name: 'Paradox Bat',    sprite: '\u{1F987}', hp: 50, attack: 8,  rubies: 5,  lessonId: 'truth-tables',         catchRate: 0.5,  element: 'shadow',  power: { name: 'Echo Screech', damage: 15, element: 'shadow' },   moveType: 'fly', attackType: 'shadow', speed: 1.2 },
     { name: 'Fallacy Fox',    sprite: '\u{1F98A}', hp: 60, attack: 10, rubies: 7,  lessonId: 'implication',          catchRate: 0.4,  element: 'fire',    power: { name: 'Trick Flame', damage: 18, element: 'fire' },     moveType: 'roam', attackType: 'bite', speed: 1.5 },
     { name: 'Cave Slug',      sprite: '\u{1F40C}', hp: 25, attack: 4,  rubies: 2,  lessonId: 'propositional-basics', catchRate: 0.8,  element: 'earth',   power: { name: 'Slime Shield', damage: 8, element: 'earth' },    moveType: 'slow', attackType: 'bomb', speed: 0.3 },
     { name: 'Crystal Spider', sprite: '\u{1F577}\uFE0F', hp: 35, attack: 7,  rubies: 4,  lessonId: 'truth-tables',  catchRate: 0.55, element: 'light',   power: { name: 'Prism Web', damage: 14, element: 'light' },      moveType: 'roam', attackType: 'spread', speed: 1.0 },
     { name: 'Fang Bat',      sprite: '\u{1F987}', hp: 45, attack: 9,  rubies: 5,  lessonId: 'propositional-basics', catchRate: 0.5,  element: 'shadow',  power: { name: 'Venom Bite', damage: 16, element: 'shadow' },    moveType: 'fly', attackType: 'bite', speed: 1.8 },
-    // === FOREST ZORDS (6-12) ===
+    // === FOREST ZILDS (6-12) ===
     { name: 'Riddle Wraith',  sprite: '\u{1F47B}', hp: 75, attack: 12, rubies: 10, lessonId: 'equivalence',          catchRate: 0.3,  element: 'shadow',  power: { name: 'Mind Warp', damage: 22, element: 'shadow' },     moveType: 'fly', attackType: 'shadow', speed: 1.0 },
     { name: 'Logic Lord',     sprite: '\u{1F432}', hp: 100,attack: 15, rubies: 20, lessonId: 'valid-reasoning',      catchRate: 0.1,  element: 'arcane',  power: { name: 'Proof Strike', damage: 30, element: 'arcane' },   moveType: 'roam', attackType: 'laser', speed: 1.2, escapeRate: 0.4 },
     { name: 'Thorn Sprite',   sprite: '\u{1F33F}', hp: 55, attack: 9,  rubies: 6,  lessonId: 'implication',          catchRate: 0.5,  element: 'nature',  power: { name: 'Vine Lash', damage: 16, element: 'nature' },     moveType: 'vertical', attackType: 'spread', speed: 0.7 },
@@ -3230,21 +3229,21 @@ const ENEMIES = [
     { name: 'Prismatic Drake',sprite: '\u{1F409}', hp: 140,attack: 19, rubies: 22, lessonId: 'equivalence',          catchRate: 0.08, element: 'light',   power: { name: 'Prisma Beam', damage: 36, element: 'light' },   moveType: 'fly', attackType: 'laser', speed: 1.5 },
     // === BOSSES (uncatchable) (29) ===
     { name: 'Arch-Logician Zephyr', sprite: '\u{1F9D9}\u200D\u2642\uFE0F', hp: 200, attack: 22, rubies: 50, lessonId: 'valid-reasoning', catchRate: 0, element: 'arcane', power: { name: 'Axiom Annihilation', damage: 45, element: 'arcane' }, moveType: 'fly', attackType: 'laser', speed: 1.8, escapeRate: 0.15 },
-    // === BEACH ZORDS (30-35) ===
+    // === BEACH ZILDS (30-35) ===
     { name: 'Tide Crab',      sprite: '\u{1F980}', hp: 45, attack: 7,  rubies: 4,  lessonId: 'propositional-basics', catchRate: 0.6,  element: 'water',   power: { name: 'Pinch Tide', damage: 12, element: 'water' },     moveType: 'roam', attackType: 'bite', speed: 0.8 },
     { name: 'Sand Serpent',   sprite: '\u{1F40D}', hp: 60, attack: 9,  rubies: 6,  lessonId: 'truth-tables',         catchRate: 0.45, element: 'earth',   power: { name: 'Sand Blast', damage: 16, element: 'earth' },     moveType: 'roam', attackType: 'spread', speed: 1.2 },
     { name: 'Coral Sprite',   sprite: '\u{1FAB8}', hp: 50, attack: 8,  rubies: 5,  lessonId: 'implication',          catchRate: 0.5,  element: 'water',   power: { name: 'Reef Pulse', damage: 14, element: 'water' },     moveType: 'vertical', attackType: 'fireball', speed: 0.9 },
     { name: 'Gull Phantom',   sprite: '\u{1F426}', hp: 40, attack: 7,  rubies: 4,  lessonId: 'propositional-basics', catchRate: 0.55, element: 'electric',power: { name: 'Squall Dive', damage: 13, element: 'electric' },  moveType: 'fly', attackType: 'shadow', speed: 1.6 },
     { name: 'Jellyfish Drift',sprite: '\u{1FABC}', hp: 55, attack: 10, rubies: 7,  lessonId: 'equivalence',          catchRate: 0.4,  element: 'electric',power: { name: 'Shock Sting', damage: 18, element: 'electric' },  moveType: 'fly', attackType: 'electric', speed: 0.7 },
     { name: 'Shell Golem',    sprite: '\u{1F41A}', hp: 80, attack: 11, rubies: 8,  lessonId: 'truth-tables',         catchRate: 0.3,  element: 'earth',   power: { name: 'Shell Slam', damage: 20, element: 'earth' },     moveType: 'slow', attackType: 'bomb', speed: 0.4 },
-    // === MOUNTAIN ZORDS (36-41) ===
+    // === MOUNTAIN ZILDS (36-41) ===
     { name: 'Frost Wolf',     sprite: '\u{1F43A}', hp: 70, attack: 12, rubies: 8,  lessonId: 'implication',          catchRate: 0.35, element: 'ice',     power: { name: 'Howling Blizzard', damage: 20, element: 'ice' },  moveType: 'roam', attackType: 'icebeam', speed: 1.4 },
     { name: 'Boulder Beetle', sprite: '\u{1FAB2}', hp: 90, attack: 10, rubies: 7,  lessonId: 'truth-tables',         catchRate: 0.4,  element: 'earth',   power: { name: 'Rock Roll', damage: 18, element: 'earth' },      moveType: 'slow', attackType: 'bomb', speed: 0.5 },
     { name: 'Peak Eagle',     sprite: '\u{1F985}', hp: 55, attack: 11, rubies: 7,  lessonId: 'equivalence',          catchRate: 0.4,  element: 'electric',power: { name: 'Storm Talon', damage: 19, element: 'electric' },  moveType: 'fly', attackType: 'electric', speed: 1.8 },
     { name: 'Snow Wraith',    sprite: '\u{1F47B}', hp: 65, attack: 13, rubies: 9,  lessonId: 'valid-reasoning',      catchRate: 0.3,  element: 'ice',     power: { name: 'Frost Wail', damage: 22, element: 'ice' },       moveType: 'fly', attackType: 'shadow', speed: 1.0 },
     { name: 'Iron Ram',       sprite: '\u{1F40F}', hp: 95, attack: 14, rubies: 10, lessonId: 'propositional-basics', catchRate: 0.25, element: 'earth',   power: { name: 'Horn Charge', damage: 24, element: 'earth' },    moveType: 'roam', attackType: 'bite', speed: 1.2 },
     { name: 'Crystal Yeti',   sprite: '\u{1F9CC}', hp: 110,attack: 15, rubies: 12, lessonId: 'equivalence',          catchRate: 0.2,  element: 'ice',     power: { name: 'Avalanche', damage: 28, element: 'ice' },        moveType: 'slow', attackType: 'spread', speed: 0.6 },
-    // === PEAK CLIMB ZORDS (42-49) ===
+    // === PEAK CLIMB ZILDS (42-49) ===
     { name: 'Granite Hound',  sprite: '\u{1F43A}', hp: 80, attack: 13, rubies: 9,  lessonId: 'propositional-basics', catchRate: 0.35, element: 'earth',   power: { name: 'Stone Fang', damage: 22, element: 'earth' },     moveType: 'roam', attackType: 'bite', speed: 1.3 },
     { name: 'Gale Hawk',      sprite: '\u{1F985}', hp: 60, attack: 12, rubies: 8,  lessonId: 'truth-tables',         catchRate: 0.4,  element: 'electric',power: { name: 'Wind Slash', damage: 20, element: 'electric' },   moveType: 'fly', attackType: 'electric', speed: 1.8 },
     { name: 'Rime Spider',    sprite: '\u{1F577}\uFE0F', hp: 75, attack: 14, rubies: 10, lessonId: 'implication',    catchRate: 0.3,  element: 'ice',     power: { name: 'Ice Web', damage: 24, element: 'ice' },          moveType: 'roam', attackType: 'icebeam', speed: 1.0 },
@@ -3254,7 +3253,7 @@ const ENEMIES = [
     { name: 'Obsidian Golem', sprite: '\u{1F5FF}', hp: 130,attack: 17, rubies: 16, lessonId: 'equivalence',          catchRate: 0.15, element: 'earth',   power: { name: 'Tectonic Slam', damage: 30, element: 'earth' },  moveType: 'slow', attackType: 'bomb', speed: 0.5 },
     // === PEAK BOSS (49) ===
     { name: 'Titan Frostclaw', sprite: '\u{1F409}', hp: 250, attack: 24, rubies: 60, lessonId: 'valid-reasoning', catchRate: 0, element: 'ice', power: { name: 'Glacial Annihilation', damage: 50, element: 'ice' }, moveType: 'fly', attackType: 'laser', speed: 1.6, escapeRate: 0.1 },
-    // === ISLAND ZORDS (50-55) ===
+    // === ISLAND ZILDS (50-55) ===
     { name: 'Coconut Crab',   sprite: '\u{1F980}', hp: 55, attack: 9,  rubies: 6,  lessonId: 'propositional-basics', catchRate: 0.55, element: 'earth',   power: { name: 'Shell Crush', damage: 16, element: 'earth' },     moveType: 'roam', attackType: 'bite', speed: 0.7 },
     { name: 'Reef Serpent',   sprite: '\u{1F40D}', hp: 65, attack: 11, rubies: 8,  lessonId: 'truth-tables',         catchRate: 0.45, element: 'water',   power: { name: 'Tidal Fang', damage: 20, element: 'water' },      moveType: 'roam', attackType: 'spread', speed: 1.2 },
     { name: 'Tropic Parrot',  sprite: '\u{1F99C}', hp: 45, attack: 10, rubies: 7,  lessonId: 'implication',          catchRate: 0.5,  element: 'electric',power: { name: 'Squawk Bolt', damage: 18, element: 'electric' },  moveType: 'fly', attackType: 'electric', speed: 1.6 },
@@ -3298,14 +3297,14 @@ const NPCS = [
         ]
     },
     {
-        name: 'ZordTamer Kira', sprite: '\u{1F9D1}\u200D\u{1F3A4}',
+        name: 'ZildTamer Kira', sprite: '\u{1F9D1}\u200D\u{1F3A4}',
         isZordTamer: true,
         dialogue: [
-            'Welcome, young tamer! Zords are the creatures that roam these lands. With a ZordCage, you can tame them!',
-            'Weaken a Zord in battle, then press C to throw a ZordCage. The weaker it is, the easier to catch!',
-            'I can sell you ZordCages and heal your Zords. Press Z anytime to see your ZordList!',
-            'Some Zords are very rare. The Prismatic Drake in the temple is nearly impossible to catch!',
-            'Collect them all and become the greatest ZordTamer in Logic Land!'
+            'Welcome, young tamer! Zilds are the creatures that roam these lands. With a ZildCage, you can tame them!',
+            'Weaken a Zild in battle, then press C to throw a ZildCage. The weaker it is, the easier to catch!',
+            'I can sell you ZildCages and heal your Zilds. Press Z anytime to see your ZildList!',
+            'Some Zilds are very rare. The Prismatic Drake in the temple is nearly impossible to catch!',
+            'Collect them all and become the greatest ZildTamer in Logic Land!'
         ]
     },
     {
@@ -3374,7 +3373,7 @@ const STORE_ITEMS = [
     // Island-exclusive (Frugalway)
     { id: 'islandbar', name: 'Island Bar', desc: 'Sweet snack, restores 25 HP', price: 10, icon: '\u{1F36B}', stock: 20, cat: 'equip', location: 'island' },
     { id: 'coconut', name: 'Coconut Water', desc: 'Refreshing! Restores 15 HP', price: 5, icon: '\u{1F965}', stock: 30, cat: 'equip', location: 'island' },
-    { id: 'tropiccharm', name: 'Tropic Charm', desc: '+10% catch rate for island Zords', price: 50, icon: '\u{1F3B0}', stock: 3, cat: 'equip', location: 'island' },
+    { id: 'tropiccharm', name: 'Tropic Charm', desc: '+10% catch rate for island Zilds', price: 50, icon: '\u{1F3B0}', stock: 3, cat: 'equip', location: 'island' },
     { id: 'palmwood', name: 'Palm Wood', desc: 'Lightweight island timber', price: 15, icon: '\u{1F334}', stock: 15, cat: 'build', location: 'island' }
 ];
 
@@ -3517,7 +3516,7 @@ const GAME_W = 512, GAME_H = 448;
         });
     }
 
-    // Flying Zord (dragon silhouette that glides across when idle)
+    // Flying Zild (dragon silhouette that glides across when idle)
     const flyingZord = {
         x: -40, y: 55,
         phase: 'waiting', // waiting -> flyingIn -> hovering -> flyingOut -> waiting
@@ -3526,7 +3525,7 @@ const GAME_W = 512, GAME_H = 448;
         dir: 1 // 1 = left to right, -1 = right to left
     };
 
-    const TITLE_TEXT = 'ZORDPATH';
+    const TITLE_TEXT = 'ZILDPATH';
     const SUBTITLE = 'JOURNEY THROUGH THE WORLDS OF KNOWLEDGE';
 
     let frame = 0;
@@ -3753,38 +3752,34 @@ const GAME_W = 512, GAME_H = 448;
             c.fillText(text, x, y);
         }
 
-        // "The Legend of" above title
-        const titleFontSize = (currentLang === 'ur' || currentLang === 'zh' || currentLang === 'ja') ? '8px' : '6px';
-        drawOutlinedText(t('theLegendOf'), W / 2, fy + 12, titleFontSize + ' "Press Start 2P", monospace', '#ccccdd');
-
         // Main title
         c.font = '18px "Press Start 2P", monospace';
         c.textAlign = 'center';
         c.textBaseline = 'middle';
         // Deep shadow
         c.fillStyle = '#302010';
-        c.fillText(TITLE_TEXT, W / 2 + 1, fy + 32 + 1);
+        c.fillText(TITLE_TEXT, W / 2 + 1, fy + 27 + 1);
         // Black outline
         c.fillStyle = '#000';
         for (let ox = -1; ox <= 1; ox++) {
             for (let oy = -1; oy <= 1; oy++) {
                 if (ox === 0 && oy === 0) continue;
-                c.fillText(TITLE_TEXT, W / 2 + ox, fy + 32 + oy);
+                c.fillText(TITLE_TEXT, W / 2 + ox, fy + 27 + oy);
             }
         }
         // Gold fill
         c.fillStyle = '#f0d070';
-        c.fillText(TITLE_TEXT, W / 2, fy + 32);
+        c.fillText(TITLE_TEXT, W / 2, fy + 27);
         // Top highlight
         c.fillStyle = '#fff8d0';
-        c.fillText(TITLE_TEXT, W / 2, fy + 31);
+        c.fillText(TITLE_TEXT, W / 2, fy + 26);
 
         // Glint on the Z corner (top-left of the Z)
         c.font = '18px "Press Start 2P", monospace';
         c.textAlign = 'center';
         const textW = c.measureText(TITLE_TEXT).width;
         const zCornerX = W / 2 - textW / 2 + 1;
-        const zCornerY = fy + 24;
+        const zCornerY = fy + 19;
 
         // Glint cycle: dramatic star burst every 30 seconds
         // Phase 1 (0-60): fast flash in, rays extend dramatically
@@ -3928,7 +3923,7 @@ const GAME_W = 512, GAME_H = 448;
             }
         });
 
-        // --- FLYING ZORD (dragon silhouette) ---
+        // --- FLYING ZILD (dragon silhouette) ---
         flyingZord.timer++;
         flyingZord.wingFrame++;
 
@@ -3963,7 +3958,7 @@ const GAME_W = 512, GAME_H = 448;
             }
         }
 
-        // Draw flying Zord
+        // Draw flying Zild
         if (flyingZord.phase !== 'waiting') {
             const zx = Math.floor(flyingZord.x);
             const zy = Math.floor(flyingZord.y);
@@ -4543,7 +4538,7 @@ window.addEventListener('resize', resizeCanvas);
         px(c, 12, 6, 2, 2, '#c03030');
     }
 
-    // Zord icon (creature in cage)
+    // Zild icon (creature in cage)
     const zord = document.getElementById('icon-zord');
     if (zord) {
         const c = zord.getContext('2d');
@@ -4610,7 +4605,7 @@ function renderSaveSlots() {
             el.innerHTML = `<span class="slot-name">${sprite} ${escapeHtml(preview.name)} <span style="font-size:7px;color:var(--success)">Lv.${preview.playerLevel}</span></span>` +
                 `<span class="slot-info">` +
                 `${escapeHtml(getLocationName(preview.location))} | ${formatPlayTime(preview.playTime)}<br>` +
-                `HP: ${preview.hp}/${preview.maxHp} | Rubies: ${preview.rubies} | Zords: ${preview.zordCount}` +
+                `HP: ${preview.hp}/${preview.maxHp} | Rubies: ${preview.rubies} | Zilds: ${preview.zordCount}` +
                 `</span>` +
                 `<span class="slot-delete" data-slot="${i}" title="Delete save">[X]</span>`;
         }
@@ -5222,7 +5217,7 @@ function sellFish(fishId) {
 }
 
 // ============================================================
-// ZORDLIST
+// ZILDLIST
 // ============================================================
 let zordListOpen = false;
 
@@ -5262,7 +5257,7 @@ function zordLevelUp(zord) {
     }
 }
 
-// Grant XP to bench Zords after battles
+// Grant XP to bench Zilds after battles
 function grantBenchXp(amount) {
     const xp = state.character.perk === 'scholar' ? amount * 2 : amount;
     state.zordBench.forEach(idx => {
@@ -5277,14 +5272,14 @@ function grantBenchXp(amount) {
 function renderZordList() {
     const container = document.getElementById('zordlist-items');
     if (state.zordList.length === 0) {
-        container.innerHTML = '<div class="inv-item"><span class="inv-item-name" style="color:var(--text-dim)">No Zords caught yet. Buy ZordCages from Kira in town!</span></div>';
+        container.innerHTML = '<div class="inv-item"><span class="inv-item-name" style="color:var(--text-dim)">No Zilds caught yet. Buy ZildCages from Kira in town!</span></div>';
         return;
     }
 
     // Bench section
     const benchMax = 3;
     let html = `<div style="margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid var(--border);">
-        <span style="color:var(--gold);font-size:10px;">Zord Bench (${state.zordBench.length}/${benchMax}) - Bench Zords gain XP!</span></div>`;
+        <span style="color:var(--gold);font-size:10px;">Zild Bench (${state.zordBench.length}/${benchMax}) - Bench Zilds gain XP!</span></div>`;
 
     if (state.zordBench.length > 0) {
         state.zordBench.forEach(idx => {
@@ -5300,13 +5295,13 @@ function renderZordList() {
             </div>`;
         });
     } else {
-        html += '<div class="inv-item"><span style="color:var(--text-dim);font-size:8px">Bench is empty. Add Zords below!</span></div>';
+        html += '<div class="inv-item"><span style="color:var(--text-dim);font-size:8px">Bench is empty. Add Zilds below!</span></div>';
     }
 
-    html += `<div style="margin:10px 0 6px;border-bottom:1px solid var(--border);padding-bottom:4px;"><span style="color:var(--text-dim);font-size:9px;">All Zords (${state.zordList.length})</span></div>`;
+    html += `<div style="margin:10px 0 6px;border-bottom:1px solid var(--border);padding-bottom:4px;"><span style="color:var(--text-dim);font-size:9px;">All Zilds (${state.zordList.length})</span></div>`;
     container.innerHTML = html;
 
-    // All Zords
+    // All Zilds
     state.zordList.forEach((zord, i) => {
         const el = ELEMENTS[zord.element];
         const onBench = state.zordBench.includes(i);
@@ -5587,7 +5582,7 @@ function showReportCard() {
     // Runes collected
     const runeCount = (state.collectedRunes || []).length;
     card.innerHTML += `<div style="font-size:9px;color:#444;margin-top:16px;padding:8px;background:#eee8d0;border:1px solid #c4a040;">
-        Logic Runes: ${runeCount}/${LOGIC_RUNES.length} | Zords Caught: ${state.zordList.length} | Challenge Best: ${state.challengeBest || 0} pts
+        Logic Runes: ${runeCount}/${LOGIC_RUNES.length} | Zilds Caught: ${state.zordList.length} | Challenge Best: ${state.challengeBest || 0} pts
     </div>`;
 
     // Buttons
@@ -5784,7 +5779,7 @@ function renderWorldMap() {
             c.fillStyle = '#e8c090'; c.fillRect(x + 50, y + h * 0.6, 3, 3);
           }
         },
-        { id: 'zordarena', name: 'Zord Arena', x: 250, y: 170, w: 80, h: 50,
+        { id: 'zordarena', name: 'Zild Arena', x: 250, y: 170, w: 80, h: 50,
           draw: (c, x, y, w, h) => {
             // Arena floor (reddish carpet)
             c.fillStyle = '#5a2020'; c.fillRect(x, y, w, h);
@@ -6116,7 +6111,7 @@ function showTestZordPicker() {
 
     const title = document.createElement('div');
     title.style.cssText = 'color:#e94560;font-size:12px;margin-bottom:14px;text-align:center;';
-    title.textContent = 'ADD ZORD (TESTING)';
+    title.textContent = 'ADD ZILD (TESTING)';
     box.appendChild(title);
 
     ENEMIES.forEach((enemy, i) => {
@@ -6186,7 +6181,7 @@ document.addEventListener('keydown', (e) => {
         return;
     }
 
-    // ZordList toggle
+    // ZildList toggle
     if (e.key.toLowerCase() === 'z' && state.screen === 'game') {
         toggleZordList();
         e.preventDefault();
@@ -6402,7 +6397,7 @@ function getInteractable() {
         // Water (fishing)?
         if (tile === T.WATER && (state.inventory.fishpole || 0) > 0) return { type: 'fish' };
 
-        // Zord Arena building interactions
+        // Zild Arena building interactions
         if (state.location === 'zordarena' && tile === T.TEMPLE_W) {
             if (col <= 7 && row <= 5) return { type: 'arena_battle' };
             if (col >= 16 && row <= 5) return { type: 'arena_hospital' };
@@ -6677,11 +6672,11 @@ function showZordTamerMenu(npc) {
     const choicesEl = document.getElementById('dialogue-choices');
     choicesEl.innerHTML = '';
 
-    // Buy ZordCages
+    // Buy ZildCages
     const cages = state.inventory.zordcage || 0;
     const buyBtn = document.createElement('button');
     buyBtn.className = 'btn btn-choice';
-    buyBtn.textContent = `Buy ZordCage (20 rubies) [You have: ${cages}]`;
+    buyBtn.textContent = `Buy ZildCage (20 rubies) [You have: ${cages}]`;
     buyBtn.addEventListener('click', () => {
         if (state.rubies >= 20) {
             state.rubies -= 20;
@@ -6723,10 +6718,10 @@ function showZordTamerMenu(npc) {
     });
     choicesEl.appendChild(chatBtn);
 
-    // View ZordList
+    // View ZildList
     const listBtn = document.createElement('button');
     listBtn.className = 'btn btn-choice';
-    listBtn.textContent = `View ZordList (${state.zordList.length} caught)`;
+    listBtn.textContent = `View ZildList (${state.zordList.length} caught)`;
     listBtn.addEventListener('click', () => {
         hideDialogue();
         showZordList();
@@ -6927,7 +6922,7 @@ document.getElementById('btn-leave-build').addEventListener('click', () => {
 });
 
 // ============================================================
-// ZORD ARENA SYSTEM (Arena, Hospital, Spa)
+// ZILD ARENA SYSTEM (Arena, Hospital, Spa)
 // ============================================================
 document.getElementById('btn-leave-zordarena').addEventListener('click', () => {
     showScreen('game');
@@ -6942,13 +6937,13 @@ function openArenaBattle() {
     content.innerHTML = '';
 
     if (state.zordList.length === 0) {
-        content.innerHTML = '<div style="font-size:9px;color:var(--text-dim);padding:16px;text-align:center;line-height:2.2;">You need at least 1 Zord to battle in the Arena!<br>Catch Zords in the wild using ZordCages.</div>';
+        content.innerHTML = '<div style="font-size:9px;color:var(--text-dim);padding:16px;text-align:center;line-height:2.2;">You need at least 1 Zild to battle in the Arena!<br>Catch Zilds in the wild using ZildCages.</div>';
         return;
     }
 
     const benchInfo = document.createElement('div');
     benchInfo.style.cssText = 'font-size:8px;color:var(--text-dim);margin-bottom:12px;';
-    benchInfo.textContent = `Your bench: ${state.zordBench.length} Zord(s) ready`;
+    benchInfo.textContent = `Your bench: ${state.zordBench.length} Zild(s) ready`;
     content.appendChild(benchInfo);
 
     ARENA_TRAINERS.forEach((trainer, ti) => {
@@ -6959,7 +6954,7 @@ function openArenaBattle() {
 
         div.innerHTML = `<div class="arena-trainer-info">
             <span class="arena-trainer-name">${trainer.sprite} ${escapeHtml(trainer.name)} ${defeated ? '<span style="color:var(--success)">[DEFEATED]</span>' : ''}</span>
-            <span class="arena-trainer-desc">Zords: ${trainer.zords.length} | Reward: ${trainer.reward} rubies | Need ${trainer.minZords}+ bench Zords</span>
+            <span class="arena-trainer-desc">Zilds: ${trainer.zords.length} | Reward: ${trainer.reward} rubies | Need ${trainer.minZords}+ bench Zilds</span>
         </div>`;
 
         const btn = document.createElement('button');
@@ -6975,7 +6970,7 @@ function openArenaBattle() {
 
 function startArenaMatch(trainerIndex) {
     const trainer = ARENA_TRAINERS[trainerIndex];
-    // Create fresh copies of trainer's Zords
+    // Create fresh copies of trainer's Zilds
     const trainerZords = trainer.zords.map(z => ({
         ...z,
         currentHp: z.maxHp,
@@ -6983,7 +6978,7 @@ function startArenaMatch(trainerIndex) {
         xp: 0
     }));
 
-    // Set up a NPC Zord battle (reuse the zordbattle screen)
+    // Set up a NPC Zild battle (reuse the zordbattle screen)
     state._arenaTrainer = trainer;
     state._arenaTrainerIdx = trainerIndex;
     state._arenaEnemyZords = trainerZords;
@@ -7010,7 +7005,7 @@ function continueArenaAfterQuiz() {
     const trainer = state._arenaTrainer;
     const trainerZords = state._arenaEnemyZords;
 
-    // Show trainer dialogue then Zord picker
+    // Show trainer dialogue then Zild picker
     showScreen('zordbattle');
     const logEl = document.getElementById('zb-log');
     logEl.innerHTML = `<div class="zb-log-line">${trainer.sprite} ${escapeHtml(trainer.name)}: "${escapeHtml(trainer.dialogue)}"</div>`;
@@ -7021,7 +7016,7 @@ function continueArenaAfterQuiz() {
     document.getElementById('zb-player-hp-bar').style.width = '0%';
     document.getElementById('zb-player-hp-text').textContent = '';
 
-    // Show enemy first Zord
+    // Show enemy first Zild
     const ez = trainerZords[0];
     const eEl = ELEMENTS[ez.element];
     // Draw enemy sprite on canvas
@@ -7039,7 +7034,7 @@ function continueArenaAfterQuiz() {
     document.getElementById('zb-enemy-hp-bar').className = 'zb-hp-fill';
     document.getElementById('zb-enemy-hp-text').textContent = `${ez.currentHp}/${ez.maxHp}`;
 
-    // Let player pick a Zord
+    // Let player pick a Zild
     const actionsEl = document.getElementById('zb-actions');
     actionsEl.innerHTML = '';
 
@@ -7085,7 +7080,7 @@ function startArenaZordBattle(playerZordIdx) {
     renderZordBattle();
 }
 
-// Override zordBattleEnd to handle arena multi-Zord matches
+// Override zordBattleEnd to handle arena multi-Zild matches
 const _origZordBattleEnd = typeof zordBattleEnd === 'function' ? zordBattleEnd : null;
 
 function arenaZordBattleEnd(victory) {
@@ -7100,7 +7095,7 @@ function arenaZordBattleEnd(victory) {
     if (victory) {
         state._arenaEnemyIdx++;
         if (state._arenaEnemyIdx < enemyZords.length) {
-            // Next enemy Zord
+            // Next enemy Zild
             const nextEz = enemyZords[state._arenaEnemyIdx];
             zordBattle.log.push(`${trainer.sprite} ${escapeHtml(trainer.name)} sends out ${escapeHtml(nextEz.nickname)}!`);
 
@@ -7116,7 +7111,7 @@ function arenaZordBattleEnd(victory) {
             });
             actionsEl.appendChild(continueBtn);
 
-            // Allow switching Zord
+            // Allow switching Zild
             const aliveZords = state.zordBench.filter(i => state.zordList[i].currentHp > 0);
             if (aliveZords.length > 1) {
                 const switchBtn = document.createElement('button');
@@ -7140,13 +7135,13 @@ function arenaZordBattleEnd(victory) {
             return;
         }
 
-        // All enemy Zords defeated — player wins!
+        // All enemy Zilds defeated — player wins!
         if (!state.defeatedArenaTrainers) state.defeatedArenaTrainers = [];
         if (!state.defeatedArenaTrainers.includes(trainer.name)) state.defeatedArenaTrainers.push(trainer.name);
         state.rubies += trainer.reward;
         trackRubiesEarned(trainer.reward);
 
-        // Grant XP to bench Zords
+        // Grant XP to bench Zilds
         const xpGain = 10 + trainer.zords.length * 5;
         grantBenchXp(xpGain);
 
@@ -7185,7 +7180,7 @@ function arenaZordBattleEnd(victory) {
 }
 
 // ============================================================
-// ZORD HOSPITAL
+// ZILD HOSPITAL
 // ============================================================
 function openZordHospital() {
     state.paused = true;
@@ -7195,7 +7190,7 @@ function openZordHospital() {
     content.innerHTML = '';
 
     if (state.zordList.length === 0) {
-        content.innerHTML = '<div style="font-size:9px;color:var(--text-dim);padding:16px;text-align:center;line-height:2.2;">You have no Zords yet!<br>Catch Zords in the wild using ZordCages.</div>';
+        content.innerHTML = '<div style="font-size:9px;color:var(--text-dim);padding:16px;text-align:center;line-height:2.2;">You have no Zilds yet!<br>Catch Zilds in the wild using ZildCages.</div>';
         return;
     }
 
@@ -7204,7 +7199,7 @@ function openZordHospital() {
     healAllBtn.className = 'btn btn-primary';
     healAllBtn.style.marginBottom = '12px';
     const injured = state.zordList.filter(z => z.currentHp < z.maxHp).length;
-    healAllBtn.textContent = `Heal All Zords (${injured} injured) - FREE`;
+    healAllBtn.textContent = `Heal All Zilds (${injured} injured) - FREE`;
     healAllBtn.disabled = injured === 0;
     healAllBtn.style.opacity = injured > 0 ? '1' : '0.4';
     healAllBtn.addEventListener('click', () => {
@@ -7214,7 +7209,7 @@ function openZordHospital() {
     });
     content.appendChild(healAllBtn);
 
-    // Show each Zord
+    // Show each Zild
     const title = document.createElement('div');
     title.className = 'arena-section-title';
     title.textContent = t('yourZords');
@@ -7253,7 +7248,7 @@ function openZordHospital() {
 }
 
 // ============================================================
-// ZORD SPA (Quiz to level up + view all Zords)
+// ZILD SPA (Quiz to level up + view all Zilds)
 // ============================================================
 function openZordSpa() {
     state.paused = true;
@@ -7263,7 +7258,7 @@ function openZordSpa() {
     content.innerHTML = '';
 
     if (state.zordList.length === 0) {
-        content.innerHTML = '<div style="font-size:9px;color:var(--text-dim);padding:16px;text-align:center;line-height:2.2;">You have no Zords yet!<br>Catch Zords in the wild using ZordCages.</div>';
+        content.innerHTML = '<div style="font-size:9px;color:var(--text-dim);padding:16px;text-align:center;line-height:2.2;">You have no Zilds yet!<br>Catch Zilds in the wild using ZildCages.</div>';
         return;
     }
 
@@ -7281,7 +7276,7 @@ function openZordSpa() {
     const benchCount = state.zordBench.filter(i => state.zordList[i] && state.zordList[i].currentHp > 0).length;
     const trainBtn = document.createElement('button');
     trainBtn.className = 'btn btn-primary';
-    trainBtn.textContent = `Start Training (5 rubies, ${benchCount} bench Zords)`;
+    trainBtn.textContent = `Start Training (5 rubies, ${benchCount} bench Zilds)`;
     trainBtn.disabled = state.rubies < 5 || benchCount === 0;
     trainBtn.style.opacity = (state.rubies >= 5 && benchCount > 0) ? '1' : '0.4';
     trainBtn.addEventListener('click', () => {
@@ -7291,11 +7286,11 @@ function openZordSpa() {
     });
     content.appendChild(trainBtn);
 
-    // View all Zords section
+    // View all Zilds section
     const viewTitle = document.createElement('div');
     viewTitle.className = 'arena-section-title';
     viewTitle.style.marginTop = '16px';
-    viewTitle.textContent = `All Zords (${state.zordList.length})`;
+    viewTitle.textContent = `All Zilds (${state.zordList.length})`;
     content.appendChild(viewTitle);
 
     state.zordList.forEach((z, i) => {
@@ -9032,7 +9027,7 @@ function renderQuiz() {
             content.innerHTML = `<div class="spa-quiz-prompt">
                 <span style="color:var(--gold)">Training Complete!</span><br><br>
                 Score: ${state.quizCorrect}/${state.quizTotal} correct<br>
-                Bench Zords earned <span style="color:var(--success)">+${xpGain} XP</span>!
+                Bench Zilds earned <span style="color:var(--success)">+${xpGain} XP</span>!
             </div>`;
             const btn = document.createElement('button');
             btn.className = 'btn btn-primary';
@@ -9278,7 +9273,7 @@ function showQuizWalkthrough(selectedIdx, correctIdx, buttons) {
 }
 
 // ============================================================
-// CATCH QUIZ (quiz question before Zord catch confirms)
+// CATCH QUIZ (quiz question before Zild catch confirms)
 // ============================================================
 function showCatchQuiz(enemy, b) {
     // Pick a random question from the enemy's lesson
@@ -9480,7 +9475,7 @@ function completeCatch(enemy, b) {
         markZoneDefeated(state._pendingZoneKey);
         state._pendingZoneKey = null;
         autoSave();
-        console.log('[CATCH] Zord added, showing result. battle:', !!battle, 'screen:', state.screen);
+        console.log('[CATCH] Zild added, showing result. battle:', !!battle, 'screen:', state.screen);
 
         // Show result on battle screen
         showScreen('battle');
@@ -10460,7 +10455,7 @@ function startBattle() {
         damageNums: [],
         // Quiz bonus
         quizBonus: state.quizCorrect,
-        // ZordCage
+        // ZildCage
         cageThrown: false,
         cageFlying: false,
         cageX: 0, cageY: 0,
@@ -10481,8 +10476,8 @@ function startBattle() {
     let hint = '<span class="kbd" style="color:#8888aa">WASD: Move | Space: Attack</span>';
     if (hasShield()) hint += ' <span class="kbd" style="color:#8888aa">| Shift: Block</span>';
     if ((state.inventory.potion || 0) > 0) hint += ` <span style="color:#4ecca3"><span class="kbd">| [P] </span>Potion x${state.inventory.potion}</span>`;
-    if ((state.inventory.zordcage || 0) > 0) hint += ` <span style="color:#f5c842;font-size:10px"><span class="kbd">| [C] </span>Catch Zord (x${state.inventory.zordcage})</span>`;
-    if (state.zordBench.length > 0) hint += ` <span class="kbd" style="color:#e94560;font-size:10px">| [D] Deploy Zord</span>`;
+    if ((state.inventory.zordcage || 0) > 0) hint += ` <span style="color:#f5c842;font-size:10px"><span class="kbd">| [C] </span>Catch Zild (x${state.inventory.zordcage})</span>`;
+    if (state.zordBench.length > 0) hint += ` <span class="kbd" style="color:#e94560;font-size:10px">| [D] Deploy Zild</span>`;
     ctrls.innerHTML = hint;
 
     // HUD
@@ -10630,16 +10625,16 @@ function battleUpdate() {
         }
     }
 
-    // Deploy Zord (switch to turn-based)
+    // Deploy Zild (switch to turn-based)
     if (keys['d'] && state.zordBench.length > 0 && !b.over) {
         keys['d'] = false;
-        // Pause action battle and switch to Zord battle
+        // Pause action battle and switch to Zild battle
         battle.running = false;
         startZordBattle();
         return;
     }
 
-    // Throw ZordCage
+    // Throw ZildCage
     if (keys['c'] && (state.inventory.zordcage || 0) > 0 && !b.cageThrown) {
         keys['c'] = false;
         const enemy = state.currentEnemy;
@@ -11599,7 +11594,7 @@ function getEnemySpriteType(name) {
     return map[name] || 'goblin';
 }
 
-// Create a small inline canvas element with a Zord sprite drawn on it
+// Create a small inline canvas element with a Zild sprite drawn on it
 function createZordSpriteEl(name, element, size) {
     const s = size || 32;
     const canvas = document.createElement('canvas');
@@ -11613,7 +11608,7 @@ function createZordSpriteEl(name, element, size) {
     return canvas;
 }
 
-// Return an HTML string with an inline data-URL image of the Zord sprite
+// Return an HTML string with an inline data-URL image of the Zild sprite
 function zordSpriteHTML(name, element, size) {
     const el = createZordSpriteEl(name, element, size || 32);
     return el.outerHTML;
@@ -12198,7 +12193,7 @@ function battleRender() {
         }
     }
 
-    // --- ZordCage in flight ---
+    // --- ZildCage in flight ---
     if (b.cageFlying) {
         const spin = Math.sin(b.frame * 0.3) * 0.3;
         c.save();
@@ -13138,7 +13133,7 @@ function drawNPCs() {
             ctx.globalAlpha = 1;
             ctx.restore();
         } else if (ni === 4) {
-            // ZordTamer Kira: looks around nervously (head bobs + blinks)
+            // ZildTamer Kira: looks around nervously (head bobs + blinks)
             const lookCycle = af % 480;
             // Head bob
             const bob = lookCycle > 400 && lookCycle < 440 ? Math.sin((lookCycle - 400) * 0.2) * 1.5 : 0;
@@ -13345,15 +13340,15 @@ function drawInteractPrompt() {
 }
 
 // ============================================================
-// TURN-BASED ZORD BATTLE
+// TURN-BASED ZILD BATTLE
 // ============================================================
 let zordBattle = null;
 
 function startZordBattle() {
-    // Let player pick which bench Zord to deploy
+    // Let player pick which bench Zild to deploy
     const benchZords = state.zordBench.map(i => state.zordList[i]).filter(z => z && z.currentHp > 0);
     if (benchZords.length === 0) {
-        // No healthy Zords, go back to action battle
+        // No healthy Zilds, go back to action battle
         battle.running = true;
         battleLoop();
         return;
@@ -13405,7 +13400,7 @@ function showZordPicker() {
         container.appendChild(btn);
     });
 
-    // Only show cancel if the current Zord is still alive (voluntary switch) and not arena
+    // Only show cancel if the current Zild is still alive (voluntary switch) and not arena
     if (!currentFainted && !isArena && battle) {
         const backBtn = document.createElement('button');
         backBtn.className = 'btn btn-secondary';
@@ -13425,7 +13420,7 @@ function deployZord(zordIdx) {
     const enemy = state.currentEnemy;
     const enemyEl = ELEMENTS[enemy.element];
 
-    // Create enemy Zord-like stats
+    // Create enemy Zild-like stats
     const enemyZord = {
         nickname: enemy.name,
         sprite: enemy.sprite,
@@ -13592,7 +13587,7 @@ function renderZordBattle() {
     });
     actionsEl.appendChild(atkBtn);
 
-    // ZORD (switch)
+    // ZILD (switch)
     const otherBench = state.zordBench.filter(i => i !== zb.playerZordIdx && state.zordList[i].currentHp > 0);
     const switchBtn = document.createElement('button');
     switchBtn.className = 'btn btn-secondary';
@@ -13728,18 +13723,18 @@ function zordDoEnemyTurn() {
 
     if (pz.currentHp <= 0) {
         zb.log.push(`${escapeHtml(pz.nickname)} fainted!`);
-        console.log('[ZORD] Fainted! Bench:', state.zordBench, 'Alive:', state.zordBench.filter(i => state.zordList[i] && state.zordList[i].currentHp > 0));
+        console.log('[ZILD] Fainted! Bench:', state.zordBench, 'Alive:', state.zordBench.filter(i => state.zordList[i] && state.zordList[i].currentHp > 0));
         const alive = state.zordBench.filter(i => {
             const z = state.zordList[i];
             return z && z.currentHp > 0 && i !== zb.playerZordIdx;
         });
         if (alive.length > 0) {
-            zb.log.push('Choose another Zord!');
+            zb.log.push('Choose another Zild!');
             zb.turn = 'switching'; // prevent normal menu from showing
             renderZordBattle();
             setTimeout(() => showZordPicker(), 500);
         } else {
-            zb.log.push('All your Zords fainted!');
+            zb.log.push('All your Zilds fainted!');
             zb.over = true;
             zordBattleEnd(false);
         }
@@ -13770,11 +13765,11 @@ function zordBattleEnd(victory) {
         markZoneDefeated(state._pendingZoneKey);
         state._pendingZoneKey = null;
 
-        // Grant XP to bench Zords
+        // Grant XP to bench Zilds
         const xpGain = 5 + Math.floor(enemy.hp / 10);
         grantBenchXp(xpGain);
 
-        zb.log.push(`Victory! +${rubiesEarned} rubies! Bench Zords gained ${xpGain} XP!`);
+        zb.log.push(`Victory! +${rubiesEarned} rubies! Bench Zilds gained ${xpGain} XP!`);
         renderZordBattle();
 
         playSound('victory');
@@ -13791,7 +13786,7 @@ function zordBattleEnd(victory) {
         actionsEl.appendChild(btn);
     } else {
         state._pendingZoneKey = null;
-        zb.log.push('Your Zords were defeated...');
+        zb.log.push('Your Zilds were defeated...');
         renderZordBattle();
 
         playSound('defeat');
@@ -13824,7 +13819,7 @@ function zordBattleEnd(victory) {
     }
 }
 
-// Grant bench XP after regular (non-Zord) battle victories too
+// Grant bench XP after regular (non-Zild) battle victories too
 const _origEndBattle = endBattle;
 endBattle = function(victory) {
     if (victory && state.zordBench.length > 0) {
@@ -14848,7 +14843,7 @@ doTransition = function(t) {
         // Show/hide controls
         // Other screens are menus you tap; the controls would cover their buttons
         const onGameScreen = ['game', 'battle', 'fishing'].includes(state.screen);
-        // Same for a window opened over the map (inventory, Zords, map, help)
+        // Same for a window opened over the map (inventory, Zilds, map, help)
         const windowOpen = [...document.querySelectorAll('.inventory-overlay')].some(el => getComputedStyle(el).display !== 'none');
         const showControls = onGameScreen && !window._touchHidden && !windowOpen;
         touchEl.style.display = showControls ? 'block' : 'none';

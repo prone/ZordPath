@@ -327,7 +327,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     .native .touch-toggle { top: 34px; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
-    .touch-on .canvas-hud-buttons { display: none; } /* same as INV, ZORD, MAP, QUIZ and HELP */
+    .touch-on .canvas-hud-buttons { display: none; } /* same as INV, ZILD, MAP, QUIZ and HELP */
 }
 
 /* Phones held sideways: keep the save slots below the title sign */
@@ -337,6 +337,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     .save-slot { padding: 5px 12px; line-height: 1.8; }
     .title-start { padding: 6px 20px; }
     .lang-dropdown-btn { font-size: 10px; padding: 6px 10px; }
+    .lang-dropdown-btn .lang-name { display: none; } /* flag only, so it stays clear of the title sign */
 }
 
 /* Character Select - Canvas rendered */
@@ -689,7 +690,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     padding: 0 20px;
 }
 
-/* Zord Battle Screen (Turn-based) */
+/* Zild Battle Screen (Turn-based) */
 .zb-scene {
     width: 100%;
     height: 100%;
@@ -844,7 +845,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     grid-template-columns: 1fr 1fr;
     gap: 6px;
     padding: 12px 14px;
-    align-content: safe center; /* plain center hides the first Zord when the list scrolls */
+    align-content: safe center; /* plain center hides the first Zild when the list scrolls */
 }
 
 .zb-actions .btn {
@@ -1755,7 +1756,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     opacity: 0.4;
 }
 
-/* Zord Arena */
+/* Zild Arena */
 .arena-trainer {
     background: var(--bg-dark);
     border: 1px solid var(--border);

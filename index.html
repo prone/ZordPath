@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ZordPath - Logic Land RPG</title>
+    <title>ZildPath - Logic Land RPG</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231a1a2e'/><rect x='8' y='4' width='16' height='4' fill='%23888'/><rect x='6' y='8' width='4' height='18' fill='%23888'/><rect x='22' y='8' width='4' height='18' fill='%23888'/><rect x='8' y='24' width='16' height='4' fill='%23888'/><rect x='14' y='4' width='4' height='24' fill='%23666'/><rect x='8' y='4' width='4' height='24' fill='%23666'/><rect x='20' y='4' width='4' height='24' fill='%23666'/><rect x='10' y='12' width='12' height='8' fill='%23e94560'/><rect x='12' y='10' width='8' height='6' fill='%23e94560'/><rect x='12' y='12' width='3' height='3' fill='%23fff'/><rect x='17' y='12' width='3' height='3' fill='%23fff'/><rect x='13' y='13' width='2' height='2' fill='%23222'/><rect x='18' y='13' width='2' height='2' fill='%23222'/></svg>">
     <link rel="stylesheet" href="style.css">
 </head>
@@ -45,7 +45,7 @@
             <div class="canvas-hud-buttons">
                 <span id="hud-inventory-btn" class="canvas-hud-btn" title="Inventory (I)"><canvas class="icon-canvas" id="icon-inv" width="20" height="20"></canvas></span>
                 <span id="hud-map-btn" class="canvas-hud-btn" title="Map (M)"><canvas class="icon-canvas" id="icon-map" width="20" height="20"></canvas></span>
-                <span id="hud-zordlist-btn" class="canvas-hud-btn" title="Zords (Z)"><canvas class="icon-canvas" id="icon-zord" width="20" height="20"></canvas></span>
+                <span id="hud-zordlist-btn" class="canvas-hud-btn" title="Zilds (Z)"><canvas class="icon-canvas" id="icon-zord" width="20" height="20"></canvas></span>
                 <span id="hud-quiz-btn" class="canvas-hud-btn" title="Quiz Progress (Q)" onclick="toggleQuizProgress()"><canvas class="icon-canvas" id="icon-quiz" width="20" height="20"></canvas></span>
                 <span id="hud-help-btn" class="canvas-hud-btn" title="Help (H)" onclick="toggleHelp()"><canvas class="icon-canvas" id="icon-help" width="20" height="20"></canvas></span>
             </div>
@@ -91,11 +91,11 @@
                             <div>ACTION ............. Attack / Confirm</div>
                             <div>TALK ............... Interact / Talk</div>
                             <div>INV ................ Inventory</div>
-                            <div>ZORD ............... ZordList</div>
+                            <div>ZILD ............... ZildList</div>
                             <div>MAP ................ World Map</div>
                             <div>QUIZ ............... Quiz Progress</div>
-                            <div>CATCH .............. Throw ZordCage</div>
-                            <div>DEPLOY ............. Deploy Zord</div>
+                            <div>CATCH .............. Throw ZildCage</div>
+                            <div>DEPLOY ............. Deploy Zild</div>
                             <div>POTION ............. Use Potion</div>
                             <div>BLOCK .............. Block (shield)</div>
                             <div>CTRL / SHOW ........ Hide / show buttons</div>
@@ -106,7 +106,7 @@
                         <div>E / Space .......... Interact / Talk</div>
                         <div>I .................. Inventory</div>
                         <div>M .................. World Map</div>
-                        <div>Z .................. ZordList</div>
+                        <div>Z .................. ZildList</div>
                         <div>H .................. This Help</div>
                         <div>Esc ................ Close Menus</div>
                         <div>K+B ................ Toggle Touch Controls</div>
@@ -115,8 +115,8 @@
                         <div>Space .............. Attack</div>
                         <div>Shift .............. Block (shield)</div>
                         <div>P .................. Use Potion</div>
-                        <div>C .................. Throw ZordCage</div>
-                        <div>D .................. Deploy Zord</div>
+                        <div>C .................. Throw ZildCage</div>
+                        <div>D .................. Deploy Zild</div>
                         <div style="color:var(--gold);margin:8px 0 6px;">-- Fishing --</div>
                         <div>WASD / Arrows ...... Aim</div>
                         <div>Space .............. Cast / Reel</div>
@@ -125,9 +125,9 @@
                         <div>D-Pad / Left Stick . Move</div>
                         <div>A .................. Attack / Confirm</div>
                         <div>B .................. Interact</div>
-                        <div>X .................. ZordCage</div>
+                        <div>X .................. ZildCage</div>
                         <div>Y .................. Potion</div>
-                        <div>LB / RB ............ Zords / Inventory</div>
+                        <div>LB / RB ............ Zilds / Inventory</div>
                         <div>Select / Start ..... Map / Enter</div>
                         <div style="color:var(--gold);margin:8px 0 6px;">-- Language --</div>
                         <div class="title-lang" id="help-lang-selector" style="margin:4px 0;"></div>
@@ -157,11 +157,11 @@
                     <button class="btn btn-primary" style="margin-top:12px;font-size:9px;" id="btn-report-card">View Report Card</button>
                 </div>
             </div>
-            <!-- ZordList overlay -->
+            <!-- ZildList overlay -->
             <div id="zordlist-overlay" class="inventory-overlay" style="display:none;">
                 <div class="inventory-window" style="max-width:600px;">
                     <div class="inventory-header">
-                        <h3>ZordList</h3>
+                        <h3>ZildList</h3>
                         <span class="close-btn" id="close-zordlist">[X]</span>
                     </div>
                     <div id="zordlist-items"></div>
@@ -170,7 +170,7 @@
         </div>
     </div>
 
-    <!-- Zord Battle Screen (Turn-based) -->
+    <!-- Zild Battle Screen (Turn-based) -->
     <div id="screen-zordbattle" class="screen">
         <div class="zb-scene">
             <!-- Enemy info (top-left) -->
@@ -276,10 +276,10 @@
         </div>
     </div>
 
-    <!-- Zord Arena Screen (Arena/Hospital/Spa menus) -->
+    <!-- Zild Arena Screen (Arena/Hospital/Spa menus) -->
     <div id="screen-zordarena" class="screen">
         <div class="store-container store-wide" id="zordarena-container">
-            <h2 id="zordarena-title">Zord Arena</h2>
+            <h2 id="zordarena-title">Zild Arena</h2>
             <div id="zordarena-content"></div>
             <button id="btn-leave-zordarena" class="btn btn-secondary">Leave</button>
         </div>
@@ -360,7 +360,7 @@
         <!-- Menu Bar (top of touch area) -->
         <div class="touch-menu-bar">
             <div class="action-btn action-menu" data-key="i">INV</div>
-            <div class="action-btn action-menu" data-key="z">ZORD</div>
+            <div class="action-btn action-menu" data-key="z">ZILD</div>
             <div class="action-btn action-menu" data-key="m">MAP</div>
             <div class="action-btn action-menu" data-key="q">QUIZ</div>
             <div class="action-btn action-menu" data-key="h">HELP</div>
@@ -389,7 +389,7 @@
         </div>
     </div>
 
-    <!-- Zord Naming overlay (body-level so it works on any screen) -->
+    <!-- Zild Naming overlay (body-level so it works on any screen) -->
     <div id="zordname-overlay" class="inventory-overlay" style="display:none;">
         <div class="inventory-window" style="max-width:400px;text-align:center;">
             <canvas id="zordname-sprite" width="120" height="120" style="display:block;margin:0 auto 8px;image-rendering:pixelated;width:120px;height:120px;"></canvas>
@@ -425,7 +425,8 @@
                 const current = LANGUAGES[currentLang];
                 const btn = document.createElement('div');
                 btn.className = 'lang-dropdown-btn';
-                btn.innerHTML = `<span style="font-size:21px;vertical-align:middle;">${current.flag || ''}</span> ${current.name} &#x25BC;`;
+                btn.title = current.name;
+                btn.innerHTML = `<span style="font-size:21px;vertical-align:middle;">${current.flag || ''}</span> <span class="lang-name">${current.name} </span>&#x25BC;`;
                 const menu = document.createElement('div');
                 menu.className = 'lang-dropdown-menu';
                 menu.style.display = 'none';

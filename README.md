@@ -1,4 +1,4 @@
-# ZordPath - Logic Land RPG
+# ZildPath - Logic Land RPG
 
 A children's educational RPG that teaches logic through adventure, battles, and quizzes. Built as a single-page browser game with pixel art, no dependencies.
 
@@ -9,27 +9,27 @@ Open `index.html` in any modern browser. No build step required.
 ## Features
 
 ### World & Exploration
-- 15+ explorable areas: Cave, Town, Forest, Beach, Mountains, Peak Climb (5 floors), Temple of Logic (7 floors), Zord Arena
+- 15+ explorable areas: Cave, Town, Forest, Beach, Mountains, Peak Climb (5 floors), Temple of Logic (7 floors), Zild Arena
 - Pixel-art overworld with NPCs, stores, building system, and fishing
 - World map with area discovery tracking
 - Touch controls and gamepad support for mobile/iPad
 
 ### Combat
 - Action-based real-time battles with dodge, block, and attack
-- Turn-based Zord battles (Pokemon-style) with element system and type advantages
+- Turn-based Zild battles (Pokemon-style) with element system and type advantages
 - 10 elements: Fire, Ice, Nature, Shadow, Light, Arcane, Earth, Electric, Void, Water
 - 50+ unique enemy types with pixel-art sprites
 
-### Zord System
-- Catch wild Zords using ZordCages (quiz question required to confirm catch)
-- 3-slot bench system for Zord battles
-- Zords level up via battle XP and Spa training
-- Turn-based Zord battles with FIGHT/ZORD/ITEM/RUN menu
+### Zild System
+- Catch wild Zilds using ZildCages (quiz question required to confirm catch)
+- 3-slot bench system for Zild battles
+- Zilds level up via battle XP and Spa training
+- Turn-based Zild battles with FIGHT/ZILD/ITEM/RUN menu
 
-### Zord Arena
+### Zild Arena
 - **Arena** - Battle 4 NPC trainers with escalating difficulty
-- **Hospital** - Heal all Zords for free
-- **Spa** - Answer quiz questions to earn XP for bench Zords, manage bench roster
+- **Hospital** - Heal all Zilds for free
+- **Spa** - Answer quiz questions to earn XP for bench Zilds, manage bench roster
 
 ### Logic Education (11 Lessons, 4 Tiers)
 | Tier | Lessons | Unlock |
@@ -54,7 +54,7 @@ Open `index.html` in any modern browser. No build step required.
 
 ### Save System
 - 3 save slots stored in localStorage
-- Auto-saves on area transitions, battle victories, and Zord catches
+- Auto-saves on area transitions, battle victories, and Zild catches
 - Save slot cards on title screen showing character, level, location, play time
 
 ## Controls
@@ -65,7 +65,7 @@ Open `index.html` in any modern browser. No build step required.
 | E / Space | Interact / Talk |
 | I | Inventory |
 | M | World Map |
-| Z | ZordList |
+| Z | ZildList |
 | Q | Quiz Progress |
 | H | Help |
 | Esc | Close Menus |
@@ -77,15 +77,15 @@ Open `index.html` in any modern browser. No build step required.
 | Space | Attack |
 | Shift | Block (with shield) |
 | P | Use Potion |
-| C | Throw ZordCage |
-| D | Deploy Zord |
+| C | Throw ZildCage |
+| D | Deploy Zild |
 
 ### Testing Mode
 Hold `Esc + Delete/Backspace` to toggle. Saves are disabled in testing mode.
 - `0+1` Add 100 rubies
 - `0+2` Escape battle/quiz
 - `0+3` Warp to any location
-- `0+4` Add a Zord to your team
+- `0+4` Add a Zild to your team
 
 ## Tech
 

@@ -1,4 +1,4 @@
-// ZordPath Cloud Save Backup Worker
+// ZildPath Cloud Save Backup Worker
 // Stores save game backups in Cloudflare KV with version history
 
 export default {
@@ -80,6 +80,6 @@ export default {
       return new Response(data, { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
-    return new Response(JSON.stringify({ status: 'ZordPath Save Service', routes: ['/save', '/saves', '/restore'] }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    return new Response(JSON.stringify({ status: 'ZildPath Save Service', routes: ['/save', '/saves', '/restore'] }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
   }
 };

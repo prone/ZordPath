@@ -1,7 +1,7 @@
-# ZordPath - App Store Metadata
+# ZildPath - App Store Metadata
 
 ## App Name
-ZordPath
+ZildPath
 
 ## Subtitle (30 chars max)
 Logic RPG Adventure
@@ -20,16 +20,16 @@ Secondary: Games > Role Playing
 Free
 
 ## Description
-Embark on an epic adventure through Logic Land! ZordPath is an educational RPG that teaches real logic and critical thinking through exploration, battles, and quizzes.
+Embark on an epic adventure through Logic Land! ZildPath is an educational RPG that teaches real logic and critical thinking through exploration, battles, and quizzes.
 
 EXPLORE MAGICAL WORLDS
-Journey through caves, forests, mountains, beaches, temples, and a mystery island. Each area is filled with unique creatures called Zords to discover and collect.
+Journey through caves, forests, mountains, beaches, temples, and a mystery island. Each area is filled with unique creatures called Zilds to discover and collect.
 
 LEARN REAL LOGIC
 15 interactive lessons covering everything from basic true/false statements to advanced topics like set theory, causal reasoning, and paradoxes. Based on university-level logic curriculum, made easy to follow.
 
-CATCH AND BATTLE ZORDS
-Catch wild Zords using ZordCages, build your team, and battle trainers in turn-based combat. Answer quiz questions correctly to power up your attacks and catch rare creatures.
+CATCH AND BATTLE ZILDS
+Catch wild Zilds using ZildCages, build your team, and battle trainers in turn-based combat. Answer quiz questions correctly to power up your attacks and catch rare creatures.
 
 CHALLENGE YOURSELF
 - Challenge Mode: Test your knowledge in an endless quiz streak with multiplier scoring
@@ -39,8 +39,8 @@ CHALLENGE YOURSELF
 FEATURES
 - 15 logic lessons with 210 multiple-choice questions
 - 6 interactive quiz types (truth tables, pattern matching, logic circuits, and more)
-- 50+ unique pixel-art Zords to catch
-- Turn-based Zord battles with elemental advantages
+- 50+ unique pixel-art Zilds to catch
+- Turn-based Zild battles with elemental advantages
 - Explorable houses with hidden collectibles
 - Up to 4 players on one device, each with their own hero, name and progress
 - Animated ferry rides between islands
@@ -51,7 +51,7 @@ FEATURES
 Perfect for ages 6-14. Makes logic fun!
 
 ## What's New (Version 1.0)
-Initial release! Explore Logic Land, catch Zords, learn logic, and become the ultimate ZordPath champion.
+Initial release! Explore Logic Land, catch Zilds, learn logic, and become the ultimate ZildPath champion.
 
 ## Privacy Policy URL
 https://sakedo.co/zordpath/privacy

@@ -1,6 +1,6 @@
 {
-  "appId": "com.zordpath.app",
-  "appName": "ZordPath",
+  "appId": "com.zildpath.app",
+  "appName": "ZildPath",
   "webDir": "www",
   "ios": {
     "contentInset": "always",

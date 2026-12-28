@@ -1,17 +1,17 @@
-// Traditional Chinese translations for ZordPath
+// Traditional Chinese translations for ZildPath
 registerLanguage('zh', '中文', '\u{1F1F9}\u{1F1FC}', {
     pushStart: '新玩家', continue: '繼續', correct: '正確！', incorrect: '錯誤！',
     tryAgain: '再試一次', next: '下一頁', back: '返回', viewDiagram: '查看圖表',
-    startQuiz: '開始測驗！', fight: '戰鬥', zord: '佐德', item: '物品', run: '逃跑',
-    attack: '攻擊', switchZord: '更換佐德', retreat: '撤退', potion: '藥水',
+    startQuiz: '開始測驗！', fight: '戰鬥', zord: '齊爾德', item: '物品', run: '逃跑',
+    attack: '攻擊', switchZord: '更換齊爾德', retreat: '撤退', potion: '藥水',
     deploy: '部署', catch: '捕捉', block: '防禦', action: '行動', talk: '對話',
     inventory: '背包', map: '地圖', help: '幫助', quiz: '測驗',
     leaveStore: '離開商店', buy: '購買', soldOut: '售罄', rubies: '紅寶石',
-    healAll: '治癒所有佐德', free: '免費', confirm: '確認', cancel: '取消',
+    healAll: '治癒所有齊爾德', free: '免費', confirm: '確認', cancel: '取消',
     close: '關閉', save: '儲存', delete: '刪除', emptySlot: '空位',
     enterHouse: '進入房屋', enterStore: '進入商店', enterArena: '進入競技場',
     readSign: '閱讀告示', fishHere: '在此釣魚', enter: '進入', search: '搜尋',
-    exit: '離開', zordHospital: '佐德醫院', zordSpa: '佐德水療',
+    exit: '離開', zordHospital: '齊爾德醫院', zordSpa: '齊爾德水療',
     testing: '測試中', levelUp: '升級了！', reportCard: '成績單',
     strengths: '強項', needsPractice: '需要練習',
     mostMissed: '最常答錯的問題', downloadPdf: '下載PDF',
@@ -20,7 +20,7 @@ registerLanguage('zh', '中文', '\u{1F1F9}\u{1F1FC}', {
     slide: '頁', of: '/', question: '問題', score: '分數',
     streak: '連勝', lives: '生命', bankQuit: '存分並退出',
     challengeComplete: '挑戰完成！', gameOver: '遊戲結束！',
-    runesCollected: '邏輯符文', zordsCaught: '已捕獲佐德',
+    runesCollected: '邏輯符文', zordsCaught: '已捕獲齊爾德',
     sailToIsland: '航向小島！', sailToBeach: '返回海灘',
     sailingToIsland: '航向神秘島嶼...', sailingToBeach: '返回珊瑚灣...',
     perfectCast: '完美拋竿！', goodCast: '不錯的拋竿！',
@@ -32,29 +32,28 @@ registerLanguage('zh', '中文', '\u{1F1F9}\u{1F1FC}', {
     brokeFree: '掙脫了！', escaped: '逃跑了！', escapeConfirm: '要嘗試逃跑嗎？', defeated: '被擊敗了！',
     victory: '勝利！', youWereDefeated: '你被打敗了...',
     caught: '捕獲！', giveNickname: '給牠取個暱稱：',
-    chooseZord: '選擇一隻佐德出戰！',
-    yourZordFainted: '你的佐德昏倒了！選另一隻！',
-    allZordsFainted: '所有佐德都昏倒了！',
+    chooseZord: '選擇一隻齊爾德出戰！',
+    yourZordFainted: '你的齊爾德昏倒了！選另一隻！',
+    allZordsFainted: '所有齊爾德都昏倒了！',
     cantRunArena: '競技場中不能逃跑！',
-    noZords: '你還沒有佐德！', startChallenge: '開始挑戰！',
+    noZords: '你還沒有齊爾德！', startChallenge: '開始挑戰！',
     tellMeMore: '告訴我更多', notNow: '現在不要',
     returnToTown: '返回城鎮', returnToArena: '返回競技場',
     startTraining: '開始訓練', backToSpa: '返回水療',
     trainingComplete: '訓練完成！', addToBench: '加入隊伍',
     removeFromBench: '移除', benchFull: '隊伍已滿',
     challenge: '挑戰', rematch: '重賽',
-    theLegendOf: '傳說',
     worldsOfKnowledge: '知識的世界',
     emptySlotN: '空位',
     selectLanguage: '語言',
     built: '已建造', build: '建造', theArena: '競技場',
-    continueBattle: '繼續戰鬥', yourZords: '你的佐德', goodbye: '再見',
-    trainZords: '訓練你的佐德（回答問題賺取XP！）',
-    trainDesc: '正確回答5個問題，為所有板凳佐德賺取XP。每次訓練費用5顆紅寶石。',
+    continueBattle: '繼續戰鬥', yourZords: '你的齊爾德', goodbye: '再見',
+    trainZords: '訓練你的齊爾德（回答問題賺取XP！）',
+    trainDesc: '正確回答5個問題，為所有板凳齊爾德賺取XP。每次訓練費用5顆紅寶石。',
     remove: '移除', collect: '收集！',
     runeYours: '正確！符文是你的了！',
     readyChallenge: '準備好測試你的邏輯能力了嗎？進入挑戰模式！',
-    spaComplete: '佐德水療 - 訓練完成！',
+    spaComplete: '齊爾德水療 - 訓練完成！',
     notQuiteRight: '不太對喔。',
     gotIt: '明白了！繼續前進。',
     studyAnswer: '仔細看看答案，然後再試一次，還有第二次捕捉的機會！',
@@ -64,7 +63,7 @@ registerLanguage('zh', '中文', '\u{1F1F9}\u{1F1FC}', {
     undo: '撤銷', clear: '清除', submit: '提交', testCircuit: '測試電路',
     fightYourself: '和自己戰鬥', runAway: '逃跑',
     allHealedUp: '好了！全部治好了！',
-    tellAboutZords: '告訴我關於佐德的事',
+    tellAboutZords: '告訴我關於齊爾德的事',
     tellAboutIsland: '告訴我關於這個島的事',
     aimCast: '用方向鍵/WASD瞄準，按空白鍵投線！',
     noBite: '沒有上鉤...離漣漪太遠了。按空白鍵再試一次。',
@@ -79,15 +78,15 @@ registerLanguage('zh', '中文', '\u{1F1F9}\u{1F1FC}', {
     interactEnter: '【E/空白】進入',
     interactFish: '【E/空白】在此釣魚',
     interactArena: '【E/空白】進入競技場',
-    interactHospital: '【E/空白】佐德醫院',
-    interactSpa: '【E/空白】佐德水療',
+    interactHospital: '【E/空白】齊爾德醫院',
+    interactSpa: '【E/空白】齊爾德水療',
     interactTalk: '【E/空白】和...說話',
     interactBuild: '【E/空白】開啟建造選單',
     hpFull: 'HP已滿', noItems: '沒有物品',
     equipment: '裝備', buildingMaterials: '建造材料',
     why: '為什麼？',
     loc_cave: '洞穴群', loc_town: '翠綠村', loc_forest: '耳語森林',
-    loc_beach: '珊瑚灣', loc_mountains: '鐵峰山脈', loc_zordarena: '佐德競技場',
+    loc_beach: '珊瑚灣', loc_mountains: '鐵峰山脈', loc_zordarena: '齊爾德競技場',
     loc_island: '神秘島嶼', loc_peak_1: '岩石山麓', loc_peak_2: '松嶺',
     loc_peak_3: '冰封山口', loc_peak_4: '風蝕山崖', loc_peak_5: '頂峰',
     loc_temple_1: '真理大廳', loc_temple_2: '否定密室',
@@ -109,11 +108,11 @@ registerLanguage('zh', '中文', '\u{1F1F9}\u{1F1FC}', {
     sign_peak: '空氣越來越稀薄...繼續攀登！',
     sign_beach_ferry: '前往神秘島嶼的渡輪！和芬恩船長說話。',
     sign_island_ferry: '返回珊瑚灣的渡輪。和芬恩船長說話。',
-    sign_island: '歡迎來到神秘島嶼！稀有佐德在這裡遊蕩。',
-    sign_town_arena: '佐德競技場 v（戰鬥、治療與訓練！）',
+    sign_island: '歡迎來到神秘島嶼！稀有齊爾德在這裡遊蕩。',
+    sign_town_arena: '齊爾德競技場 v（戰鬥、治療與訓練！）',
     sign_arena_battle: '競技場 - 與村莊訓練師戰鬥！',
-    sign_arena_hospital: '佐德醫院 - 治療你的佐德！',
-    sign_arena_spa: '佐德水療 - 訓練並升級！',
+    sign_arena_hospital: '齊爾德醫院 - 治療你的齊爾德！',
+    sign_arena_spa: '齊爾德水療 - 訓練並升級！',
     sign_arena_exit: '返回村莊 v',
     sign_island_store: 'Frugalway - 島嶼雜貨店'
 });
@@ -770,12 +769,12 @@ LANGUAGES.zh.npcDialogue = {
         '一間小木屋需要5塊木材和3塊石頭。一間工坊需要更多！',
         '紅寶石固然好，但建設文明靠的是材料！'
     ],
-    'ZordTamer Kira': [
-        '歡迎，年輕的馴獸師！佐德是在這片土地上遊蕩的生物。有了佐德籠，你就能馴服牠們！',
-        '在戰鬥中削弱佐德，然後按C鍵投擲佐德籠。牠越虛弱，就越容易捕捉！',
-        '我可以賣給你佐德籠並治療你的佐德。隨時按Z查看你的佐德名單！',
-        '有些佐德非常稀有。神殿裡的彩虹龍幾乎不可能捕捉到！',
-        '集齊全部，成為邏輯大陸最偉大的佐德馴獸師！'
+    'ZildTamer Kira': [
+        '歡迎，年輕的馴獸師！齊爾德是在這片土地上遊蕩的生物。有了齊爾德籠，你就能馴服牠們！',
+        '在戰鬥中削弱齊爾德，然後按C鍵投擲齊爾德籠。牠越虛弱，就越容易捕捉！',
+        '我可以賣給你齊爾德籠並治療你的齊爾德。隨時按Z查看你的齊爾德名單！',
+        '有些齊爾德非常稀有。神殿裡的彩虹龍幾乎不可能捕捉到！',
+        '集齊全部，成為邏輯大陸最偉大的齊爾德馴獸師！'
     ],
     'Challenge Master Rho': [
         '我是挑戰大師！你以為你懂邏輯嗎？來證明給我看！',
@@ -823,14 +822,14 @@ LANGUAGES.zh.storeItems = {
     'Rope':            { name: '繩子',           desc: '建造時很有用' },
     'Island Bar':      { name: '島嶼點心棒',     desc: '甜蜜零食，恢復25點HP' },
     'Coconut Water':   { name: '椰子水',         desc: '清涼解渴！恢復15點HP' },
-    'Tropic Charm':    { name: '熱帶護符',       desc: '+10%捕捉島嶼佐德的機率' },
+    'Tropic Charm':    { name: '熱帶護符',       desc: '+10%捕捉島嶼齊爾德的機率' },
     'Palm Wood':       { name: '棕櫚木',         desc: '輕盈的島嶼木材' }
 };
 
 // Japanese lesson translations
 
 // Character descriptions
-LANGUAGES.zh.charDescs = { scholar: "測驗獲得2倍紅寶石。佐德獲得2倍XP。", warrior: "攻擊力強。攻擊時20%吸血。", guardian: "堅韌。受到30%更少傷害。", tamer: "敏捷。移動更快。2倍捕捉率。" };
+LANGUAGES.zh.charDescs = { scholar: "測驗獲得2倍紅寶石。齊爾德獲得2倍XP。", warrior: "攻擊力強。攻擊時20%吸血。", guardian: "堅韌。受到30%更少傷害。", tamer: "敏捷。移動更快。2倍捕捉率。" };
 // Character names
 LANGUAGES.zh.charNames = { scholar: "學者", warrior: "戰士", guardian: "守護者", tamer: "馴獸師" };
 // Players
